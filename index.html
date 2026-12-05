@@ -1179,6 +1179,35 @@
             </div>
           </div>
         </div>
+
+        <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-gray-200 pb-2.5">
+            <div>
+              <h3 class="text-sm font-extrabold text-gray-800">🔐 Change Logtech Admin Security PIN</h3>
+              <p class="text-xs text-gray-500">Palitan ang default PIN (<span class="mono font-bold">2026</span>) na ginagamit sa <strong>Reset Demo / Fresh Start</strong> at <strong>Logtech Serial Correction (ICF #)</strong>. Isama rin sa `.json` backup para ma-share sa ibang Logtech admins.</p>
+            </div>
+            <span id="pinStatusBadge" class="px-2.5 py-1 rounded-lg bg-orange-100 text-[#D96B0E] text-[10px] font-extrabold mono w-fit">PIN PROTECTED</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs items-end">
+            <div>
+              <label class="block font-bold text-gray-700 mb-1">Current PIN *</label>
+              <input type="password" id="currentPinInput" placeholder="Current PIN (default: 2026)" class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white mono" />
+            </div>
+            <div>
+              <label class="block font-bold text-gray-700 mb-1">New Security PIN *</label>
+              <input type="password" id="newPinInput" placeholder="Min. 4 digits/chars" class="w-full px-3 py-2 border border-orange-300 rounded-lg bg-white mono font-bold" />
+            </div>
+            <div>
+              <label class="block font-bold text-gray-700 mb-1">Confirm New PIN *</label>
+              <input type="password" id="confirmNewPinInput" placeholder="Re-type New PIN" class="w-full px-3 py-2 border border-orange-300 rounded-lg bg-white mono font-bold" />
+            </div>
+            <div>
+              <button type="button" onclick="changeLogtechAdminPin()" class="w-full py-2 px-4 rounded-lg bg-[#1F2937] hover:bg-[#F58220] text-white font-extrabold text-xs shadow-xs transition">
+                Save New Admin PIN
+              </button>
+            </div>
+          </div>
+        </div>
       </section>
     </div>
   </main>
@@ -1549,31 +1578,8 @@
         <div id="staffMultiWhCheckboxes" class="grid grid-cols-1 gap-1 max-h-32 overflow-y-auto custom-scroll p-1"></div>
       </div>
       <div>
-        <label class="block font-bold text-gray-700 mb-1">Reason / Transfer Note</label>
-        <input type="text" id="staffTransferNoteInput" placeholder="e.g., Transferred to RIZAL 1 / Replacement for resigned staff" class="w-full px-3 py-2 border border-gray-300 rounded-lg" />
-      </div>
-    </div>
-    <div class="px-4 py-3 bg-gray-50 border-t border-gray-200 flex justify-end gap-2">
-      <button type="button" onclick="closeStaffModal()" class="px-3 py-1.5 rounded-lg border border-gray-300 text-xs font-bold">Cancel</button>
-      <button type="button" onclick="saveStaffForm()" class="px-4 py-1.5 rounded-lg bg-[#F58220] text-white text-xs font-bold">Save Assignment</button>
-    </div>
-  </div>
-</div>
-
-<!-- MODAL: LOGTECH-ONLY SERIAL STOCK-IN CORRECTION -->
-<div id="correctionModal" class="fixed inset-0 bg-black/65 z-50 hidden flex items-center justify-center p-3 sm:p-4 no-print">
-  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[92vh] flex flex-col overflow-hidden border border-gray-300">
-    <div class="px-4 py-3 bg-[#111827] text-white flex items-center justify-between flex-shrink-0">
-      <div class="flex items-center gap-2">
-        <span class="px-2 py-0.5 rounded bg-[#F58220] text-white text-[10px] font-extrabold mono">LOGTECH ONLY</span>
-        <h3 class="text-sm font-extrabold">Documented Stock-IN Serial Correction</h3>
-      </div>
-      <button type="button" onclick="closeCorrectionModal()" class="text-gray-400 hover:text-white text-lg font-bold px-1">✕</button>
-    </div>
-
-    <div class="p-4 overflow-y-auto custom-scroll space-y-3 text-xs flex-1">
-      <div class="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-[11px] text-rose-900">
-        <strong>Audit Trail Enforcement:</strong> Hindi binubura ang maling log. Gumagawa ito ng official <strong>Inventory Correction Form (ICF #)</strong> entry at itinatama ang serial sa warehouse at inventory count.
+        <label class="block font-bold text-[#D96B0E] mb-1">Logtech Admin Security PIN *</label>
+        <input type="password" id="corrAdminPin" placeholder="Enter Logtech Admin PIN" class="w-full px-2.5 py-1.5 border border-orange-300 rounded-lg bg-white mono" />
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -1583,89 +1589,13 @@
         </div>
         <div>
           <label class="block font-bold text-[#D96B0E] mb-1">Logtech Admin Security PIN *</label>
-          <input type="password" id="corrAdminPin" placeholder="Default PIN: 2026" class="w-full px-2.5 py-1.5 border border-orange-300 rounded-lg bg-white mono" />
+          <input type="password" id="corrAdminPin" placeholder="Enter Logtech Admin PIN" class="w-full px-2.5 py-1.5 border border-orange-300 rounded-lg bg-white mono" />
         </div>
       </div>
 
       <div>
-        <label class="block font-bold text-gray-700 mb-1">Correction Action Type *</label>
-        <select id="corrActionType" onchange="toggleCorrectionActionUI()" class="w-full px-2.5 py-2 border border-gray-300 rounded-lg bg-white font-bold">
-          <option value="REPLACE_SERIAL">1. Wrong Serial Scanned → Replace with Correct Serial (Same SKU &amp; WH)</option>
-          <option value="CHANGE_SKU">2. Wrong SKU Selected → Move Serial to Correct SKU Code</option>
-          <option value="VOID_IN">3. Duplicate / Erroneous Stock-IN → Void &amp; Deduct from Warehouse &amp; Inv</option>
-        </select>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-        <div>
-          <label class="block font-bold text-gray-700 mb-1">Warehouse Where Serial Was Logged *</label>
-          <select id="corrWarehouse" class="w-full px-2.5 py-1.5 border border-gray-300 rounded-lg bg-white font-semibold"></select>
-        </div>
-        <div>
-          <label class="block font-bold text-gray-700 mb-1">Original (Wrong) SKU Code *</label>
-          <select id="corrWrongSku" class="w-full px-2.5 py-1.5 border border-gray-300 rounded-lg bg-white font-semibold"></select>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-        <div>
-          <label class="block font-bold text-rose-700 mb-1">Erroneous / Wrong Serial # *</label>
-          <input type="text" id="corrWrongSerial" placeholder="Serial na nagkamali sa pag-IN" class="w-full px-2.5 py-1.5 border border-rose-300 rounded-lg bg-white mono uppercase" />
-        </div>
-        <div id="corrRightSerialWrap">
-          <label class="block font-bold text-emerald-700 mb-1">Corrected Serial # *</label>
-          <input type="text" id="corrRightSerial" placeholder="Tamang Serial Number" class="w-full px-2.5 py-1.5 border border-emerald-300 rounded-lg bg-white mono uppercase" />
-        </div>
-      </div>
-
-      <div id="corrRightSkuWrap" class="hidden">
-        <label class="block font-bold text-emerald-700 mb-1">Corrected SKU Code *</label>
-        <select id="corrRightSku" class="w-full px-2.5 py-1.5 border border-emerald-300 rounded-lg bg-white font-semibold"></select>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-        <div>
-          <label class="block font-bold text-gray-700 mb-1">Original RR # / Reference Doc</label>
-          <input type="text" id="corrOrigDocRef" placeholder="e.g., RR-QUE4INFA-2026-0001" class="w-full px-2.5 py-1.5 border border-gray-300 rounded-lg bg-white mono" />
-        </div>
-        <div>
-          <label class="block font-bold text-gray-700 mb-1">Staff Who Made Original Error</label>
-          <input type="text" id="corrReportedBy" placeholder="Name / Email of hub staff" class="w-full px-2.5 py-1.5 border border-gray-300 rounded-lg bg-white" />
-        </div>
-      </div>
-
-      <div>
-        <label class="block font-bold text-gray-700 mb-1">Mandatory Audit Reason / Root Cause *</label>
-        <textarea id="corrReason" rows="2" placeholder="e.g., Double-scanned barcode during HO unloading; verified against physical box label &amp; IWTF..." class="w-full px-2.5 py-1.5 border border-gray-300 rounded-lg bg-white"></textarea>
-      </div>
-    </div>
-
-    <div class="px-4 py-3 bg-gray-100 border-t border-gray-200 flex items-center justify-between gap-2 flex-shrink-0">
-      <div class="text-[11px] text-gray-600">Authorized: <strong>LOGTECH</strong></div>
-      <div class="flex items-center gap-2">
-        <button type="button" onclick="closeCorrectionModal()" class="px-3 py-1.5 rounded-lg border border-gray-300 bg-white text-gray-700 font-bold text-xs">Cancel</button>
-        <button type="button" onclick="submitLogtechCorrection()" class="px-4 py-1.5 rounded-lg bg-[#F58220] hover:bg-[#D96B0E] text-white font-extrabold text-xs">Post Documented Correction</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- MODAL: PRODUCTION GO-LIVE / FRESH START RESET -->
-<div id="freshStartModal" class="fixed inset-0 bg-black/65 z-50 hidden flex items-center justify-center p-3 sm:p-4 no-print">
-  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden border border-gray-300">
-    <div class="px-4 py-3 bg-[#111827] text-white flex items-center justify-between">
-      <div class="flex items-center gap-2">
-        <span class="px-2 py-0.5 rounded bg-rose-600 text-white text-[10px] font-extrabold mono">PRODUCTION GO-LIVE</span>
-        <h3 id="freshStartModalTitle" class="text-sm font-extrabold">Reset Sample Data (Fresh Start)</h3>
-      </div>
-      <button type="button" onclick="closeFreshStartModal()" class="text-gray-400 hover:text-white text-lg font-bold px-1">✕</button>
-    </div>
-    <div class="p-4 space-y-3 text-xs">
-      <input type="hidden" id="freshStartScope" value="ALL" />
-      <div id="freshStartDesc" class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-950 leading-relaxed"></div>
-      <div>
-        <label class="block font-bold text-gray-800 mb-1">Logtech Admin Security PIN (Default: <span class="mono text-[#D96B0E]">2026</span>) *</label>
-        <input type="password" id="freshStartPinInput" value="2026" placeholder="Enter PIN (2026)" class="w-full px-3 py-2 border-2 border-orange-300 rounded-lg bg-white font-bold mono focus:outline-none focus:border-[#F58220]" />
+        <label class="block font-bold text-gray-800 mb-1">Logtech Admin Security PIN *</label>
+        <input type="password" id="freshStartPinInput" placeholder="Enter Logtech Admin PIN" class="w-full px-3 py-2 border-2 border-orange-300 rounded-lg bg-white font-bold mono focus:outline-none focus:border-[#F58220]" />
       </div>
       <div class="flex items-center gap-2 pt-1">
         <input type="checkbox" id="freshStartSwitchDash" checked class="rounded text-[#F58220]" />
@@ -1987,6 +1917,7 @@
   let currentTab = 'home';
   let selectedWhIndex = 0;
   let currentTxType = 'OUT';
+  let txLineCounter = 0;
 
   function escAttr(str) {
     return String(str ?? '')
@@ -4623,7 +4554,7 @@
     document.getElementById('freshStartModalTitle').textContent = `Reset Active Hub: ${hub.id}`;
     document.getElementById('freshStartDesc').innerHTML =
       `Buburahin nito ang lahat ng sample serials, transactions, sales/D.O., at ibabalik sa <strong>0</strong> ang lahat ng counters sa <strong>${escAttr(hub.id)} (${escAttr(hub.name)})</strong>.<br><span class="text-[11px] text-gray-700 mt-1 block">✓ Mananatili ang 26 SKU Master, Covered Warehouses, Staff Assignments, at HYBRID Logo.</span>`;
-    document.getElementById('freshStartPinInput').value = '2026';
+    document.getElementById('freshStartPinInput').value = '';
     document.getElementById('freshStartModal').classList.remove('hidden');
   }
 
@@ -4632,7 +4563,7 @@
     document.getElementById('freshStartModalTitle').textContent = 'Reset ALL Regional Hubs (Fresh Start)';
     document.getElementById('freshStartDesc').innerHTML =
       `Buburahin nito ang lahat ng sample data sa <strong>LAHAT ng Regional Hubs (QUE4INFA, RIZAL1, RIZAL2, LAGUNA1, LAGUNA2)</strong> at ibabalik sa <strong>0</strong> ang lahat ng inventory counters.<br><span class="text-[11px] text-gray-700 mt-1 block">✓ Mananatili ang 26 SKU Master, Regional Hubs, Warehouses, Staff Assignments, at HYBRID Logo.</span>`;
-    document.getElementById('freshStartPinInput').value = '2026';
+    document.getElementById('freshStartPinInput').value = '';
     document.getElementById('freshStartModal').classList.remove('hidden');
   }
 
@@ -4643,7 +4574,7 @@
   function executeFreshStartReset() {
     const pin = document.getElementById('freshStartPinInput').value.trim();
     if (pin !== (appState.logtechPin || '2026')) {
-      return showToast('Invalid Logtech Admin PIN (Default: 2026).', 'error');
+      return showToast('Invalid Logtech Admin Security PIN.', 'error');
     }
     const scope = document.getElementById('freshStartScope').value;
     const goDash = document.getElementById('freshStartSwitchDash').checked;
@@ -4695,17 +4626,33 @@
     showToast('Restored default HYBRID SOCIAL SOLUTIONS logo.');
   }
 
-  // =========================================================================
-  // UNIFIED MULTI-SKU LINE ITEMS BUILDER FOR ALL 5 TRANSACTION TYPES
-  // =========================================================================
-  let txLineCounter = 0;
+  function changeLogtechAdminPin() {
+    const curInp = document.getElementById('currentPinInput');
+    const newInp = document.getElementById('newPinInput');
+    const cfmInp = document.getElementById('confirmNewPinInput');
+    const curVal = (curInp?.value || '').trim();
+    const newVal = (newInp?.value || '').trim();
+    const cfmVal = (cfmInp?.value || '').trim();
+    const activePin = appState.logtechPin || '2026';
 
-  function resetTransactionLineItems(preselectSku = null) {
-    const container = document.getElementById('transactionLineItemsContainer');
-    if (!container) return;
-    container.innerHTML = '';
-    txLineCounter = 0;
-    addTransactionLineItemRow(preselectSku);
+    if (curVal !== activePin) {
+      return showToast('Mali ang Current PIN na inilagay mo.', 'error');
+    }
+    if (newVal.length < 4) {
+      return showToast('Ang bagong PIN ay dapat may kahit 4 characters/digits.', 'error');
+    }
+    if (newVal !== cfmVal) {
+      return showToast('Hindi tugma ang New PIN at Confirm New PIN.', 'error');
+    }
+
+    appState.logtechPin = newVal;
+    if (curInp) curInp.value = '';
+    if (newInp) newInp.value = '';
+    if (cfmInp) cfmInp.value = '';
+    saveState();
+    const badge = document.getElementById('pinStatusBadge');
+    if (badge) badge.textContent = 'CUSTOM PIN ACTIVE ✓';
+    showToast('Matagumpay na napalitan ang Logtech Admin Security PIN!');
   }
 
   function getWarehouseSerialSuggestions(whName, skuCode, typedRaw) {
@@ -4740,6 +4687,14 @@
     ta.value = unique.join('\n') + '\n';
     ta.focus();
     updateTransactionLineSummaries();
+  }
+
+  function resetTransactionLineItems(preselectSku = null) {
+    const container = document.getElementById('transactionLineItemsContainer');
+    if (!container) return;
+    container.innerHTML = '';
+    txLineCounter = 0;
+    addTransactionLineItemRow(preselectSku);
   }
 
   function addTransactionLineItemRow(preselectSku = null) {
