@@ -519,6 +519,21 @@
           </div>
         </div>
 
+        <!-- INCOMING INTER-REGION IWTF PENDING RECEIPT QUEUE -->
+        <div id="incomingIwtfPendingBanner" class="hidden bg-purple-50 border-2 border-purple-400 rounded-xl p-4 shadow-sm space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded bg-purple-700 text-white text-[10px] font-extrabold uppercase mono animate-pulse">🚚 IN-TRANSIT IWTF</span>
+                <h2 class="text-sm font-extrabold text-purple-950">Incoming Inter-Region Transfers Awaiting Confirmation — <span id="incomingIwtfHubLabel" class="mono">WH-RIZAL2</span></h2>
+              </div>
+              <p class="text-xs text-purple-800 mt-0.5">Nasa biyahe pa o naghihintay ng actual count confirmation bago pumasok sa inventory ng region na ito.</p>
+            </div>
+            <span id="incomingIwtfCountBadge" class="px-3 py-1 rounded-lg bg-purple-700 text-white font-extrabold text-xs mono w-fit">0 Pending IWTF</span>
+          </div>
+          <div id="incomingIwtfCardsList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+
         <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
           <div class="flex items-center justify-between mb-3 flex-wrap gap-2">
             <div>
@@ -1346,7 +1361,12 @@
       </div>
 
       <!-- STOCK IN HEADER -->
-      <div id="fieldsIn" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-3 rounded-xl bg-emerald-50/70 border border-emerald-200">
+      <div id="fieldsIn" class="hidden space-y-2.5 p-3 rounded-xl bg-emerald-50/70 border border-emerald-200">
+        <div id="modalIncomingIwtfQuickAlert" class="hidden p-2.5 rounded-lg bg-purple-100 border border-purple-300 flex items-center justify-between gap-2 text-[11px]">
+          <span id="modalIncomingIwtfText" class="font-bold text-purple-950">May incoming IWTF transfer na naghihintay ng confirmation!</span>
+          <button type="button" id="modalIncomingIwtfBtn" class="px-2.5 py-1 rounded bg-purple-700 hover:bg-purple-800 text-white font-extrabold whitespace-nowrap">Review &amp; Confirm ✓</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
         <div>
           <label class="block font-bold text-emerald-900 mb-1">Hub RR # (Auto-Series) *</label>
           <input type="text" id="modalRrNumber" class="w-full px-2.5 py-1.5 border border-emerald-300 rounded-lg bg-white font-bold text-emerald-800 mono" />
@@ -1366,6 +1386,7 @@
             <option value="WH-QUE4INFA">From QUE4INFA HUB</option>
             <option value="SUPPLIER / OTHER">Supplier / Other Region</option>
           </select>
+        </div>
         </div>
       </div>
 
@@ -1635,50 +1656,50 @@
         <div>
           <label class="block font-bold text-gray-700 mb-1">Warehouse Location *</label>
           <select id="corrWarehouse" class="w-full px-2.5 py-1.5 border border-gray-300 rounded-lg bg-white font-semibold"></select>
-        </div>
+<!-- MODAL: CONFIRM & RECEIVE INCOMING INTER-REGION IWTF -->
+<div id="confirmIwtfReceiptModal" class="fixed inset-0 bg-black/70 z-50 hidden flex items-center justify-center p-3 sm:p-4 no-print">
+  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xl max-h-[92vh] flex flex-col overflow-hidden border border-purple-300">
+    <div class="px-4 py-3 bg-purple-900 text-white flex items-center justify-between flex-shrink-0">
+      <div class="flex items-center gap-2">
+        <span class="px-2 py-0.5 rounded bg-[#F58220] text-white text-[10px] font-extrabold mono">IWTF RECEIVING</span>
+        <h3 class="text-sm font-extrabold">Confirm &amp; Receive Incoming Inter-Region IWTF</h3>
       </div>
+      <button type="button" onclick="closeConfirmIwtfModal()" class="text-purple-200 hover:text-white text-lg font-bold px-1">✕</button>
+    </div>
 
-      <div>
-        <label class="block font-bold text-gray-700 mb-1">Original / Erroneous SKU Code *</label>
-        <select id="corrWrongSku" class="w-full px-2.5 py-1.5 border border-gray-300 rounded-lg bg-white font-semibold"></select>
-      </div>
-
-      <div id="corrRightSkuWrap" class="hidden">
-        <label class="block font-bold text-emerald-800 mb-1">Corrected Target SKU Code *</label>
-        <select id="corrRightSku" class="w-full px-2.5 py-1.5 border border-emerald-300 rounded-lg bg-emerald-50/40 font-bold"></select>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-        <div>
-          <label class="block font-bold text-rose-700 mb-1">Erroneous Serial # *</label>
-          <input type="text" id="corrWrongSerial" placeholder="e.g., 12345" class="w-full px-2.5 py-1.5 border border-rose-300 rounded-lg bg-rose-50/30 mono font-bold uppercase" />
-        </div>
-        <div id="corrRightSerialWrap">
-          <label class="block font-bold text-emerald-700 mb-1">Corrected Serial # *</label>
-          <input type="text" id="corrRightSerial" placeholder="Enter exact serial #" class="w-full px-2.5 py-1.5 border border-emerald-300 rounded-lg bg-emerald-50/30 mono font-bold uppercase" />
-        </div>
-      </div>
+    <div class="p-4 overflow-y-auto custom-scroll space-y-3 text-xs flex-1">
+      <input type="hidden" id="confirmIwtfIdInput" />
+      <div id="confirmIwtfMetaBox" class="p-3 rounded-xl bg-purple-50 border border-purple-200 text-purple-950 space-y-1"></div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
         <div>
-          <label class="block font-bold text-gray-700 mb-1">Original RR # / Doc Ref</label>
-          <input type="text" id="corrOrigDocRef" placeholder="e.g., RR-QUE4INFA-2026-0001" class="w-full px-2.5 py-1.5 border border-gray-300 rounded-lg bg-white mono" />
+          <label class="block font-bold text-emerald-900 mb-1">Auto-Generated Receiving RR # *</label>
+          <input type="text" id="confirmIwtfRrInput" class="w-full px-2.5 py-1.5 border border-emerald-300 rounded-lg bg-emerald-50/40 font-extrabold text-emerald-900 mono" />
         </div>
         <div>
-          <label class="block font-bold text-gray-700 mb-1">Reported / Encoded By</label>
-          <input type="text" id="corrReportedBy" placeholder="Staff email or name" class="w-full px-2.5 py-1.5 border border-gray-300 rounded-lg bg-white" />
+          <label class="block font-bold text-gray-800 mb-1">Receiving Warehouse *</label>
+          <select id="confirmIwtfTargetWhSelect" class="w-full px-2.5 py-1.5 border border-gray-300 rounded-lg bg-white font-semibold"></select>
         </div>
       </div>
 
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between">
+          <label class="font-extrabold text-gray-800">I-check ang mga Actual Serials na Dumating *</label>
+          <span id="confirmIwtfCheckedSummary" class="text-[11px] font-bold text-emerald-700 mono">0 / 0 checked</span>
+        </div>
+        <p class="text-[11px] text-gray-500">Alisin ang check sa serial kung kulang o hindi dumating sa actual delivery (mananatiling naka-flag bilang <strong>SHORT / DISCREPANCY</strong> para sa audit).</p>
+        <div id="confirmIwtfSerialChecklist" class="space-y-2 max-h-56 overflow-y-auto custom-scroll p-2.5 rounded-xl bg-gray-50 border border-gray-200"></div>
+      </div>
+
       <div>
-        <label class="block font-bold text-gray-800 mb-1">Mandatory Audit Reason / Remarks *</label>
-        <input type="text" id="corrReason" placeholder="e.g., Wrong barcode scanned during RR receiving" class="w-full px-2.5 py-1.5 border border-gray-300 rounded-lg bg-white" />
+        <label class="block font-bold text-gray-700 mb-1">Receiving Remarks / Discrepancy Notes</label>
+        <input type="text" id="confirmIwtfNotesInput" placeholder="e.g., Complete actual units received / 1 unit short in transit..." class="w-full px-2.5 py-1.5 border border-gray-300 rounded-lg bg-white" />
       </div>
     </div>
 
     <div class="px-4 py-3 bg-gray-100 border-t border-gray-200 flex justify-end gap-2 flex-shrink-0">
-      <button type="button" onclick="closeCorrectionModal()" class="px-3.5 py-2 rounded-lg border border-gray-300 bg-white text-gray-700 font-bold text-xs">Cancel</button>
-      <button type="button" onclick="submitLogtechCorrection()" class="px-4 py-2 rounded-lg bg-[#F58220] hover:bg-[#D96B0E] text-white font-extrabold text-xs shadow-sm">Post ICF Correction</button>
+      <button type="button" onclick="closeConfirmIwtfModal()" class="px-3.5 py-2 rounded-lg border border-gray-300 bg-white text-gray-700 font-bold text-xs">Cancel</button>
+      <button type="button" onclick="submitConfirmIwtfReceipt()" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-sm">✓ Confirm Receipt &amp; Generate RR #</button>
     </div>
   </div>
 </div>
@@ -2073,6 +2094,7 @@
         salesRecords: [],
         defectiveRecords: [],
         documentArchive: [],
+        incomingIwtfQueue: [],
         solaristas: customSolaristas
       };
     };
@@ -2349,6 +2371,15 @@
         for (const [skuCode, arr] of Object.entries(wh.serials || {})) {
           if (Array.isArray(arr) && arr.some(s => String(s).trim().toUpperCase() === target)) {
             return { hubId: h.id, hubName: h.name, whName: wh.name, skuCode };
+          }
+        }
+      }
+      for (const pending of (h.incomingIwtfQueue || [])) {
+        if (pending.status === 'IN_TRANSIT') {
+          for (const it of (pending.items || [])) {
+            if ((it.serials || []).some(s => String(s).trim().toUpperCase() === target)) {
+              return { hubId: h.id, hubName: h.name, whName: `IN-TRANSIT (${pending.iwtfNumber})`, skuCode: it.sku };
+            }
           }
         }
       }
@@ -2757,6 +2788,8 @@
     document.getElementById('kpiPendingDoSub').textContent = `${pendingSos} S.O. # Pending`;
     document.getElementById('kpiValidatedDo').textContent = validatedUnits;
     document.getElementById('kpiValidatedDoSub').textContent = `${validatedSos} S.O. # Done`;
+
+    renderIncomingIwtfBanner(hub);
 
     const strip = document.getElementById('dashboardWhStrip');
     strip.innerHTML = hub.warehouses.map((wh, idx) => {
@@ -4623,6 +4656,7 @@
       salesRecords: [],
       defectiveRecords: [],
       documentArchive: [],
+      incomingIwtfQueue: [],
       solaristas: []
     };
 
@@ -4641,6 +4675,7 @@
     hub.salesRecords = [];
     hub.defectiveRecords = [];
     hub.documentArchive = [];
+    hub.incomingIwtfQueue = [];
     if (Array.isArray(hub.warehouses)) {
       hub.warehouses.forEach(w => {
         w.serials = {};
@@ -5227,9 +5262,23 @@
     } else if (type === 'IWTF') {
       document.getElementById('fieldsIwtf').classList.remove('hidden');
       document.getElementById('iwtfDestWrapper').classList.remove('hidden');
-      banner.innerHTML = `<strong>IWTF — FRM-IWTF-006 (MULTI-SKU SUPPORTED):</strong> Maglipat ng <strong>1, 2, 3+ SKU Codes</strong> papunta sa ibang regional hub sa iisang <strong>Outbound IWTF #</strong>.`;
+      banner.innerHTML = `<strong>IWTF — FRM-IWTF-006 (TWO-STEP RECEIVING):</strong> Ibawas muna sa source region at ilalagay sa <strong>IN-TRANSIT</strong> ng target region hanggang ma-confirm ng receiving Logtech ang actual delivery.`;
     } else if (type === 'IN') {
       document.getElementById('fieldsIn').classList.remove('hidden');
+      const pendingList = (hub.incomingIwtfQueue || []).filter(p => p.status === 'IN_TRANSIT');
+      const alertBox = document.getElementById('modalIncomingIwtfQuickAlert');
+      if (alertBox) {
+        if (pendingList.length > 0) {
+          alertBox.classList.remove('hidden');
+          document.getElementById('modalIncomingIwtfText').textContent = `May ${pendingList.length} incoming IWTF (${pendingList[0].iwtfNumber} galing ${pendingList[0].fromHubId}) na naghihintay ng confirmation!`;
+          document.getElementById('modalIncomingIwtfBtn').onclick = () => {
+            closeScanModal();
+            openConfirmIwtfModal(pendingList[0].id);
+          };
+        } else {
+          alertBox.classList.add('hidden');
+        }
+      }
       const mainHubWh = hub.warehouses[0];
       if (!isCurrentUserSolaristaRestricted() && mainHubWh) {
         srcWhSel.innerHTML = `<option value="${escAttr(mainHubWh.name)}">${escAttr(mainHubWh.name)} (LOCKED — HUB-FIRST RECEIVING)</option>`;
@@ -5532,12 +5581,12 @@
       closeScanModal();
       saveState();
       renderAll();
-      showToast(`ISRIF ${isrifNum}: Recorded ${totalMoved} unit(s) across ${parsedItems.length} SKU(s).`);
+      showToast(`ISRIF (${isrifNum}): Processed ${totalMoved} unit(s) across ${parsedItems.length} SKU(s).`);
       openOfficialDocPreview(docSnapshot);
       return;
     }
 
-    // 3. IWTF (MULTI-SKU + AUTO PRINTABLE FRM-IWTF-006)
+    // 3. IWTF (MULTI-SKU + TWO-STEP IN-TRANSIT RECEIVING CONFIRMATION + PRINTABLE FRM-IWTF-006)
     if (currentTxType === 'IWTF') {
       const targetHubId = document.getElementById('modalIwtfDestHub').value;
       const targetWhName = document.getElementById('modalIwtfDestWh').value;
@@ -5550,53 +5599,63 @@
       let totalTransferred = 0;
       const cloudBatch = [];
 
+      // Verify all serials are present in source warehouse before dispatching
+      for (const item of parsedItems) {
+        for (const sn of item.lineSerials) {
+          const inSource = (sourceWhObj.serials[item.lineSkuCode] || []).includes(sn);
+          if (!inSource) {
+            return showToast(`UNAVAILABLE SERIAL: "${sn}" ay wala sa ${sourceWhName}.`, 'error');
+          }
+        }
+      }
+
       parsedItems.forEach(item => {
         if (!sourceWhObj.serials[item.lineSkuCode]) sourceWhObj.serials[item.lineSkuCode] = [];
-        if (!targetWhObj.serials[item.lineSkuCode]) targetWhObj.serials[item.lineSkuCode] = [];
 
         item.lineSerials.forEach(sn => {
           sourceWhObj.serials[item.lineSkuCode] = sourceWhObj.serials[item.lineSkuCode].filter(x => x !== sn);
-          if (!targetWhObj.serials[item.lineSkuCode].includes(sn)) targetWhObj.serials[item.lineSkuCode].push(sn);
 
           const outMov = {
             timestamp: today,
             type: 'IWTF',
-            docRef: iwtfOutNum,
+            docRef: `${iwtfOutNum} (IN-TRANSIT → ${targetHubId})`,
             sku: item.lineSkuCode,
             serial: sn,
             fromWh: `${hub.id}: ${sourceWhName}`,
-            toWh: `${targetHubId}: ${targetWhObj.name}`,
+            toWh: `${targetHubId}: ${targetWhObj.name} [AWAITING RECEIPT]`,
             user: staffUser
           };
           hub.movements.unshift(outMov);
           cloudBatch.push(outMov);
-
-          targetHub.movements.unshift({
-            timestamp: today,
-            type: 'IN',
-            docRef: `AUTO-IWTF (${iwtfOutNum})`,
-            sku: item.lineSkuCode,
-            serial: sn,
-            fromWh: `${hub.id}: ${sourceWhName}`,
-            toWh: targetWhObj.name,
-            user: staffUser
-          });
         });
 
         item.lineSkuObj.summary.out = Number(item.lineSkuObj.summary.out || 0) + item.lineSerials.length;
         item.lineSkuObj.summary.end = Math.max(0, Number(item.lineSkuObj.summary.end || 0) - item.lineSerials.length);
-
-        let destSku = targetHub.skus.find(s => s.code === item.lineSkuCode);
-        if (!destSku) {
-          destSku = { code: item.lineSkuCode, name: item.lineSkuObj.name, unitPrice: item.lineUnitPrice, summary: { beg: 0, in: 0, out: 0, end: 0, live: 0, variance: 0 }, hics: { endInv: 0, actualCount: null, remarks: '' } };
-          targetHub.skus.push(destSku);
-        }
-        destSku.summary.in = Number(destSku.summary.in || 0) + item.lineSerials.length;
-        destSku.summary.end = Number(destSku.summary.end || 0) + item.lineSerials.length;
         totalTransferred += item.lineSerials.length;
       });
 
-      queueAndAutoPushCloudEvent(hub, 'IWTF', cloudBatch);
+      if (!Array.isArray(targetHub.incomingIwtfQueue)) targetHub.incomingIwtfQueue = [];
+      targetHub.incomingIwtfQueue.unshift({
+        id: 'IN-IWTF-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+        iwtfNumber: iwtfOutNum,
+        dateDispatched: today,
+        fromHubId: hub.id,
+        fromHubName: hub.name,
+        fromWhName: sourceWhName,
+        targetWhName: targetWhObj.name,
+        courier,
+        dispatchedBy: staffFullName,
+        notes,
+        status: 'IN_TRANSIT',
+        items: parsedItems.map(it => ({
+          sku: it.lineSkuCode,
+          name: it.lineSkuObj.name,
+          unitPrice: it.lineUnitPrice,
+          serials: [...it.lineSerials]
+        }))
+      });
+
+      queueAndAutoPushCloudEvent(hub, 'IWTF_DISPATCH', cloudBatch);
 
       const docSnapshot = {
         id: 'DOC-IWTF-' + Date.now(),
@@ -5607,7 +5666,7 @@
         hubId: hub.id,
         hubName: hub.name,
         sourceWh: `${hub.id} — ${sourceWhName}`,
-        destWh: `${targetHubId} — ${targetWhObj.name}`,
+        destWh: `${targetHubId} — ${targetWhObj.name} (IN-TRANSIT / PENDING RECEIPT)`,
         courier,
         preparedBy: staffFullName,
         notes,
@@ -5624,7 +5683,7 @@
       closeScanModal();
       saveState();
       renderAll();
-      showToast(`IWTF ${iwtfOutNum}: Transferred ${totalTransferred} unit(s) across ${parsedItems.length} SKU(s) → ${targetHubId}!`);
+      showToast(`Dispatched IWTF ${iwtfOutNum} (${totalTransferred} unit/s) → ${targetHubId} [IN-TRANSIT, naghihintay ng confirmation ni ${targetHubId}]!`);
       openOfficialDocPreview(docSnapshot);
       return;
     }
@@ -5940,6 +5999,232 @@
         return;
       }
     }
+  }
+
+  // =========================================================================
+  // TWO-STEP INTER-REGION IWTF RECEIVING CONFIRMATION ENGINE
+  // =========================================================================
+  function renderIncomingIwtfBanner(hub) {
+    const banner = document.getElementById('incomingIwtfPendingBanner');
+    const listEl = document.getElementById('incomingIwtfCardsList');
+    if (!banner || !listEl) return;
+
+    const pending = (hub.incomingIwtfQueue || []).filter(p => p.status === 'IN_TRANSIT');
+    if (pending.length === 0) {
+      banner.classList.add('hidden');
+      return;
+    }
+
+    banner.classList.remove('hidden');
+    document.getElementById('incomingIwtfHubLabel').textContent = `${hub.id} (${hub.name})`;
+    document.getElementById('incomingIwtfCountBadge').textContent = `${pending.length} Pending IWTF`;
+
+    listEl.innerHTML = pending.map(p => {
+      const totalUnits = (p.items || []).reduce((acc, it) => acc + (it.serials || []).length, 0);
+      const skuSummary = (p.items || []).map(it => `${it.sku} (${(it.serials || []).length})`).join(', ');
+      return `
+        <div class="bg-white rounded-xl border border-purple-300 p-3.5 shadow-2xs flex flex-col justify-between gap-2.5">
+          <div class="space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-extrabold text-purple-950 mono text-xs">${escAttr(p.iwtfNumber)}</span>
+              <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-extrabold text-[10px] mono">${totalUnits} unit(s)</span>
+            </div>
+            <div class="text-[11px] text-gray-700">
+              From: <strong>${escAttr(p.fromHubId)}</strong> (${escAttr(p.fromWhName)}) • Date: <span class="mono">${escAttr(p.dateDispatched)}</span>
+            </div>
+            <div class="text-[11px] text-gray-600 truncate" title="${escAttr(skuSummary)}">Items: <span class="mono font-semibold">${escAttr(skuSummary)}</span></div>
+            ${p.courier ? `<div class="text-[10px] text-gray-500">Courier/Driver: ${escAttr(p.courier)}</div>` : ''}
+          </div>
+          <div class="flex items-center justify-end gap-2 pt-1 border-t border-gray-100">
+            <button type="button" data-iwtfid="${escAttr(p.id)}" onclick="openConfirmIwtfModal(this.dataset.iwtfid)" class="w-full py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-2xs transition">
+              ✓ Inspect &amp; Confirm Receipt (Generate RR #)
+            </button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function openConfirmIwtfModal(pendingId) {
+    const hub = getActiveHub();
+    const pending = (hub.incomingIwtfQueue || []).find(p => p.id === pendingId && p.status === 'IN_TRANSIT');
+    if (!pending) return showToast('Incoming IWTF transfer not found or already received.', 'warning');
+
+    document.getElementById('confirmIwtfIdInput').value = pending.id;
+    document.getElementById('confirmIwtfRrInput').value = formatNextRr(hub);
+    document.getElementById('confirmIwtfNotesInput').value = '';
+
+    const whSel = document.getElementById('confirmIwtfTargetWhSelect');
+    whSel.innerHTML = hub.warehouses.map(w =>
+      `<option value="${escAttr(w.name)}" ${w.name === pending.targetWhName ? 'selected' : ''}>${escAttr(w.name)}</option>`
+    ).join('');
+
+    document.getElementById('confirmIwtfMetaBox').innerHTML = `
+      <div class="flex items-center justify-between">
+        <span><strong>Outbound IWTF #:</strong> <span class="mono font-extrabold">${escAttr(pending.iwtfNumber)}</span></span>
+        <span class="mono text-[11px]">Dispatched: ${escAttr(pending.dateDispatched)}</span>
+      </div>
+      <div><strong>Origin Region:</strong> ${escAttr(pending.fromHubId)} (${escAttr(pending.fromWhName)}) • <strong>By:</strong> ${escAttr(pending.dispatchedBy || 'Logtech')}</div>
+      ${pending.courier ? `<div><strong>Courier / Waybill:</strong> ${escAttr(pending.courier)}</div>` : ''}
+      ${pending.notes ? `<div><strong>Sender Remarks:</strong> ${escAttr(pending.notes)}</div>` : ''}
+    `;
+
+    const checklistEl = document.getElementById('confirmIwtfSerialChecklist');
+    checklistEl.innerHTML = (pending.items || []).map((it, itemIdx) => `
+      <div class="bg-white p-2.5 rounded-lg border border-gray-200 space-y-1.5">
+        <div class="font-extrabold text-gray-800 mono text-[11px]">${escAttr(it.sku)} — ${escAttr(it.name)}</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+          ${(it.serials || []).map(sn => `
+            <label class="flex items-center gap-2 px-2 py-1 rounded bg-emerald-50/60 border border-emerald-200 cursor-pointer hover:bg-emerald-100/70">
+              <input type="checkbox" class="confirm-iwtf-sn-chk rounded text-emerald-600" data-sku="${escAttr(it.sku)}" data-sn="${escAttr(sn)}" checked onchange="updateConfirmIwtfCheckedCount()" />
+              <span class="mono font-bold text-gray-900 text-[11px]">${escAttr(sn)}</span>
+            </label>
+          `).join('')}
+        </div>
+      </div>
+    `).join('');
+
+    updateConfirmIwtfCheckedCount();
+    document.getElementById('confirmIwtfReceiptModal').classList.remove('hidden');
+  }
+
+  function updateConfirmIwtfCheckedCount() {
+    const all = document.querySelectorAll('.confirm-iwtf-sn-chk');
+    const checked = document.querySelectorAll('.confirm-iwtf-sn-chk:checked');
+    const el = document.getElementById('confirmIwtfCheckedSummary');
+    if (el) el.textContent = `${checked.length} / ${all.length} unit(s) received`;
+  }
+
+  function closeConfirmIwtfModal() {
+    document.getElementById('confirmIwtfReceiptModal').classList.add('hidden');
+  }
+
+  function submitConfirmIwtfReceipt() {
+    const hub = getActiveHub();
+    const pendingId = document.getElementById('confirmIwtfIdInput').value;
+    const pending = (hub.incomingIwtfQueue || []).find(p => p.id === pendingId && p.status === 'IN_TRANSIT');
+    if (!pending) return showToast('Transfer record not found.', 'error');
+
+    const rrNum = document.getElementById('confirmIwtfRrInput').value.trim().toUpperCase();
+    const targetWhName = document.getElementById('confirmIwtfTargetWhSelect').value;
+    const recNotes = document.getElementById('confirmIwtfNotesInput').value.trim();
+    const targetWhObj = hub.warehouses.find(w => w.name === targetWhName) || hub.warehouses[0];
+
+    if (!rrNum || !targetWhObj) return showToast('Receiving RR # and Target Warehouse are required.', 'error');
+
+    const checkedBoxes = Array.from(document.querySelectorAll('.confirm-iwtf-sn-chk:checked'));
+    if (checkedBoxes.length === 0) {
+      return showToast('Mag-check ng kahit 1 serial number na actual na dumating.', 'error');
+    }
+
+    const receivedMap = new Map();
+    checkedBoxes.forEach(chk => {
+      const sku = chk.dataset.sku;
+      const sn = chk.dataset.sn;
+      if (!receivedMap.has(sku)) receivedMap.set(sku, []);
+      receivedMap.get(sku).push(sn);
+    });
+
+    const today = new Date().toISOString().slice(0, 10);
+    const staffUser = appState.activeStaffEmail;
+    const staffObj = getCurrentStaffObj();
+    const staffFullName = staffObj ? staffObj.name : staffUser;
+    const cloudBatch = [];
+    const receivedDocItems = [];
+    const missingSerials = [];
+
+    (pending.items || []).forEach(it => {
+      const recSerials = receivedMap.get(it.sku) || [];
+      const notRec = (it.serials || []).filter(sn => !recSerials.includes(sn));
+      notRec.forEach(mSn => missingSerials.push(`${it.sku}: ${mSn}`));
+
+      if (recSerials.length > 0) {
+        if (!targetWhObj.serials[it.sku]) targetWhObj.serials[it.sku] = [];
+        recSerials.forEach(sn => {
+          if (!targetWhObj.serials[it.sku].includes(sn)) {
+            targetWhObj.serials[it.sku].push(sn);
+          }
+          const inMov = {
+            timestamp: today,
+            type: 'IN',
+            docRef: `${rrNum} / ${pending.iwtfNumber}`,
+            sku: it.sku,
+            serial: sn,
+            fromWh: `${pending.fromHubId}: ${pending.fromWhName}`,
+            toWh: `${targetWhObj.name} (CONFIRMED IWTF)`,
+            user: staffUser
+          };
+          hub.movements.unshift(inMov);
+          cloudBatch.push(inMov);
+        });
+
+        let destSku = hub.skus.find(s => s.code === it.sku);
+        if (!destSku) {
+          destSku = { code: it.sku, name: it.name, unitPrice: it.unitPrice || 0, summary: { beg: 0, in: 0, out: 0, end: 0, live: 0, variance: 0 }, hics: { endInv: 0, actualCount: null, remarks: '' } };
+          hub.skus.push(destSku);
+        }
+        destSku.summary.in = Number(destSku.summary.in || 0) + recSerials.length;
+        destSku.summary.end = Number(destSku.summary.end || 0) + recSerials.length;
+
+        receivedDocItems.push({
+          sku: it.sku,
+          name: it.name,
+          qty: recSerials.length,
+          serials: recSerials
+        });
+      }
+    });
+
+    if (missingSerials.length > 0) {
+      hub.movements.unshift({
+        timestamp: today,
+        type: 'CORRECTION',
+        docRef: `DISCREPANCY-${pending.iwtfNumber}`,
+        sku: 'IWTF SHORTAGE',
+        serial: missingSerials.join(', '),
+        fromWh: `${pending.fromHubId}: ${pending.fromWhName}`,
+        toWh: `${hub.id} UNRECEIVED / IN-TRANSIT SHORTAGE (${missingSerials.length} unit/s)`,
+        user: staffUser
+      });
+    }
+
+    pending.status = 'RECEIVED';
+    pending.receivedDate = today;
+    pending.receivedRrNumber = rrNum;
+    pending.receivedBy = staffFullName;
+    pending.missingSerials = missingSerials;
+
+    queueAndAutoPushCloudEvent(hub, 'IWTF_CONFIRMED_RECEIPT', cloudBatch);
+    hub.rrCounter = (hub.rrCounter || 1) + 1;
+
+    const combinedRemarks = [
+      recNotes,
+      missingSerials.length > 0 ? `UNRECEIVED / SHORT SERIALS: ${missingSerials.join(', ')}` : 'COMPLETE ACTUAL DELIVERY CONFIRMED'
+    ].filter(Boolean).join(' | ');
+
+    const docSnapshot = {
+      id: 'DOC-RR-' + Date.now(),
+      formType: 'RR',
+      formCode: 'FRM-RR-014',
+      docNumber: rrNum,
+      refNumber: pending.iwtfNumber,
+      origin: `${pending.fromHubId} (${pending.fromWhName})`,
+      date: today,
+      hubId: hub.id,
+      hubName: hub.name,
+      destWh: targetWhObj.name,
+      preparedBy: staffFullName,
+      notes: combinedRemarks,
+      items: receivedDocItems
+    };
+    if (!hub.documentArchive) hub.documentArchive = [];
+    hub.documentArchive.unshift(docSnapshot);
+
+    closeConfirmIwtfModal();
+    saveState();
+    renderAll();
+    showToast(`Confirmed receipt of ${checkedBoxes.length} unit(s) into ${targetWhObj.name} under ${rrNum}!`);
+    openOfficialDocPreview(docSnapshot);
   }
 
   // =========================================================================
