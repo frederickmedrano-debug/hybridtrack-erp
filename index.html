@@ -2,8 +2,14 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#18222F" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="HybridTrack" />
   <title>HybridTrack ERP — Regional Hub & Serial Control | HYBRID SOCIAL SOLUTIONS</title>
+  <link id="appManifestLink" rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22HybridTrack%20ERP%20%E2%80%94%20Hybrid%20Social%20Solutions%22%2C%22short_name%22%3A%22HybridTrack%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%2318222F%22%2C%22theme_color%22%3A%22%23F58220%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2520viewBox%3D%270%25200%2520120%2520120%27%253E%253Crect%2520width%3D%27120%27%2520height%3D%27120%27%2520rx%3D%2724%27%2520fill%3D%27%2523FFFFFF%27%2F%253E%253Cpath%2520d%3D%27M18%252014%2520H44%2520V50%2520H62%2520V66%2520H44%2520V106%2520H18%2520Z%27%2520fill%3D%27%2523F58220%27%2F%253E%253Cpath%2520d%3D%27M102%252014%2520H76%2520V50%2520H58%2520V66%2520H76%2520V106%2520H102%2520Z%27%2520fill%3D%27%2523636466%27%2F%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%22%7D%5D%7D" />
   <link id="appFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='24' fill='%23FFFFFF'/%3E%3Cpath d='M18 14 H44 V50 H62 V66 H44 V106 H18 Z' fill='%23F58220'/%3E%3Cpath d='M102 14 H76 V50 H58 V66 H76 V106 H102 Z' fill='%23636466'/%3E%3C/svg%3E" />
   <link id="appAppleIcon" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='24' fill='%23FFFFFF'/%3E%3Cpath d='M18 14 H44 V50 H62 V66 H44 V106 H18 Z' fill='%23F58220'/%3E%3Cpath d='M102 14 H76 V50 H58 V66 H76 V106 H102 Z' fill='%23636466'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -34,6 +40,7 @@
     }
   </script>
   <style>
+    html, body { max-width: 100vw; overflow-x: hidden; margin: 0; padding: 0; }
     body { font-family: 'Inter', sans-serif; background-color: #F3F4F6; color: #1F2937; }
     .mono { font-family: 'JetBrains Mono', monospace; }
     .tab-btn.active { background-color: #F58220; color: #FFFFFF; box-shadow: 0 2px 6px rgba(245,130,32,0.35); }
@@ -245,12 +252,12 @@
 </aside>
 
 <!-- MAIN FULL-WIDTH APP SHELL -->
-<div id="mainContent" class="min-h-screen flex flex-col">
+<div id="mainContent" class="min-h-screen w-full max-w-full overflow-x-hidden flex flex-col">
   <!-- TOP NAVIGATION BAR -->
-  <header class="sticky top-0 z-30 bg-[#18222F] text-white border-b border-slate-700/80 px-3 sm:px-6 py-2.5 flex items-center justify-between gap-3 shadow-lg no-print">
+  <header class="sticky top-0 z-30 w-full bg-[#18222F] text-white border-b border-slate-700/80 px-2 sm:px-6 py-2 flex items-center justify-between gap-1.5 sm:gap-3 shadow-lg no-print">
     <!-- LEFT: 9-DOTS APP LAUNCHER + HYBRID BADGE + HYBRIDTRACK -->
-    <div class="flex items-center gap-2.5 sm:gap-3 flex-shrink-0">
-      <button type="button" onclick="toggleSidebar(true)" title="Open App Menu & Hub Switcher" class="p-1.5 rounded-lg text-[#F58220] hover:bg-white/10 transition flex items-center justify-center">
+    <div class="flex items-center gap-1.5 sm:gap-3 min-w-0 flex-shrink-0">
+      <button type="button" onclick="toggleSidebar(true)" title="Open App Menu & Hub Switcher" class="p-1.5 rounded-lg text-[#F58220] hover:bg-white/10 transition flex items-center justify-center flex-shrink-0">
         <svg viewBox="0 0 24 24" class="w-5 h-5 fill-current">
           <circle cx="5" cy="5" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="19" cy="5" r="2"/>
           <circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/>
@@ -258,20 +265,20 @@
         </svg>
       </button>
 
-      <div onclick="switchTab('home')" class="flex items-center gap-2 cursor-pointer group" title="Back to Regional Hub & Serial Control Home">
-        <div id="topBrandPillBox" class="bg-white px-2.5 py-1 rounded-md flex items-center gap-1.5 shadow-sm group-hover:scale-105 transition">
+      <div onclick="switchTab('home')" class="flex items-center gap-1.5 sm:gap-2 cursor-pointer group" title="Back to Regional Hub & Serial Control Home">
+        <div id="topBrandPillBox" class="bg-white px-2 py-1 rounded-md flex items-center gap-1 shadow-sm group-hover:scale-105 transition">
           <span id="topBrandIcon" class="w-4 h-4 flex items-center justify-center">
             <svg viewBox="0 0 120 120" class="w-4 h-4">
               <path d="M22 10 H48 V48 H64 V64 H48 V110 H22 Z" fill="#F58220"/>
               <path d="M98 10 H72 V48 H56 V64 H72 V110 H98 Z" fill="#636466"/>
             </svg>
           </span>
-          <span class="font-extrabold text-[11px] sm:text-xs tracking-[0.18em] text-[#636466]">HYBRID</span>
+          <span class="hidden xs:inline sm:inline font-extrabold text-[11px] sm:text-xs tracking-[0.14em] text-[#636466]">HYBRID</span>
         </div>
-        <span class="font-extrabold text-sm sm:text-base text-[#F58220] tracking-tight">HybridTrack</span>
+        <span class="font-extrabold text-xs sm:text-base text-[#F58220] tracking-tight">HybridTrack</span>
       </div>
 
-      <button id="backToHomeBtn" type="button" onclick="switchTab('home')" class="hidden px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-bold text-gray-200 flex items-center gap-1 transition">
+      <button id="backToHomeBtn" type="button" onclick="switchTab('home')" class="hidden px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[10px] sm:text-[11px] font-bold text-gray-200 flex items-center gap-1 transition">
         <span>←</span> <span>Home</span>
       </button>
     </div>
@@ -284,24 +291,24 @@
       </div>
     </div>
 
-    <!-- RIGHT: RESET DEMO BUTTON + USER AVATAR + HUB/WAREHOUSE SUBTITLE -->
-    <div class="flex items-center gap-2 sm:gap-3 flex-shrink-0">
-      <button type="button" onclick="openTeamChatDrawer()" class="relative inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#243040] hover:bg-[#F58220] border border-slate-600 hover:border-[#F58220] text-white text-xs font-extrabold transition" title="Team Chat & Staff Concerns">
+    <!-- RIGHT: TEAM CHAT + RESET DEMO + USER AVATAR -->
+    <div class="flex items-center gap-1.5 sm:gap-3 min-w-0">
+      <button type="button" onclick="openTeamChatDrawer()" class="relative inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#243040] hover:bg-[#F58220] border border-slate-600 hover:border-[#F58220] text-white text-xs font-extrabold transition flex-shrink-0" title="Team Chat & Staff Concerns">
         <span>💬</span> <span class="hidden sm:inline">Team Chat</span>
         <span id="topChatUnreadBadge" class="hidden px-1.5 py-0.2 rounded-full bg-rose-600 text-white text-[10px] font-black mono">0</span>
       </button>
 
-      <button type="button" onclick="resetActiveHubToFreshStart()" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#243040] hover:bg-slate-700 border border-slate-600 text-gray-200 text-xs font-semibold transition" title="Clear Sample Data / Fresh Start">
+      <button type="button" onclick="resetActiveHubToFreshStart()" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#243040] hover:bg-slate-700 border border-slate-600 text-gray-200 text-xs font-semibold transition flex-shrink-0" title="Clear Sample Data / Fresh Start">
         <span class="text-[#F58220]">↺</span> <span>Reset Demo</span>
       </button>
 
-      <div onclick="toggleSidebar(true)" class="flex items-center gap-2.5 cursor-pointer hover:bg-white/5 px-2 py-1 rounded-xl transition" title="Switch Active Staff Role or Regional Hub">
-        <div id="topUserAvatar" class="w-8 h-8 rounded-full bg-[#F58220] text-white font-extrabold text-xs flex items-center justify-center shadow-sm">
+      <div onclick="toggleSidebar(true)" class="flex items-center gap-1.5 sm:gap-2.5 cursor-pointer hover:bg-white/5 px-1.5 sm:px-2 py-1 rounded-xl transition min-w-0" title="Switch Active Staff Role or Regional Hub">
+        <div id="topUserAvatar" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#F58220] text-white font-extrabold text-[11px] sm:text-xs flex items-center justify-center shadow-sm flex-shrink-0">
           FM
         </div>
-        <div class="text-left leading-tight">
-          <div id="topUserRoleTitle" class="text-xs font-bold text-white truncate max-w-[130px] sm:max-w-[170px]">Frederick Medrano</div>
-          <div id="topUserWhSub" class="text-[10px] font-semibold text-gray-400 mono truncate max-w-[130px] sm:max-w-[170px]">WH-QUE4INFA • ALL HUBS</div>
+        <div class="text-left leading-tight min-w-0 max-w-[82px] sm:max-w-[170px]">
+          <div id="topUserRoleTitle" class="text-[11px] sm:text-xs font-bold text-white truncate">Frederick Medrano</div>
+          <div id="topUserWhSub" class="text-[9px] sm:text-[10px] font-semibold text-gray-400 mono truncate">WH-QUE4INFA • ALL HUBS</div>
         </div>
       </div>
     </div>
@@ -1612,7 +1619,7 @@
         </div>
         <div>
           <label class="block font-bold text-[#D96B0E] mb-1">Logtech Admin Security PIN *</label>
-          <input type="password" id="corrAdminPin" placeholder="Enter Logtech Admin PIN" class="w-full px-2.5 py-1.5 border border-orange-300 rounded-lg bg-white mono" />
+          <input type="password" id="corrAdminPin" name="ht_corr_pin" autocomplete="new-password" data-lpignore="true" placeholder="Enter Logtech Admin PIN" class="w-full px-2.5 py-1.5 border border-orange-300 rounded-lg bg-white mono" />
         </div>
       </div>
 
@@ -1686,9 +1693,13 @@
     <div class="p-4 space-y-3 text-xs">
       <input type="hidden" id="freshStartScope" value="ACTIVE" />
       <div id="freshStartDesc" class="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-950 leading-relaxed"></div>
+      <div id="freshStartInlineErr" class="hidden p-2.5 rounded-lg bg-rose-700 text-white font-bold text-[11px]"></div>
       <div>
-        <label class="block font-bold text-gray-800 mb-1">Logtech Admin Security PIN *</label>
-        <input type="password" id="freshStartPinInput" placeholder="Enter Logtech Admin PIN" class="w-full px-3 py-2 border-2 border-orange-300 rounded-lg bg-white font-bold mono focus:outline-none focus:border-[#F58220]" />
+        <div class="flex items-center justify-between mb-1">
+          <label class="block font-bold text-gray-800">Logtech Admin Security PIN *</label>
+          <span class="text-[10px] text-gray-500 mono">PIN Required</span>
+        </div>
+        <div id="freshStartPinSlot"></div>
       </div>
       <div class="flex items-center gap-2 pt-1">
         <input type="checkbox" id="freshStartSwitchDash" checked class="rounded text-[#F58220]" />
@@ -2747,16 +2758,14 @@
     document.getElementById('kpiValidatedDo').textContent = validatedUnits;
     document.getElementById('kpiValidatedDoSub').textContent = `${validatedSos} S.O. # Done`;
 
-    const whStrip = document.getElementById('dashboardWhStrip');
-    const allowedWhNames = new Set(getAllowedWarehousesForCurrentUser(hub).map(w => w.name));
-    whStrip.innerHTML = hub.warehouses.map((wh, idx) => {
-      if (!allowedWhNames.has(wh.name)) return '';
+    const strip = document.getElementById('dashboardWhStrip');
+    strip.innerHTML = hub.warehouses.map((wh, idx) => {
       let count = 0;
       Object.values(wh.serials).forEach(arr => { if (Array.isArray(arr)) count += arr.length; });
       return `
         <div onclick="selectedWhIndex=${idx}; switchTab('warehouses');" class="p-3 rounded-xl border border-gray-200 hover:border-[#F58220] bg-gray-50 hover:bg-orange-50/40 cursor-pointer transition">
           <div class="flex items-center justify-between">
-            <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-gray-200 text-gray-700 mono">${escAttr(wh.id)}</span>
+            <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-gray-800 text-white mono">${escAttr(wh.id)}</span>
             <span class="text-sm font-extrabold text-[#F58220] mono">${count}</span>
           </div>
           <div class="text-xs font-bold text-gray-800 mt-1.5 truncate" title="${escAttr(wh.name)}">${escAttr(wh.name)}</div>
@@ -3939,7 +3948,7 @@
     const hub = getActiveHub();
     document.getElementById('correctionModal').classList.remove('hidden');
     document.getElementById('corrIcfNumber').value = formatNextIcf(hub);
-    document.getElementById('corrAdminPin').value = isCurrentUserLogtechAdmin() ? (appState.logtechPin || '2026') : '';
+    document.getElementById('corrAdminPin').value = '';
 
     const whSel = document.getElementById('corrWarehouse');
     whSel.innerHTML = hub.warehouses.map(w => `<option value="${escAttr(w.name)}" ${w.name === whName ? 'selected' : ''}>${escAttr(w.name)}</option>`).join('');
@@ -4632,13 +4641,45 @@
     hub.salesRecords = [];
     hub.defectiveRecords = [];
     hub.documentArchive = [];
-    hub.solaristas = [];
-    hub.monthlyArchives = [];
-    hub.warehouses.forEach(wh => { wh.serials = {}; });
-    hub.skus.forEach(s => {
-      s.summary = { beg: 0, in: 0, out: 0, end: 0, live: 0, variance: 0 };
-      s.hics = { endInv: 0, actualCount: null, remarks: '' };
+    if (Array.isArray(hub.warehouses)) {
+      hub.warehouses.forEach(w => {
+        w.serials = {};
+        w.bwicsCounts = {};
+      });
+    }
+    if (Array.isArray(hub.skus)) {
+      hub.skus.forEach(s => {
+        s.summary = { beg: 0, in: 0, out: 0, end: 0, live: 0, variance: 0 };
+        s.hics = { endInv: 0, actualCount: null, remarks: '' };
+      });
+    }
+  }
+
+  function mountCleanFreshStartPinInput() {
+    const slot = document.getElementById('freshStartPinSlot');
+    if (!slot) return;
+    slot.innerHTML = '';
+    const inp = document.createElement('input');
+    inp.type = 'text';
+    inp.id = 'freshStartPinInput';
+    inp.name = 'ht_verify_' + Date.now();
+    inp.autocomplete = 'off';
+    inp.setAttribute('autocorrect', 'off');
+    inp.setAttribute('autocapitalize', 'off');
+    inp.setAttribute('spellcheck', 'false');
+    inp.setAttribute('data-lpignore', 'true');
+    inp.setAttribute('data-form-type', 'other');
+    inp.readOnly = true;
+    inp.placeholder = 'Tap here & type your Logtech Admin PIN';
+    inp.className = 'w-full px-3 py-2 border-2 border-orange-300 rounded-lg bg-white font-bold mono focus:outline-none focus:border-[#F58220]';
+    inp.addEventListener('focus', function () {
+      this.readOnly = false;
+      this.style.webkitTextSecurity = 'disc';
     });
+    inp.addEventListener('input', function () {
+      this.style.webkitTextSecurity = 'disc';
+    });
+    slot.appendChild(inp);
   }
 
   function resetActiveHubToFreshStart() {
@@ -4647,7 +4688,9 @@
     document.getElementById('freshStartModalTitle').textContent = `Reset Active Hub: ${hub.id}`;
     document.getElementById('freshStartDesc').innerHTML =
       `Buburahin nito ang lahat ng sample serials, transactions, sales/D.O., at ibabalik sa <strong>0</strong> ang lahat ng counters sa <strong>${escAttr(hub.id)} (${escAttr(hub.name)})</strong>.<br><span class="text-[11px] text-gray-700 mt-1 block">✓ Mananatili ang 26 SKU Master, Covered Warehouses, Staff Assignments, at HYBRID Logo.</span>`;
-    document.getElementById('freshStartPinInput').value = '';
+    const errBox = document.getElementById('freshStartInlineErr');
+    if (errBox) errBox.classList.add('hidden');
+    mountCleanFreshStartPinInput();
     document.getElementById('freshStartModal').classList.remove('hidden');
   }
 
@@ -4656,19 +4699,30 @@
     document.getElementById('freshStartModalTitle').textContent = 'Reset ALL Regional Hubs (Fresh Start)';
     document.getElementById('freshStartDesc').innerHTML =
       `Buburahin nito ang lahat ng sample data sa <strong>LAHAT ng Regional Hubs (QUE4INFA, RIZAL1, RIZAL2, LAGUNA1, LAGUNA2)</strong> at ibabalik sa <strong>0</strong> ang lahat ng inventory counters.<br><span class="text-[11px] text-gray-700 mt-1 block">✓ Mananatili ang 26 SKU Master, Regional Hubs, Warehouses, Staff Assignments, at HYBRID Logo.</span>`;
-    document.getElementById('freshStartPinInput').value = '';
+    const errBox = document.getElementById('freshStartInlineErr');
+    if (errBox) errBox.classList.add('hidden');
+    mountCleanFreshStartPinInput();
     document.getElementById('freshStartModal').classList.remove('hidden');
   }
 
   function closeFreshStartModal() {
+    const slot = document.getElementById('freshStartPinSlot');
+    if (slot) slot.innerHTML = '';
     document.getElementById('freshStartModal').classList.add('hidden');
   }
 
   function executeFreshStartReset() {
-    const pin = document.getElementById('freshStartPinInput').value.trim();
-    if (pin !== (appState.logtechPin || '2026')) {
+    const pin = (document.getElementById('freshStartPinInput')?.value || '').trim();
+    const expectedPin = String(appState.logtechPin || '2026').trim();
+    const errBox = document.getElementById('freshStartInlineErr');
+    if (pin !== expectedPin) {
+      if (errBox) {
+        errBox.textContent = `⚠️ Invalid Logtech Admin PIN! I-clear ang field at i-type ang iyong PIN (default: 2026).`;
+        errBox.classList.remove('hidden');
+      }
       return showToast('Invalid Logtech Admin Security PIN.', 'error');
     }
+    if (errBox) errBox.classList.add('hidden');
     const scope = document.getElementById('freshStartScope').value;
     const goDash = document.getElementById('freshStartSwitchDash').checked;
 
