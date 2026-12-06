@@ -190,6 +190,10 @@
           💬 Open HybridTrack Team Chat
         </button>
 
+        <button type="button" onclick="closeHubDrawer(); openEmbeddedUserManualModal();" class="w-full py-2 px-3 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition shadow-xs">
+          📖 User Manual (Picture Guide &amp; PDF)
+        </button>
+
         <button type="button" onclick="syncNow()" class="w-full py-2 px-3 rounded-lg bg-[#243040] hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-gray-200 transition">
           ↻ Sync Local Queue Now
         </button>
@@ -383,6 +387,9 @@
 
       <!-- SECONDARY QUICK LINKS -->
       <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+        <button type="button" onclick="openEmbeddedUserManualModal()" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold shadow-sm transition inline-flex items-center gap-1">
+          📖 User Manual (Picture Guide &amp; PDF)
+        </button>
         <button type="button" onclick="openAppModule('logtechkpi')" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm transition">
           🏆 Logtech KPI Scorecard (1–5)
         </button>
@@ -1752,6 +1759,224 @@
     </div>
   </div>
 
+  <!-- ===================================================================== -->
+  <!-- MODAL 10: EMBEDDED ILLUSTRATED USER MANUAL & ICON PICTURE GUIDE + PDF -->
+  <!-- ===================================================================== -->
+  <div id="embeddedManualModal" class="fixed inset-0 bg-black/75 z-[85] hidden flex items-center justify-center p-2 sm:p-4 no-print">
+    <div class="bg-gray-100 rounded-2xl max-w-5xl w-full shadow-2xl border border-gray-300 overflow-hidden flex flex-col max-h-[94vh]">
+      <div class="px-4 py-3 bg-[#18222F] text-white flex flex-wrap items-center justify-between gap-2 border-b-4 border-[#F58220]">
+        <div class="flex items-center gap-2.5">
+          <div class="bg-white px-2 py-0.5 rounded flex items-center gap-1">
+            <svg viewBox="0 0 120 120" class="w-4 h-4">
+              <path d="M22 10 H48 V48 H64 V64 H48 V110 H22 Z" fill="#F58220"/>
+              <path d="M98 10 H72 V48 H56 V64 H72 V110 H98 Z" fill="#636466"/>
+            </svg>
+            <span class="font-black text-[10px] tracking-[0.2em] text-[#636466]">HYBRID</span>
+          </div>
+          <div>
+            <h3 class="text-xs sm:text-sm font-extrabold">HybridTrack ERP — Illustrated User Manual (With Pictures &amp; Icon Guide)</h3>
+            <p class="text-[10px] text-orange-300">Complete Step-by-Step Guide for CP, Laptop, All 8 Home Icons &amp; All 4 Staff Roles</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="downloadEmbeddedIllustratedPdf()" class="px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs shadow-sm transition">
+            📄 Download PDF (w/ Pictures &amp; Icons)
+          </button>
+          <button type="button" onclick="closeEmbeddedUserManualModal()" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold">✕</button>
+        </div>
+      </div>
+
+      <div class="p-4 sm:p-6 overflow-y-auto custom-scroll space-y-6 text-xs">
+        <!-- SECTION 1: ALL 8 HOME ICONS EXPLAINED WITH PICTURES -->
+        <div class="bg-white rounded-2xl border border-gray-200 p-5 shadow-xs space-y-4">
+          <div class="border-b-2 border-[#F58220] pb-2 flex items-center justify-between">
+            <h4 class="text-base font-black text-gray-900">1. Gabay sa Bawat Icon sa Home Screen (8 Main Modules)</h4>
+            <span class="px-2 py-0.5 rounded bg-orange-100 text-[#D96B0E] font-mono text-[10px] font-bold">ICON VISUAL GUIDE</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="p-3 rounded-xl border border-gray-200 bg-gray-50 space-y-2">
+              <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#FF8C24] to-[#E06800] flex items-center justify-center text-white font-black flex-shrink-0">📊</div>
+                <div class="font-extrabold text-gray-900">1. Dashboard</div>
+              </div>
+              <p class="text-gray-600 leading-relaxed">Makikita ang live total ng <strong>In-Stock Serials</strong>, <strong>In-Transit Incoming IWTF</strong>, <strong>Sold Units</strong>, <strong>Quarantined Defective</strong>, at Warehouse Bar Chart.</p>
+            </div>
+
+            <div class="p-3 rounded-xl border border-gray-200 bg-gray-50 space-y-2">
+              <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#F97316] to-[#C2410C] flex items-center justify-center text-white font-black flex-shrink-0">🏭</div>
+                <div class="font-extrabold text-gray-900">2. LogTech Hub Ops</div>
+              </div>
+              <p class="text-gray-600 leading-relaxed">Para sa <strong>Stock IN (Hub RR #)</strong> sa Main Hub (WH1), pag-send ng <strong>Inter-Region IWTF</strong>, at pag-confirm ng <strong>Incoming IWTF</strong> deliveries.</p>
+            </div>
+
+            <div class="p-3 rounded-xl border border-gray-200 bg-gray-50 space-y-2">
+              <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#475569] to-[#334155] flex items-center justify-center text-white font-black flex-shrink-0">📦</div>
+                <div class="font-extrabold text-gray-900">3. Warehouse Matrix</div>
+              </div>
+              <p class="text-gray-600 leading-relaxed">Kita ang natitirang stock per SKU at per Warehouse, kasama ang lahat ng <strong>Remaining Serial Numbers</strong> (1-tap copy).</p>
+            </div>
+
+            <div class="p-3 rounded-xl border border-gray-200 bg-gray-50 space-y-2">
+              <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#F59E0B] to-[#D97706] flex items-center justify-center text-white font-black flex-shrink-0">🏷️</div>
+                <div class="font-extrabold text-gray-900">4. Serial Master</div>
+              </div>
+              <p class="text-gray-600 leading-relaxed">Master list ng bawat unique serial number, kung saang warehouse naka-assign, status (<code>IN_STOCK</code>, <code>SOLD</code>, <code>DEFECTIVE</code>), at CSV export.</p>
+            </div>
+
+            <div class="p-3 rounded-xl border border-gray-200 bg-gray-50 space-y-2">
+              <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#EA580C] to-[#B91C1C] flex items-center justify-center text-white font-black flex-shrink-0">📤</div>
+                <div class="font-extrabold text-gray-900">5. Stock Out (3-Type)</div>
+              </div>
+              <p class="text-gray-600 leading-relaxed">Paglabas ng unit: <strong>DR / Sales</strong> (may S.O./DR/NOA stage), <strong>ISRIF</strong> (Transfer, Marketing Donation, Demo), at <strong>IWTF</strong>.</p>
+            </div>
+
+            <div class="p-3 rounded-xl border border-gray-200 bg-gray-50 space-y-2">
+              <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#F58220] to-[#C2590A] flex items-center justify-center text-white font-black flex-shrink-0">🏅</div>
+                <div class="font-extrabold text-gray-900">6. Solarista Audit</div>
+              </div>
+              <p class="text-gray-600 leading-relaxed">Scorecard ng bawat Solarista: manual input ng <strong>Target (T)</strong>, Actual Delivered (A), Pending NOA, at <strong>Medals</strong> (Platinum/Gold/Silver/Bronze).</p>
+            </div>
+
+            <div class="p-3 rounded-xl border border-gray-200 bg-gray-50 space-y-2">
+              <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#475569] to-[#334155] flex items-center justify-center text-white font-black flex-shrink-0">📑</div>
+                <div class="font-extrabold text-gray-900">7. Scans &amp; Reports</div>
+              </div>
+              <p class="text-gray-600 leading-relaxed">Kumpletong audit trail ng lahat ng galaw ng serials, reprint ng forms, at <strong>🛠️ Logtech Serial Correction (ICF #)</strong>.</p>
+            </div>
+
+            <div class="p-3 rounded-xl border border-gray-200 bg-gray-50 space-y-2">
+              <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#334155] to-[#1E293B] flex items-center justify-center text-[#F58220] font-black flex-shrink-0">⚙️</div>
+                <div class="font-extrabold text-gray-900">8. Master Setup</div>
+              </div>
+              <p class="text-gray-600 leading-relaxed">Pag-create ng <strong>Region → Hub → Warehouses</strong>, pag-edit/remove ng SKUs, MFI Partners, Google Sheets Sync URL, at Security PIN.</p>
+            </div>
+          </div>
+
+          <!-- QUICK BUTTONS LEGEND -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-gray-100">
+            <div class="p-2.5 rounded-lg bg-indigo-50 border border-indigo-200">
+              <strong class="text-indigo-900">🏆 Logtech KPI (1–5):</strong> 50% Inventory Accuracy (0 BWICS variance = 5) + 50% D.O. Validation within 24 Hours.
+            </div>
+            <div class="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200">
+              <strong class="text-emerald-900">💬 Team Chat &amp; 📷 Scan CP Cam:</strong> Live GC ng lahat ng hubs at direct cellphone camera barcode scanner.
+            </div>
+            <div class="p-2.5 rounded-lg bg-rose-50 border border-rose-200">
+              <strong class="text-rose-900">⚠️ Defective / Warranty &amp; 📋 BWICS:</strong> 2-Yr Warranty CST replacement, Logtech Recondition, at Printable Count Sheet.
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 2: CP & LAPTOP INSTALLATION PICTURES -->
+        <div class="bg-white rounded-2xl border border-gray-200 p-5 shadow-xs space-y-4">
+          <div class="border-b-2 border-[#F58220] pb-2 flex items-center justify-between">
+            <h4 class="text-base font-black text-gray-900">2. Installation Guide sa Cellphone (CP) at Laptop / PC</h4>
+            <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-mono text-[10px] font-bold">STEP-BY-STEP PICTURES</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="rounded-xl border border-gray-200 p-3.5 bg-gray-50 space-y-2.5">
+              <div class="font-extrabold text-emerald-800">📱 A. Android Phone (Chrome)</div>
+              <svg viewBox="0 0 260 115" class="w-full rounded-lg border border-gray-300 bg-white">
+                <rect width="260" height="115" fill="#F8FAFC"/>
+                <rect x="10" y="8" width="240" height="22" rx="4" fill="#18222F"/>
+                <text x="16" y="22" fill="#FFF" font-size="8.5" font-family="monospace">frederickmedrano-debug.github.io/...</text>
+                <circle cx="238" cy="19" r="7" fill="#F58220"/>
+                <text x="236" y="22" fill="#FFF" font-size="10" font-weight="bold">⋮</text>
+                <rect x="85" y="34" width="165" height="72" rx="5" fill="#FFFFFF" stroke="#CBD5E1"/>
+                <text x="94" y="50" fill="#1F2937" font-size="8.5" font-weight="bold">1. Tap ⋮ (3 dots) sa kanang itaas</text>
+                <rect x="92" y="57" width="151" height="18" rx="4" fill="#FFF4EB" stroke="#F58220"/>
+                <text x="97" y="69" fill="#D96B0E" font-size="8.5" font-weight="bold">2. Tap "Add to Home screen"</text>
+                <text x="94" y="94" fill="#065F46" font-size="8.5" font-weight="bold">3. Tap "Install" -> App Icon!</text>
+              </svg>
+              <p class="text-gray-600">Buksan sa <strong>Chrome</strong> → pindutin ang <strong>⋮</strong> → <strong>Add to Home screen → Install</strong>.</p>
+            </div>
+
+            <div class="rounded-xl border border-gray-200 p-3.5 bg-gray-50 space-y-2.5">
+              <div class="font-extrabold text-blue-800">🍎 B. iPhone / iPad (Safari)</div>
+              <svg viewBox="0 0 260 115" class="w-full rounded-lg border border-gray-300 bg-white">
+                <rect width="260" height="115" fill="#F8FAFC"/>
+                <rect x="10" y="84" width="240" height="22" rx="4" fill="#E2E8F0"/>
+                <rect x="112" y="87" width="36" height="16" rx="4" fill="#2563EB"/>
+                <text x="119" y="98" fill="#FFF" font-size="8.5" font-weight="bold">Share ↑</text>
+                <rect x="30" y="10" width="200" height="66" rx="5" fill="#FFFFFF" stroke="#CBD5E1"/>
+                <text x="40" y="26" fill="#1F2937" font-size="8.5" font-weight="bold">1. Buksan sa Safari Browser</text>
+                <rect x="38" y="34" width="184" height="18" rx="4" fill="#EFF6FF" stroke="#2563EB"/>
+                <text x="44" y="46" fill="#1D4ED8" font-size="8.5" font-weight="bold">2. Tap Share ↑ -> "Add to Home Screen"</text>
+                <text x="40" y="66" fill="#065F46" font-size="8.5" font-weight="bold">3. Tap "Add" sa kanang itaas</text>
+              </svg>
+              <p class="text-gray-600">Buksan sa <strong>Safari</strong> → pindutin ang <strong>Share (↑)</strong> → <strong>Add to Home Screen → Add</strong>.</p>
+            </div>
+
+            <div class="rounded-xl border border-gray-200 p-3.5 bg-gray-50 space-y-2.5">
+              <div class="font-extrabold text-gray-900">💻 C. Laptop / Desktop PC</div>
+              <svg viewBox="0 0 260 115" class="w-full rounded-lg border border-gray-300 bg-white">
+                <rect width="260" height="115" fill="#F8FAFC"/>
+                <rect x="10" y="10" width="240" height="24" rx="4" fill="#18222F"/>
+                <text x="16" y="25" fill="#E2E8F0" font-size="8.5" font-family="monospace">.../hybridtrack-erp/</text>
+                <rect x="186" y="14" width="58" height="16" rx="4" fill="#F58220"/>
+                <text x="193" y="25" fill="#FFF" font-size="8" font-weight="bold">⬇ Install App</text>
+                <rect x="22" y="42" width="216" height="62" rx="5" fill="#FFFFFF" stroke="#CBD5E1"/>
+                <text x="32" y="60" fill="#1F2937" font-size="8.5" font-weight="bold">1. Open sa Chrome o Microsoft Edge</text>
+                <text x="32" y="76" fill="#D96B0E" font-size="8.5" font-weight="bold">2. Click Install App icon sa Address Bar</text>
+                <text x="32" y="92" fill="#065F46" font-size="8.5" font-weight="bold">3. Click "Install" -> Desktop App!</text>
+              </svg>
+              <p class="text-gray-600">Buksan sa <strong>Chrome / Edge</strong> → i-click ang <strong>Install App (⬇)</strong> sa address bar → <strong>Install</strong>.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 3: 4-LEVEL HIERARCHY & ROLE WORKFLOWS -->
+        <div class="bg-white rounded-2xl border border-gray-200 p-5 shadow-xs space-y-4">
+          <div class="border-b-2 border-[#F58220] pb-2 flex items-center justify-between">
+            <h4 class="text-base font-black text-gray-900">3. Region → Hub → Warehouse Hierarchy &amp; Role Workflows</h4>
+            <span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 font-mono text-[10px] font-bold">SOLZ-A STRUCTURE</span>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-[#18222F] text-white">
+            <svg viewBox="0 0 760 120" class="w-full">
+              <rect x="230" y="6" width="300" height="26" rx="6" fill="#4338CA" stroke="#818CF8"/>
+              <text x="380" y="23" text-anchor="middle" fill="#FFFFFF" font-size="10.5" font-weight="bold">REGION: SOLZ-A (Regional Logtech)</text>
+              <line x1="380" y1="32" x2="380" y2="44" stroke="#94A3B8" stroke-width="1.5"/>
+              <line x1="80" y1="44" x2="680" y2="44" stroke="#94A3B8" stroke-width="1.5"/>
+              <g font-size="9.5" font-weight="bold" text-anchor="middle">
+                <line x1="80" y1="44" x2="80" y2="54" stroke="#94A3B8" stroke-width="1.5"/><rect x="25" y="54" width="110" height="24" rx="5" fill="#F58220"/><text x="80" y="70" fill="#FFF">RIZAL1</text>
+                <line x1="230" y1="44" x2="230" y2="54" stroke="#94A3B8" stroke-width="1.5"/><rect x="175" y="54" width="110" height="24" rx="5" fill="#F58220"/><text x="230" y="70" fill="#FFF">RIZAL2</text>
+                <line x1="380" y1="44" x2="380" y2="54" stroke="#94A3B8" stroke-width="1.5"/><rect x="325" y="54" width="110" height="24" rx="5" fill="#F58220"/><text x="380" y="70" fill="#FFF">LAGUNA1</text>
+                <line x1="530" y1="44" x2="530" y2="54" stroke="#94A3B8" stroke-width="1.5"/><rect x="475" y="54" width="110" height="24" rx="5" fill="#F58220"/><text x="530" y="70" fill="#FFF">LAGUNA2</text>
+                <line x1="680" y1="44" x2="680" y2="54" stroke="#94A3B8" stroke-width="1.5"/><rect x="625" y="54" width="110" height="24" rx="5" fill="#F58220"/><text x="680" y="70" fill="#FFF">QUEZON4</text>
+              </g>
+              <rect x="25" y="88" width="710" height="24" rx="5" fill="#243040" stroke="#475569"/>
+              <text x="380" y="104" text-anchor="middle" fill="#E2E8F0" font-size="10" font-weight="bold">Bawat Hub ay may sariling WAREHOUSE1 (HUB) + Area Warehouses (Auto Vacant / Occupied Picker)</text>
+            </svg>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-gray-700">
+            <div class="p-3 rounded-xl border border-gray-200 space-y-1">
+              <div class="font-extrabold text-emerald-800">1. Solarista (Tier 4)</div>
+              <p>Naka-lock sa assigned warehouse. Gamitin ang <strong>Stock Out → DR/Sales</strong>, <strong>ISRIF</strong> (Transfer/Donation/Demo), <strong>Warranty CST</strong>, at manual input ng sariling <strong>Target (T)</strong>.</p>
+            </div>
+            <div class="p-3 rounded-xl border border-gray-200 space-y-1">
+              <div class="font-extrabold text-blue-800">2. Hub Manager (Tier 3)</div>
+              <p>Monitor ang team warehouses, mag-<strong>✓ Validate D.O.</strong> pagka-upload ng signed DR/NOA, at mag-encode ng monthly <strong>Target (T)</strong> ng hawak na Solaristas.</p>
+            </div>
+            <div class="p-3 rounded-xl border border-gray-200 space-y-1">
+              <div class="font-extrabold text-purple-800">3. Regional &amp; Area Logtech (Tier 1 &amp; 2)</div>
+              <p>Mag-<strong>Stock IN (Hub RR #)</strong>, mag-send/confirm ng <strong>Two-Step IWTF</strong>, mag-<strong>♻️ Recondition</strong>, mag-issue ng <strong>ICF # Form</strong>, at mag-monitor ng <strong>Logtech KPI (1–5)</strong>.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <datalist id="solaristaDatalist"></datalist>
   <datalist id="mfiDatalist"></datalist>
 
@@ -2125,6 +2350,269 @@
 
     function closeConfirmModal() {
       document.getElementById('customConfirmModal').classList.add('hidden');
+    }
+
+    function openEmbeddedUserManualModal() {
+      document.getElementById('embeddedManualModal').classList.remove('hidden');
+    }
+
+    function closeEmbeddedUserManualModal() {
+      document.getElementById('embeddedManualModal').classList.add('hidden');
+    }
+
+    function downloadEmbeddedIllustratedPdf() {
+      const esc = (s) => String(s ?? '')
+        .replace(/₱/g, 'PHP ')
+        .replace(/—/g, '-')
+        .replace(/–/g, '-')
+        .replace(/→/g, '->')
+        .replace(/✓/g, 'OK')
+        .replace(/[^\x20-\x7E]/g, ' ')
+        .replace(/\\/g, '\\\\')
+        .replace(/\(/g, '\\(')
+        .replace(/\)/g, '\\)');
+
+      const pages = [];
+      let ops = [];
+      let y = 795;
+
+      const startNewPage = (headerTitle) => {
+        if (ops.length > 0) pages.push(ops.join('\n'));
+        ops = [];
+        ops.push('0.961 0.510 0.125 rg 36 808 523 4 re f');
+        ops.push('0.961 0.510 0.125 rg 36 774 6 24 re f');
+        ops.push('0.961 0.510 0.125 rg 42 784 4 4 re f');
+        ops.push('0.388 0.392 0.400 rg 50 774 6 24 re f');
+        ops.push('0.388 0.392 0.400 rg 46 784 4 4 re f');
+        ops.push('0.388 0.392 0.400 rg BT /F2 10 Tf 62 782 Td (HYBRID) Tj ET');
+        ops.push(`0.10 0.12 0.18 rg BT /F2 10.5 Tf 122 782 Td (${esc(headerTitle)}) Tj ET`);
+        ops.push('0.85 0.87 0.90 RG 0.8 w 36 766 523 0 re S');
+        y = 748;
+      };
+
+      const addSectionHeader = (tag, title) => {
+        ops.push(`1.00 0.957 0.922 rg 36 ${y - 24} 523 26 re f`);
+        ops.push(`0.961 0.510 0.125 rg 36 ${y - 24} 5 26 re f`);
+        ops.push(`0.851 0.420 0.055 rg BT /F2 7.2 Tf 48 ${y - 8} Td (${esc(tag)}) Tj ET`);
+        ops.push(`0.08 0.10 0.15 rg BT /F2 10 Tf 48 ${y - 20} Td (${esc(title)}) Tj ET`);
+        y -= 33;
+      };
+
+      // PAGE 1: COVER + ALL 8 HOME SCREEN ICONS (PICTURE EXPLANATION)
+      startNewPage('HYBRID SOCIAL SOLUTIONS INC. - ILLUSTRATED ICON & USER MANUAL');
+
+      ops.push('0.094 0.133 0.184 rg 36 686 523 60 re f');
+      ops.push('0.961 0.510 0.125 rg 36 682 523 4 re f');
+      ops.push('1 1 1 rg 465 694 82 42 re f');
+      ops.push('0.961 0.510 0.125 RG 1.2 w 465 694 82 42 re S');
+      ops.push('0.961 0.510 0.125 rg 476 710 6 20 re f');
+      ops.push('0.388 0.392 0.400 rg 487 710 6 20 re f');
+      ops.push('0.388 0.392 0.400 rg BT /F2 8.5 Tf 498 717 Td (HYBRID) Tj ET');
+      ops.push('0.851 0.420 0.055 rg BT /F2 6.8 Tf 473 699 Td (SOLZ-A v2026) Tj ET');
+      ops.push('1 1 1 rg BT /F2 14 Tf 48 727 Td (HybridTrack ERP - Illustrated Icon & Field Guide) Tj ET');
+      ops.push('0.99 0.78 0.55 rg BT /F1 8.8 Tf 48 710 Td (Visual Explanation of All 8 Home Icons, CP/Laptop Setup & 4 Roles) Tj ET');
+      ops.push('0.82 0.86 0.92 rg BT /F1 7.8 Tf 48 696 Td (Solarista | Hub Manager | Area Logtech | Regional Logtech) Tj ET');
+      y = 666;
+
+      addSectionHeader('PART 1 * ALL 8 HOME SCREEN MODULE ICONS (VISUAL PICTURE GUIDE)', 'Ano ang Gamit ng Bawat Icon sa Home Screen');
+
+      const iconsData = [
+        { num: '1', name: 'DASHBOARD', bg: '0.96 0.51 0.13', line1: 'Live total ng In-Stock Serials, Incoming IWTF,', line2: 'Sold Units, Defective & Warehouse Bar Chart.' },
+        { num: '2', name: 'LOGTECH HUB OPS', bg: '0.85 0.35 0.08', line1: 'Main Hub Stock IN (Auto RR #), Inter-Region IWTF', line2: 'Dispatch, at Incoming IWTF Receipt Confirmation.' },
+        { num: '3', name: 'WAREHOUSE MATRIX', bg: '0.28 0.33 0.41', line1: 'Remaining stock per SKU & per Warehouse,', line2: 'kasama ang lahat ng Serial Numbers (1-tap copy).' },
+        { num: '4', name: 'SERIAL MASTER', bg: '0.90 0.62 0.04', line1: 'Master list ng bawat unique serial, status', line2: '(IN_STOCK / SOLD / DEFECTIVE) at CSV export.' },
+        { num: '5', name: 'STOCK OUT (3-TYPE)', bg: '0.82 0.22 0.12', line1: 'Paglabas ng unit: DR / Sales (S.O./DR/NOA stage),', line2: 'ISRIF (Transfer/Donation/Demo), at IWTF.' },
+        { num: '6', name: 'SOLARISTA AUDIT', bg: '0.85 0.42 0.06', line1: 'Scorecard: Manual input ng Target (T), Actual (A),', line2: 'Pending NOA, at Medals (Platinum/Gold/Silver).' },
+        { num: '7', name: 'SCANS & REPORTS', bg: '0.28 0.33 0.41', line1: 'Full audit trail ng lahat ng galaw ng serials,', line2: 'Form reprint, at Logtech Correction (ICF #).' },
+        { num: '8', name: 'MASTER SETUP', bg: '0.18 0.24 0.32', line1: 'Setup ng Region -> Hub -> Warehouses, SKU', line2: 'Prices/Remove, MFI Partners, Sync URL & PIN.' }
+      ];
+
+      iconsData.forEach((ic, idx) => {
+        const col = idx % 2;
+        const row = Math.floor(idx / 2);
+        const cx = 36 + col * 266;
+        const cy = y - row * 68;
+        const cardH = 60;
+        const cardBot = cy - cardH;
+
+        ops.push(`0.98 0.98 0.99 rg ${cx} ${cardBot} 257 ${cardH} re f`);
+        ops.push(`0.82 0.85 0.89 RG 0.8 w ${cx} ${cardBot} 257 ${cardH} re S`);
+        // Colored App Icon Tile Picture
+        ops.push(`${ic.bg} rg ${cx + 8} ${cardBot + 12} 36 36 re f`);
+        ops.push(`1 1 1 rg BT /F2 13 Tf ${cx + 21} ${cardBot + 25} Td (${ic.num}) Tj ET`);
+        // Icon Title & Explanation
+        ops.push(`0.08 0.10 0.15 rg BT /F2 8.8 Tf ${cx + 52} ${cardBot + 41} Td (${ic.num}. ${ic.name}) Tj ET`);
+        ops.push(`0.22 0.25 0.30 rg BT /F1 7.4 Tf ${cx + 52} ${cardBot + 27} Td (${esc(ic.line1)}) Tj ET`);
+        ops.push(`0.22 0.25 0.30 rg BT /F1 7.4 Tf ${cx + 52} ${cardBot + 15} Td (${esc(ic.line2)}) Tj ET`);
+      });
+
+      y = y - 4 * 68 - 8;
+
+      addSectionHeader('PART 2 * DEVICE INSTALLATION PICTURES (CP & LAPTOP)', 'Paano I-install sa Android, iPhone at Laptop');
+
+      const diagTop = y;
+      const diagH = 96;
+      const diagBot = diagTop - diagH;
+      const colW = 167;
+
+      // ANDROID PICTURE
+      ops.push(`0.97 0.98 0.99 rg 36 ${diagBot} ${colW} ${diagH} re f`);
+      ops.push(`0.80 0.84 0.88 RG 0.8 w 36 ${diagBot} ${colW} ${diagH} re S`);
+      ops.push(`0.02 0.37 0.27 rg BT /F2 7.8 Tf 44 ${diagTop - 12} Td (1. ANDROID PHONE - CHROME) Tj ET`);
+      ops.push(`0.094 0.133 0.184 rg 44 ${diagTop - 32} 151 15 re f`);
+      ops.push(`1 1 1 rg BT /F1 6.2 Tf 48 ${diagTop - 27} Td (frederickmedrano-debug.github.io) Tj ET`);
+      ops.push(`0.961 0.510 0.125 rg 183 ${diagTop - 30} 10 11 re f`);
+      ops.push(`1 1 1 rg BT /F2 7.5 Tf 186 ${diagTop - 27} Td (:) Tj ET`);
+      ops.push(`1 1 1 rg 74 ${diagBot + 7} 121 50 re f`);
+      ops.push(`0.75 0.78 0.82 RG 0.7 w 74 ${diagBot + 7} 121 50 re S`);
+      ops.push(`0.12 0.16 0.22 rg BT /F2 6.5 Tf 80 ${diagBot + 46} Td (1. Tap 3 dots (:) sa itaas) Tj ET`);
+      ops.push(`1.00 0.957 0.922 rg 78 ${diagBot + 26} 113 14 re f`);
+      ops.push(`0.961 0.510 0.125 RG 0.7 w 78 ${diagBot + 26} 113 14 re S`);
+      ops.push(`0.851 0.420 0.055 rg BT /F2 6.5 Tf 82 ${diagBot + 31} Td (2. Tap "Add to Home screen") Tj ET`);
+      ops.push(`0.02 0.37 0.27 rg BT /F2 6.5 Tf 80 ${diagBot + 13} Td (3. Tap "Install" -> App Icon!) Tj ET`);
+
+      // IPHONE PICTURE
+      const c2x = 214;
+      ops.push(`0.97 0.98 0.99 rg ${c2x} ${diagBot} ${colW} ${diagH} re f`);
+      ops.push(`0.80 0.84 0.88 RG 0.8 w ${c2x} ${diagBot} ${colW} ${diagH} re S`);
+      ops.push(`0.11 0.30 0.85 rg BT /F2 7.8 Tf ${c2x + 8} ${diagTop - 12} Td (2. IPHONE / IPAD - SAFARI) Tj ET`);
+      ops.push(`1 1 1 rg ${c2x + 12} ${diagBot + 27} 143 48 re f`);
+      ops.push(`0.75 0.78 0.82 RG 0.7 w ${c2x + 12} ${diagBot + 27} 143 48 re S`);
+      ops.push(`0.12 0.16 0.22 rg BT /F2 6.5 Tf ${c2x + 18} ${diagBot + 64} Td (1. Open link sa Safari Browser) Tj ET`);
+      ops.push(`0.94 0.96 1.00 rg ${c2x + 16} ${diagBot + 45} 135 14 re f`);
+      ops.push(`0.15 0.39 0.92 RG 0.7 w ${c2x + 16} ${diagBot + 45} 135 14 re S`);
+      ops.push(`0.11 0.30 0.85 rg BT /F2 6.3 Tf ${c2x + 20} ${diagBot + 50} Td (2. Tap Share -> Add to Home Screen) Tj ET`);
+      ops.push(`0.02 0.37 0.27 rg BT /F2 6.5 Tf ${c2x + 18} ${diagBot + 33} Td (3. Tap "Add" sa kanang itaas) Tj ET`);
+      ops.push(`0.88 0.91 0.94 rg ${c2x + 8} ${diagBot + 7} 151 15 re f`);
+      ops.push(`0.15 0.39 0.92 rg ${c2x + 62} ${diagBot + 9} 42 11 re f`);
+      ops.push(`1 1 1 rg BT /F2 6.5 Tf ${c2x + 69} ${diagBot + 12} Td (Share ^) Tj ET`);
+
+      // LAPTOP PICTURE
+      const c3x = 392;
+      ops.push(`0.97 0.98 0.99 rg ${c3x} ${diagBot} ${colW} ${diagH} re f`);
+      ops.push(`0.80 0.84 0.88 RG 0.8 w ${c3x} ${diagBot} ${colW} ${diagH} re S`);
+      ops.push(`0.10 0.12 0.18 rg BT /F2 7.8 Tf ${c3x + 8} ${diagTop - 12} Td (3. LAPTOP / DESKTOP PC) Tj ET`);
+      ops.push(`0.094 0.133 0.184 rg ${c3x + 8} ${diagTop - 32} 151 15 re f`);
+      ops.push(`0.88 0.91 0.94 rg BT /F1 6.2 Tf ${c3x + 12} ${diagTop - 27} Td (.../hybridtrack-erp/) Tj ET`);
+      ops.push(`0.961 0.510 0.125 rg ${c3x + 105} ${diagTop - 30} 50 11 re f`);
+      ops.push(`1 1 1 rg BT /F2 6.2 Tf ${c3x + 110} ${diagTop - 27} Td (Install App) Tj ET`);
+      ops.push(`1 1 1 rg ${c3x + 12} ${diagBot + 7} 143 50 re f`);
+      ops.push(`0.75 0.78 0.82 RG 0.7 w ${c3x + 12} ${diagBot + 7} 143 50 re S`);
+      ops.push(`0.12 0.16 0.22 rg BT /F2 6.5 Tf ${c3x + 18} ${diagBot + 44} Td (1. Buksan sa Chrome o Edge) Tj ET`);
+      ops.push(`0.851 0.420 0.055 rg BT /F2 6.5 Tf ${c3x + 18} ${diagBot + 29} Td (2. Click [Install App] sa bar) Tj ET`);
+      ops.push(`0.02 0.37 0.27 rg BT /F2 6.5 Tf ${c3x + 18} ${diagBot + 14} Td (3. Click [Install] -> Desktop!) Tj ET`);
+
+      // PAGE 2: 4-LEVEL HIERARCHY DIAGRAM + ROLE WORKFLOWS + KPI SCORECARD
+      startNewPage('HYBRID SOCIAL SOLUTIONS INC. - HIERARCHY, ROLES & LOGTECH KPI');
+
+      addSectionHeader('PART 3 * 4-LEVEL ORGANIZATIONAL HIERARCHY DIAGRAM', 'Region (SOLZ-A) -> Hub (RIZAL1..QUEZON4) -> Warehouse -> Staff');
+
+      const orgTop = y;
+      const orgH = 100;
+      const orgBot = orgTop - orgH;
+      ops.push(`0.094 0.133 0.184 rg 36 ${orgBot} 523 ${orgH} re f`);
+      ops.push(`0.28 0.33 0.41 RG 1 w 36 ${orgBot} 523 ${orgH} re S`);
+      ops.push(`0.99 0.78 0.55 rg BT /F2 7.5 Tf 46 ${orgTop - 13} Td (REGION -> HUB -> WAREHOUSE BREAKDOWN (SOLZ-A & OTHER REGIONS)) Tj ET`);
+
+      ops.push(`0.26 0.22 0.79 rg 182 ${orgTop - 38} 230 19 re f`);
+      ops.push(`0.51 0.55 0.97 RG 0.8 w 182 ${orgTop - 38} 230 19 re S`);
+      ops.push(`1 1 1 rg BT /F2 7.8 Tf 196 ${orgTop - 31} Td (REGION: SOLZ-A (Regional Logtech)) Tj ET`);
+
+      ops.push(`0.58 0.64 0.72 RG 1 w 297 ${orgTop - 38} 0 -8 re S`);
+      ops.push(`0.58 0.64 0.72 RG 1 w 88 ${orgTop - 46} 418 0 re S`);
+
+      const hubNames = ['HUB: RIZAL1', 'HUB: RIZAL2', 'HUB: LAGUNA1', 'HUB: LAGUNA2', 'HUB: QUEZON4'];
+      hubNames.forEach((hName, idx) => {
+        const hx = 46 + idx * 102;
+        const cx = hx + 46;
+        ops.push(`0.58 0.64 0.72 RG 1 w ${cx} ${orgTop - 46} 0 -7 re S`);
+        ops.push(`0.961 0.510 0.125 rg ${hx} ${orgTop - 70} 92 17 re f`);
+        ops.push(`1 1 1 rg BT /F2 7.2 Tf ${hx + 10} ${orgTop - 64} Td (${hName}) Tj ET`);
+      });
+
+      ops.push(`0.14 0.19 0.25 rg 46 ${orgBot + 8} 503 18 re f`);
+      ops.push(`0.28 0.33 0.41 RG 0.7 w 46 ${orgBot + 8} 503 18 re S`);
+      ops.push(`0.80 0.84 0.88 rg BT /F2 7.1 Tf 68 ${orgBot + 14} Td (Bawat Hub ay may sariling WAREHOUSE1 (HUB) + Area Warehouses (Auto Vacant / Occupied Picker)) Tj ET`);
+      y = orgBot - 14;
+
+      addSectionHeader('PART 4 * DAILY WORKFLOW BY ROLE & LOGTECH KPI SCORECARD (1-5)', 'Solarista, Hub Manager, Area Logtech & Regional Logtech');
+
+      const addLine = (boldPrefix, text) => {
+        ops.push(`0.10 0.12 0.18 rg BT /F2 8.2 Tf 42 ${y} Td (${esc(boldPrefix)}) Tj ET`);
+        ops.push(`0.20 0.22 0.28 rg BT /F1 8.0 Tf 42 ${y - 12} Td (${esc(text)}) Tj ET`);
+        y -= 28;
+      };
+
+      addLine('1. SOLARISTA (Tier 4 - Single Warehouse Locked):', 'Encode DR/Sales (S.O./DR/NOA Stage), ISRIF (Transfer/Donation/Demo), Warranty CST, BWICS Count & Target (T).');
+      addLine('2. HUB MANAGER (Tier 3 - Team Multi-Warehouse):', 'Monitor covered warehouses, Validate D.O./NOA uploads, encode monthly Solarista Target (T) & track Medals.');
+      addLine('3. REGIONAL & AREA LOGTECH (Tier 1 & 2 - Admin):', 'Main Hub Stock IN (RR #), Two-Step Inter-Region IWTF Confirmation, Recondition, ICF # Form & Master Setup.');
+      addLine('4. CP CAMERA SCANNER & TEAM CHAT:', 'Gamitin ang [Scan CP Cam] para mag-barcode scan nang tuloy-tuloy at [Team Chat] para sa concerns across hubs.');
+
+      // KPI 1-5 DIAGRAM
+      const kTop = y - 4;
+      const kH = 54;
+      const kBot = kTop - kH;
+      ops.push(`0.97 0.98 0.99 rg 36 ${kBot} 523 ${kH} re f`);
+      ops.push(`0.75 0.78 0.82 RG 0.8 w 36 ${kBot} 523 ${kH} re S`);
+      ops.push(`0.10 0.12 0.18 rg BT /F2 7.5 Tf 44 ${kTop - 12} Td (LOGTECH KPI SCORECARD (50% INVENTORY ACCURACY + 50% D.O. VALIDATION <= 24 HOURS)) Tj ET`);
+
+      const kpiCards = [
+        { score: '5 - OUTSTANDING', desc: '0 Var + On-Time | 100% <=24h', bg: '0.82 0.98 0.90', fg: '0.02 0.37 0.27' },
+        { score: '4 - VERY SATISF.', desc: '1-2 Var | 90-99% <=24h', bg: '0.80 0.98 0.96', fg: '0.07 0.37 0.35' },
+        { score: '3 - SATISFACTORY', desc: 'Medyo Late / 3-4 Var | 75-89%', bg: '1.00 0.95 0.78', fg: '0.47 0.21 0.06' },
+        { score: '2 - FAIR', desc: '5-7 Var Units | 60-74% <=24h', bg: '1.00 0.93 0.84', fg: '0.60 0.20 0.07' },
+        { score: '1 - NEEDS IMPRV.', desc: '8+ Var / No Count | <60%', bg: '1.00 0.89 0.88', fg: '0.60 0.11 0.11' }
+      ];
+      kpiCards.forEach((kc, i) => {
+        const kx = 42 + i * 103;
+        ops.push(`${kc.bg} rg ${kx} ${kBot + 6} 98 30 re f`);
+        ops.push(`${kc.fg} RG 0.6 w ${kx} ${kBot + 6} 98 30 re S`);
+        ops.push(`${kc.fg} rg BT /F2 6.8 Tf ${kx + 5} ${kBot + 24} Td (${kc.score}) Tj ET`);
+        ops.push(`0.15 0.17 0.22 rg BT /F1 6.0 Tf ${kx + 5} ${kBot + 12} Td (${kc.desc}) Tj ET`);
+      });
+
+      pages.push(ops.join('\n'));
+
+      let pdf = '%PDF-1.4\n';
+      const offsets = [0];
+      const addObj = (b) => {
+        offsets.push(pdf.length);
+        pdf += `${offsets.length - 1} 0 obj\n${b}\nendobj\n`;
+        return offsets.length - 1;
+      };
+
+      const catalogId = addObj('<< /Type /Catalog /Pages 2 0 R >>');
+      const pagesPlaceholderIdx = offsets.length;
+      offsets.push(0);
+      const fontRegId = addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>');
+      const fontBoldId = addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>');
+
+      const pageIds = [];
+      pages.forEach(stream => {
+        const contentId = addObj(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);
+        const pageId = addObj(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 ${fontRegId} 0 R /F2 ${fontBoldId} 0 R >> >> /Contents ${contentId} 0 R >>`);
+        pageIds.push(pageId);
+      });
+
+      offsets[pagesPlaceholderIdx] = pdf.length;
+      pdf += `2 0 obj\n<< /Type /Pages /Kids [${pageIds.map(id => id + ' 0 R').join(' ')}] /Count ${pageIds.length} >>\nendobj\n`;
+
+      const xref = pdf.length;
+      pdf += `xref\n0 ${offsets.length}\n`;
+      pdf += '0000000000 65535 f \n';
+      for (let i = 1; i < offsets.length; i++) pdf += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+      pdf += `trailer\n<< /Size ${offsets.length} /Root ${catalogId} 0 R >>\nstartxref\n${xref}\n%%EOF`;
+
+      const bytes = new Uint8Array(pdf.length);
+      for (let i = 0; i < pdf.length; i++) bytes[i] = pdf.charCodeAt(i) & 0xff;
+      const blob = new Blob([bytes], { type: 'application/pdf' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'HybridTrack_ERP_Illustrated_Icon_and_User_Manual.pdf';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      showToast('✓ Downloaded Illustrated User Manual PDF (with Pictures & Icon Guide)!');
     }
 
     function toggleHubDrawer() {
