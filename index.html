@@ -2373,34 +2373,295 @@
     }
 
     // =========================================================================
+    // TEAM CHAT & GOOGLE SHEETS SYNC (MOBILE JSONP + AUTO-POLLING ENABLED)
+    // =========================================================================
+    let chatAutoPollTimer = null;
+
+    function getActiveChatSyncUrl() {
+      const hub = getActiveHub();
+      return (hub && hub.syncUrl && hub.syncUrl.trim()) ? hub.syncUrl.trim() : DEFAULT_CLOUD_SYNC_URL;
+    }
+
+    function openTeamChatDrawer() {
+      const drawer = document.getElementById('teamChatDrawer');
+      const overlay = document.getElementById('teamChatOverlay');
+      if (!drawer || !overlay) return;
+      const staff = getActiveStaff();
+      const hub = getActiveHub();
+      const lbl = document.getElementById('chatCurrentSenderLabel');
+      if (lbl && staff) lbl.textContent = `${staff.name} (${hub.id})`;
+      const clrBtn = document.getElementById('clearChatHistoryBtn');
+      if (clrBtn) clrBtn.classList.toggle('hidden', !isLogtechAdmin());
+      renderTeamChatMessages();
+      drawer.classList.remove('translate-x-full');
+      overlay.classList.remove('hidden');
+      refreshTeamChatFromCloud(false);
+
+      if (chatAutoPollTimer) clearInterval(chatAutoPollTimer);
+      chatAutoPollTimer = setInterval(() => {
+        const d = document.getElementById('teamChatDrawer');
+        if (d && !d.classList.contains('translate-x-full')) {
+          refreshTeamChatFromCloud(false);
+        }
+      }, 6000);
+    }
+
+    function closeTeamChatDrawer() {
+      if (chatAutoPollTimer) {
+        clearInterval(chatAutoPollTimer);
+        chatAutoPollTimer = null;
+      }
+      document.getElementById('teamChatDrawer')?.classList.add('translate-x-full');
+      document.getElementById('teamChatOverlay')?.classList.add('hidden');
+    }
+
+    function insertQuickChatTemplate(txt) {
+      const inp = document.getElementById('teamChatInput');
+      if (inp) { inp.value = txt; inp.focus(); }
+    }
+
+    function renderTeamChatMessages() {
+      const box = document.getElementById('teamChatMessagesBox');
+      if (!box) return;
+      const hub = getActiveHub();
+      const staff = getActiveStaff();
+      const channel = document.getElementById('chatChannelSelect')?.value || 'ALL_LUZON';
+      const msgs = (appState.teamChatMessages || []).filter(m =>
+        channel === 'ALL_LUZON' ? true : m.hubId === hub.id
+      );
+
+      box.innerHTML = msgs.length === 0
+        ? `<div class="text-center text-gray-400 text-xs py-10">Wala pang mensahe sa channel na ito. Mag-type sa ibaba!</div>`
+        : msgs.map(m => {
+          const isMe = staff && m.senderEmail === staff.email;
+          const canDel = isMe || isLogtechAdmin();
+          return `
+            <div class="p-3 rounded-2xl ${isMe ? 'bg-[#18222F] text-white ml-6' : 'bg-white border border-gray-200 text-gray-900 mr-6'} shadow-2xs space-y-1">
+              <div class="flex items-center justify-between gap-2 text-[10px]">
+                <span class="font-extrabold ${isMe ? 'text-orange-300' : 'text-[#D96B0E]'}">${escapeHtml(m.senderName)}</span>
+                <div class="flex items-center gap-1.5">
+                  <span class="px-1.5 py-0.2 rounded ${isMe ? 'bg-white/10 text-emerald-300' : 'bg-gray-100 text-gray-600'} font-mono font-bold">${escapeHtml(m.hubId)} • ${escapeHtml(m.tag || 'GENERAL')}</span>
+                  ${canDel ? `<button type="button" onclick="deleteTeamChatMessage('${escapeHtml(m.id)}')" title="Delete Message" class="opacity-75 hover:opacity-100 text-rose-400 font-bold">🗑️</button>` : ''}
+                </div>
+              </div>
+              <div class="text-xs leading-relaxed break-words">${escapeHtml(m.text)}</div>
+              <div class="text-[9px] font-mono ${isMe ? 'text-gray-400' : 'text-gray-400'} text-right">${escapeHtml(m.timestamp)}</div>
+            </div>
+          `;
+        }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function sendTeamChatMessage() {
+      const inp = document.getElementById('teamChatInput');
+      const text = (inp?.value || '').trim();
+      if (!text) return;
+      const hub = getActiveHub();
+      const staff = getActiveStaff() || { name: 'Staff', email: 'staff@hybridsolutions.asia' };
+      const channel = document.getElementById('chatChannelSelect')?.value || 'ALL_LUZON';
+      const tag = document.getElementById('chatTagSelect')?.value || 'GENERAL';
+
+      const msg = {
+        id: 'MSG-' + Date.now() + '-' + Math.floor(Math.random() * 999),
+        timestamp: nowStamp(),
+        channel,
+        hubId: hub.id,
+        tag,
+        senderName: staff.name,
+        senderEmail: staff.email,
+        text
+      };
+
+      appState.teamChatMessages.push(msg);
+      inp.value = '';
+      saveState();
+      renderTeamChatMessages();
+
+      const url = getActiveChatSyncUrl();
+      if (url) {
+        try {
+          await fetch(url, {
+            method: 'POST',
+            mode: 'no-cors',
+            redirect: 'follow',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'CHAT_POST', message: msg })
+          });
+          const st = document.getElementById('chatCloudSyncStatus');
+          if (st) st.textContent = 'Cloud Synced ✓';
+          setTimeout(() => refreshTeamChatFromCloud(false), 1200);
+        } catch (e) {
+          // Mobile carrier GET fallback if POST is blocked
+          const q = new URLSearchParams({
+            action: 'CHAT_POST_GET',
+            id: msg.id,
+            timestamp: msg.timestamp,
+            channel: msg.channel,
+            hubId: msg.hubId,
+            tag: msg.tag,
+            senderName: msg.senderName,
+            senderEmail: msg.senderEmail,
+            text: msg.text
+          });
+          fetch(`${url}?${q.toString()}`, { mode: 'no-cors', redirect: 'follow' }).catch(() => {});
+        }
+      }
+    }
+
+    async function deleteTeamChatMessage(msgId) {
+      appState.teamChatMessages = (appState.teamChatMessages || []).filter(m => m.id !== msgId);
+      saveState();
+      renderTeamChatMessages();
+      showToast('Deleted message.');
+      const url = getActiveChatSyncUrl();
+      if (url) {
+        try {
+          await fetch(url, {
+            method: 'POST',
+            mode: 'no-cors',
+            redirect: 'follow',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'CHAT_DELETE', messageId: msgId })
+          });
+        } catch (e) {}
+      }
+    }
+
+    function clearTeamChatHistory() {
+      if (!isLogtechAdmin()) return showToast('Only Logtech Admin can clear chat history.', 'error');
+      const channel = document.getElementById('chatChannelSelect')?.value || 'ALL_LUZON';
+      const hub = getActiveHub();
+      openConfirmModal('Clear Team Chat History', `Clear messages in ${channel === 'ACTIVE_HUB' ? hub.id : 'ALL LUZON'} channel?`, async () => {
+        if (channel === 'ACTIVE_HUB') {
+          appState.teamChatMessages = (appState.teamChatMessages || []).filter(m => m.hubId !== hub.id);
+        } else {
+          appState.teamChatMessages = [];
+        }
+        saveState();
+        renderTeamChatMessages();
+        showToast('Chat history cleared.');
+        const url = getActiveChatSyncUrl();
+        if (url) {
+          try {
+            await fetch(url, {
+              method: 'POST',
+              mode: 'no-cors',
+              redirect: 'follow',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ action: 'CHAT_CLEAR', channel, hubId: hub.id })
+            });
+          } catch (e) {}
+        }
+      });
+    }
+
+    function fetchChatViaJsonp(url) {
+      return new Promise((resolve, reject) => {
+        const cbName = 'hybridChatCb_' + Date.now() + '_' + Math.floor(Math.random() * 9999);
+        const script = document.createElement('script');
+        const timer = setTimeout(() => {
+          delete window[cbName];
+          script.remove();
+          reject(new Error('JSONP timeout'));
+        }, 8000);
+
+        window[cbName] = (payload) => {
+          clearTimeout(timer);
+          delete window[cbName];
+          script.remove();
+          resolve(payload);
+        };
+
+        script.onerror = () => {
+          clearTimeout(timer);
+          delete window[cbName];
+          script.remove();
+          reject(new Error('JSONP load error'));
+        };
+
+        script.src = `${url}?action=GET_CHAT&callback=${cbName}&t=${Date.now()}`;
+        document.body.appendChild(script);
+      });
+    }
+
+    function mergeIncomingChatMessages(cloudMessages) {
+      if (!Array.isArray(cloudMessages)) return false;
+      const existingIds = new Set((appState.teamChatMessages || []).map(m => m.id));
+      let added = 0;
+      cloudMessages.forEach(m => {
+        if (m.id && !existingIds.has(m.id)) {
+          appState.teamChatMessages.push(m);
+          existingIds.add(m.id);
+          added++;
+        }
+      });
+      if (added > 0) {
+        saveState();
+        renderTeamChatMessages();
+      }
+      return true;
+    }
+
+    async function refreshTeamChatFromCloud(notifyUser = false) {
+      const url = getActiveChatSyncUrl();
+      const st = document.getElementById('chatCloudSyncStatus');
+      if (!url) return;
+      try {
+        const res = await fetch(`${url}?action=GET_CHAT&t=${Date.now()}`, {
+          method: 'GET',
+          redirect: 'follow',
+          cache: 'no-store'
+        });
+        const data = await res.json();
+        if (data && mergeIncomingChatMessages(data.messages)) {
+          if (st) st.textContent = 'Cloud Synced ✓';
+          if (notifyUser) showToast('Synced Team Chat across CP & Laptop!');
+          return;
+        }
+      } catch (e) {
+        // Mobile Chrome / Safari JSONP fallback
+        try {
+          const jsonpData = await fetchChatViaJsonp(url);
+          if (jsonpData && mergeIncomingChatMessages(jsonpData.messages)) {
+            if (st) st.textContent = 'Cloud Synced ✓ (Mobile)';
+            if (notifyUser) showToast('Synced Team Chat on Mobile!');
+            return;
+          }
+        } catch (e2) {}
+      }
+      if (st) st.textContent = 'Cloud Sync Connected';
+      if (notifyUser) showToast('Refreshed local & cloud queue.');
+    }
+
+    // =========================================================================
     // RENDER: DASHBOARD & HUB OPS
     // =========================================================================
     function renderDashboard() {
       const hub = getActiveHub();
       const visWh = getVisibleWarehousesForActiveStaff(hub);
       const inStock = (hub.serials || []).filter(s => s.status === 'IN_STOCK' && visWh.includes(s.warehouse));
-      const sold = (hub.serials || []).filter(s => s.status === 'SOLD' && visWh.includes(s.warehouse));
+      const sold = (hub.serials || []).filter(s => s.status === 'SOLD');
       const defective = (hub.serials || []).filter(s => s.status === 'DEFECTIVE');
       const incomingCount = (hub.incomingIwtfQueue || []).reduce((acc, q) => acc + (q.items || []).length, 0);
       const pendingDo = (hub.salesOrders || []).filter(o => o.stage !== 'COMPLETE').length;
 
-      const banner = document.getElementById('dashboardIncomingIwtfBanner');
-      if (banner) {
+      const incBanner = document.getElementById('dashboardIncomingIwtfBanner');
+      if (incBanner) {
         if ((hub.incomingIwtfQueue || []).length > 0 && isLogtechAdmin()) {
-          banner.classList.remove('hidden');
-          banner.innerHTML = `
-            <div class="p-4 rounded-xl bg-purple-900 text-white flex flex-wrap items-center justify-between gap-3 shadow-md">
-              <div>
-                <div class="text-xs font-extrabold text-orange-300">🚚 INCOMING INTER-REGION IWTF DELIVERY PENDING RECEIPT</div>
-                <div class="text-xs text-purple-100">${hub.incomingIwtfQueue.length} shipment(s) (${incomingCount} unit/s) waiting for Logtech inspection &amp; RR # confirmation.</div>
+          incBanner.classList.remove('hidden');
+          incBanner.innerHTML = `
+            <div class="bg-purple-900 text-white rounded-xl p-4 border-l-4 border-[#F58220] flex flex-wrap items-center justify-between gap-3 shadow-sm">
+              <div class="text-xs">
+                <span class="px-2 py-0.5 rounded bg-[#F58220] font-extrabold mr-1.5">INCOMING IWTF</span>
+                <strong>${hub.incomingIwtfQueue.length} inter-region shipment(s)</strong> (${incomingCount} units) awaiting physical inspection &amp; RR # confirmation!
               </div>
-              <button type="button" onclick="openIncomingIwtfModal('${hub.incomingIwtfQueue[0].id}')" class="px-4 py-2 rounded-lg bg-[#F58220] hover:bg-[#D96B0E] text-white text-xs font-extrabold">
+              <button type="button" onclick="openIncomingIwtfModal('${hub.incomingIwtfQueue[0].id}')" class="px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-extrabold">
                 Inspect &amp; Confirm Receipt →
               </button>
             </div>
           `;
         } else {
-          banner.classList.add('hidden');
+          incBanner.classList.add('hidden');
         }
       }
 
@@ -4450,182 +4711,6 @@
     function closeHubDrawer() {
       document.getElementById('hubDrawer')?.classList.add('-translate-x-full');
       document.getElementById('hubDrawerOverlay')?.classList.add('hidden');
-    }
-
-    // =========================================================================
-    // TEAM CHAT & GOOGLE SHEETS SYNC
-    // =========================================================================
-    function getActiveChatSyncUrl() {
-      const hub = getActiveHub();
-      return (hub && hub.syncUrl && hub.syncUrl.trim()) ? hub.syncUrl.trim() : DEFAULT_CLOUD_SYNC_URL;
-    }
-
-    function openTeamChatDrawer() {
-      const drawer = document.getElementById('teamChatDrawer');
-      const overlay = document.getElementById('teamChatOverlay');
-      if (!drawer || !overlay) return;
-      const staff = getActiveStaff();
-      const hub = getActiveHub();
-      const lbl = document.getElementById('chatCurrentSenderLabel');
-      if (lbl && staff) lbl.textContent = `${staff.name} (${hub.id})`;
-      const clrBtn = document.getElementById('clearChatHistoryBtn');
-      if (clrBtn) clrBtn.classList.toggle('hidden', !isLogtechAdmin());
-      renderTeamChatMessages();
-      drawer.classList.remove('translate-x-full');
-      overlay.classList.remove('hidden');
-      refreshTeamChatFromCloud(false);
-    }
-
-    function closeTeamChatDrawer() {
-      document.getElementById('teamChatDrawer')?.classList.add('translate-x-full');
-      document.getElementById('teamChatOverlay')?.classList.add('hidden');
-    }
-
-    function insertQuickChatTemplate(txt) {
-      const inp = document.getElementById('teamChatInput');
-      if (inp) { inp.value = txt; inp.focus(); }
-    }
-
-    function renderTeamChatMessages() {
-      const box = document.getElementById('teamChatMessagesBox');
-      if (!box) return;
-      const hub = getActiveHub();
-      const staff = getActiveStaff();
-      const channel = document.getElementById('chatChannelSelect')?.value || 'ALL_LUZON';
-      const msgs = (appState.teamChatMessages || []).filter(m =>
-        channel === 'ALL_LUZON' ? true : m.hubId === hub.id
-      );
-
-      box.innerHTML = msgs.length === 0
-        ? `<div class="text-center text-gray-400 text-xs py-10">Wala pang mensahe sa channel na ito. Mag-type sa ibaba!</div>`
-        : msgs.map(m => {
-          const isMe = staff && m.senderEmail === staff.email;
-          const canDel = isMe || isLogtechAdmin();
-          return `
-            <div class="p-3 rounded-2xl ${isMe ? 'bg-[#18222F] text-white ml-6' : 'bg-white border border-gray-200 text-gray-900 mr-6'} shadow-2xs space-y-1">
-              <div class="flex items-center justify-between gap-2 text-[10px]">
-                <span class="font-extrabold ${isMe ? 'text-orange-300' : 'text-[#D96B0E]'}">${escapeHtml(m.senderName)}</span>
-                <div class="flex items-center gap-1.5">
-                  <span class="px-1.5 py-0.2 rounded ${isMe ? 'bg-white/10 text-emerald-300' : 'bg-gray-100 text-gray-600'} font-mono font-bold">${escapeHtml(m.hubId)} • ${escapeHtml(m.tag || 'GENERAL')}</span>
-                  ${canDel ? `<button type="button" onclick="deleteTeamChatMessage('${escapeHtml(m.id)}')" title="Delete Message" class="opacity-75 hover:opacity-100 text-rose-400 font-bold">🗑️</button>` : ''}
-                </div>
-              </div>
-              <div class="text-xs leading-relaxed break-words">${escapeHtml(m.text)}</div>
-              <div class="text-[9px] font-mono ${isMe ? 'text-gray-400' : 'text-gray-400'} text-right">${escapeHtml(m.timestamp)}</div>
-            </div>
-          `;
-        }).join('');
-      box.scrollTop = box.scrollHeight;
-    }
-
-    async function sendTeamChatMessage() {
-      const inp = document.getElementById('teamChatInput');
-      const text = (inp?.value || '').trim();
-      if (!text) return;
-      const hub = getActiveHub();
-      const staff = getActiveStaff() || { name: 'Staff', email: 'staff@hybridsolutions.asia' };
-      const channel = document.getElementById('chatChannelSelect')?.value || 'ALL_LUZON';
-      const tag = document.getElementById('chatTagSelect')?.value || 'GENERAL';
-
-      const msg = {
-        id: 'MSG-' + Date.now() + '-' + Math.floor(Math.random() * 999),
-        timestamp: nowStamp(),
-        channel,
-        hubId: hub.id,
-        tag,
-        senderName: staff.name,
-        senderEmail: staff.email,
-        text
-      };
-
-      appState.teamChatMessages.push(msg);
-      inp.value = '';
-      saveState();
-      renderTeamChatMessages();
-
-      const url = getActiveChatSyncUrl();
-      if (url) {
-        try {
-          await fetch(url, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'CHAT_POST', message: msg })
-          });
-          const st = document.getElementById('chatCloudSyncStatus');
-          if (st) st.textContent = 'Cloud Synced ✓';
-        } catch (e) {}
-      }
-    }
-
-    async function deleteTeamChatMessage(msgId) {
-      appState.teamChatMessages = (appState.teamChatMessages || []).filter(m => m.id !== msgId);
-      saveState();
-      renderTeamChatMessages();
-      showToast('Deleted message.');
-      const url = getActiveChatSyncUrl();
-      if (url) {
-        try {
-          await fetch(url, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'CHAT_DELETE', messageId: msgId })
-          });
-        } catch (e) {}
-      }
-    }
-
-    function clearTeamChatHistory() {
-      if (!isLogtechAdmin()) return showToast('Only Logtech Admin can clear chat history.', 'error');
-      const channel = document.getElementById('chatChannelSelect')?.value || 'ALL_LUZON';
-      const hub = getActiveHub();
-      openConfirmModal('Clear Team Chat History', `Clear messages in ${channel === 'ACTIVE_HUB' ? hub.id : 'ALL LUZON'} channel?`, async () => {
-        if (channel === 'ACTIVE_HUB') {
-          appState.teamChatMessages = (appState.teamChatMessages || []).filter(m => m.hubId !== hub.id);
-        } else {
-          appState.teamChatMessages = [];
-        }
-        saveState();
-        renderTeamChatMessages();
-        showToast('Chat history cleared.');
-        const url = getActiveChatSyncUrl();
-        if (url) {
-          try {
-            await fetch(url, {
-              method: 'POST',
-              mode: 'no-cors',
-              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-              body: JSON.stringify({ action: 'CHAT_CLEAR', channel, hubId: hub.id })
-            });
-          } catch (e) {}
-        }
-      });
-    }
-
-    async function refreshTeamChatFromCloud(notifyUser = false) {
-      const url = getActiveChatSyncUrl();
-      const st = document.getElementById('chatCloudSyncStatus');
-      if (!url) return;
-      try {
-        const res = await fetch(`${url}?action=GET_CHAT`);
-        const data = await res.json();
-        if (data && Array.isArray(data.messages)) {
-          const existingIds = new Set((appState.teamChatMessages || []).map(m => m.id));
-          data.messages.forEach(m => {
-            if (m.id && !existingIds.has(m.id)) {
-              appState.teamChatMessages.push(m);
-            }
-          });
-          saveState();
-          renderTeamChatMessages();
-          if (st) st.textContent = 'Cloud Synced ✓';
-          if (notifyUser) showToast('Synced Team Chat with Google Sheets!');
-        }
-      } catch (e) {
-        if (st) st.textContent = 'Cloud Sync Connected';
-        if (notifyUser) showToast('Refreshed local & cloud queue.');
-      }
     }
 
     // =========================================================================
