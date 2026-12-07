@@ -223,6 +223,7 @@
       </div>
       <div class="flex items-center gap-1.5 flex-shrink-0">
         <button type="button" onclick="refreshTeamChatFromCloud(true)" title="Refresh Cloud Messages" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-[#F58220] text-[10px] font-bold text-gray-200 hover:text-white transition">↻ Sync</button>
+        <button type="button" id="clearChatHistoryBtn" onclick="clearTeamChatHistory()" title="Clear Chat Conversation" class="px-2 py-1 rounded-lg bg-rose-900/60 hover:bg-rose-600 text-[10px] font-bold text-rose-200 hover:text-white transition">🗑️ Clear</button>
         <button type="button" onclick="closeTeamChatDrawer()" class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/10">✕</button>
       </div>
     </div>
@@ -6067,25 +6068,28 @@
       const hub = getActiveHub();
       const channel = document.getElementById('chatChannelSelect')?.value || 'ALL_LUZON';
       const myEmail = appState.activeStaffEmail || '';
+      const isLogtech = isCurrentUserLogtechAdmin();
+
+      const clearBtn = document.getElementById('clearChatHistoryBtn');
+      if (clearBtn) clearBtn.classList.toggle('hidden', !isLogtech);
 
       const msgs = (appState.teamMessages || []).filter(m => {
         if (channel === 'ACTIVE_HUB') return m.hubId === hub.id;
         return true;
       });
-
-      if (msgs.length === 0) {
-        box.innerHTML = `<div class="text-center text-xs text-gray-400 py-10">Wala pang mensahe sa channel na ito. Mag-type sa ibaba para mag-send ng update o concern!</div>`;
-        return;
-      }
-
+// ... existing code ... -->
       box.innerHTML = msgs.map(m => {
         const isMe = m.senderEmail === myEmail;
+        const canDelete = isMe || isLogtech;
         return `
           <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'}">
             <div class="max-w-[88%] rounded-2xl px-3 py-2 text-xs shadow-2xs ${isMe ? 'bg-[#1F2937] text-white' : 'bg-white border border-gray-200 text-gray-800'}">
               <div class="flex items-center justify-between gap-2 text-[10px] mb-1">
                 <span class="font-extrabold ${isMe ? 'text-orange-300' : 'text-[#D96B0E]'}">${m.senderName}</span>
-                <span class="px-1.5 py-0.2 rounded font-mono text-[9px] font-bold ${isMe ? 'bg-slate-700 text-emerald-300' : 'bg-orange-50 text-[#D96B0E]'}">${m.hubId} • ${m.tag || 'GENERAL'}</span>
+                <div class="flex items-center gap-1">
+                  <span class="px-1.5 py-0.2 rounded font-mono text-[9px] font-bold ${isMe ? 'bg-slate-700 text-emerald-300' : 'bg-orange-50 text-[#D96B0E]'}">${m.hubId} • ${m.tag || 'GENERAL'}</span>
+                  ${canDelete ? `<button type="button" onclick="deleteTeamChatMessage('${m.id}')" title="Delete Message" class="px-1 rounded text-[10px] ${isMe ? 'text-rose-300 hover:text-rose-100' : 'text-rose-500 hover:text-rose-700'}">🗑️</button>` : ''}
+                </div>
               </div>
               <div class="leading-relaxed break-words">${m.text}</div>
               <div class="text-[9px] font-mono mt-1 text-right text-gray-400">${m.timestamp}</div>
@@ -6094,6 +6098,82 @@
         `;
       }).join('');
       box.scrollTop = box.scrollHeight;
+    }
+
+    function deleteTeamChatMessage(msgId) {
+      const idx = (appState.teamMessages || []).findIndex(m => m.id === msgId);
+      if (idx < 0) return;
+      const msg = appState.teamMessages[idx];
+      const isMe = msg.senderEmail === (appState.activeStaffEmail || '');
+      if (!isMe && !isCurrentUserLogtechAdmin()) {
+        return showToast('Sariling message lang ang pwedeng i-delete.', 'error');
+      }
+      openConfirmModal(
+        'Delete Chat Message',
+        `Burahin ang message na ito mula kay <strong>${msg.senderName}</strong>?`,
+        async () => {
+          appState.teamMessages.splice(idx, 1);
+          lastSeenChatCount = appState.teamMessages.length;
+          saveState();
+          renderTeamChatMessages();
+          updateChatUnreadBadge();
+          showToast('🗑️ Deleted chat message.');
+
+          const targetUrl = getActiveChatSyncUrl();
+          if (navigator.onLine && targetUrl) {
+            try {
+              await fetch(targetUrl, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'CHAT_DELETE', messageId: msgId })
+              });
+            } catch (e) {}
+          }
+        }
+      );
+    }
+
+    function clearTeamChatHistory() {
+      if (!isCurrentUserLogtechAdmin()) {
+        return showToast('Only Logtech Admin can clear chat history.', 'error');
+      }
+      const hub = getActiveHub();
+      const channel = document.getElementById('chatChannelSelect')?.value || 'ALL_LUZON';
+      const scopeLabel = channel === 'ACTIVE_HUB' ? `Active Hub (${hub.id})` : 'ALL LUZON (All Channels)';
+
+      openConfirmModal(
+        'Clear Team Chat Conversation',
+        `Sigurado ka bang buburahin ang lahat ng messages sa <strong>${scopeLabel}</strong>?`,
+        async () => {
+          if (channel === 'ACTIVE_HUB') {
+            appState.teamMessages = (appState.teamMessages || []).filter(m => m.hubId !== hub.id);
+          } else {
+            appState.teamMessages = [];
+          }
+          lastSeenChatCount = appState.teamMessages.length;
+          saveState();
+          renderTeamChatMessages();
+          updateChatUnreadBadge();
+          showToast(`🗑️ Cleared chat messages in ${scopeLabel}.`);
+
+          const targetUrl = getActiveChatSyncUrl();
+          if (navigator.onLine && targetUrl) {
+            try {
+              await fetch(targetUrl, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  action: 'CHAT_CLEAR',
+                  channel,
+                  hubId: hub.id
+                })
+              });
+            } catch (e) {}
+          }
+        }
+      );
     }
 
     function getActiveChatSyncUrl() {
