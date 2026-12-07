@@ -3834,9 +3834,13 @@
 
       const mfiBox = document.getElementById('mfiPartnersChipsList');
       if (mfiBox) {
-        mfiBox.innerHTML = (hub.mfiPartners || DEFAULT_MFI_PARTNERS).map(m =>
-          `<span class="px-2 py-0.5 rounded-full bg-orange-50 border border-orange-200 text-[#D96B0E] font-bold text-[11px]">${escapeHtml(m)}</span>`
-        ).join('');
+        if (!hub.mfiPartners) hub.mfiPartners = [...DEFAULT_MFI_PARTNERS];
+        mfiBox.innerHTML = hub.mfiPartners.map((m, idx) => `
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-orange-50 border border-orange-200 text-[#D96B0E] font-bold text-[11px]">
+            <span>${escapeHtml(m)}</span>
+            <button type="button" onclick="removeMfiPartner(${idx})" title="Remove MFI Partner" class="text-rose-600 hover:text-rose-800 font-black ml-0.5">✕</button>
+          </span>
+        `).join('');
       }
 
       const r = appState.medalRules || { platinum: 60, gold: 45, silver: 34, bronze: 25 };
@@ -3915,7 +3919,19 @@
       inp.value = '';
       saveState();
       renderHubsConfigTab();
+      renderAllViews();
       showToast(`Added MFI Partner: ${val}`);
+    }
+
+    function removeMfiPartner(idx) {
+      const hub = getActiveHub();
+      if (!hub.mfiPartners) hub.mfiPartners = [...DEFAULT_MFI_PARTNERS];
+      const removed = hub.mfiPartners[idx];
+      hub.mfiPartners.splice(idx, 1);
+      saveState();
+      renderHubsConfigTab();
+      renderAllViews();
+      showToast(`Removed MFI Partner: ${removed}`);
     }
 
     function saveMedalRules() {
