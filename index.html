@@ -2379,7 +2379,8 @@
 
     function getActiveChatSyncUrl() {
       const hub = getActiveHub();
-      return (hub && hub.syncUrl && hub.syncUrl.trim()) ? hub.syncUrl.trim() : DEFAULT_CLOUD_SYNC_URL;
+      const saved = (hub && hub.syncUrl) ? hub.syncUrl.trim() : '';
+      return (saved && saved.startsWith('https://script.google.com/macros/s/')) ? saved : DEFAULT_CLOUD_SYNC_URL;
     }
 
     function openTeamChatDrawer() {
@@ -2606,7 +2607,25 @@
       const url = getActiveChatSyncUrl();
       const st = document.getElementById('chatCloudSyncStatus');
       if (!url) return;
+      if (st) st.textContent = 'Syncing...';
 
+      // 1. Direct CORS-friendly GET fetch (works across Android Chrome, iOS Safari & Desktop)
+      try {
+        const res = await fetch(`${url}?action=GET_CHAT&t=${Date.now()}`, {
+          method: 'GET',
+          redirect: 'follow'
+        });
+        const text = await res.text();
+        const data = JSON.parse(text);
+        if (data && Array.isArray(data.messages)) {
+          mergeIncomingChatMessages(data.messages);
+          if (st) st.textContent = `Cloud Synced ✓ (${data.messages.length} msgs)`;
+          if (notifyUser) showToast(`Synced ${data.messages.length} Team Chat message(s)!`);
+          return;
+        }
+      } catch (e1) {}
+
+      // 2. Fallback: JSONP script loader
       try {
         const jsonpData = await fetchChatViaJsonp(url);
         if (jsonpData && Array.isArray(jsonpData.messages)) {
@@ -2615,25 +2634,10 @@
           if (notifyUser) showToast(`Synced ${jsonpData.messages.length} Team Chat message(s)!`);
           return;
         }
-      } catch (e1) {}
-
-      try {
-        const res = await fetch(`${url}?action=GET_CHAT&t=${Date.now()}`, {
-          method: 'GET',
-          redirect: 'follow',
-          cache: 'no-store'
-        });
-        const data = await res.json();
-        if (data && Array.isArray(data.messages)) {
-          mergeIncomingChatMessages(data.messages);
-          if (st) st.textContent = `Cloud Synced ✓ (${data.messages.length} msgs)`;
-          if (notifyUser) showToast(`Synced ${data.messages.length} Team Chat message(s)!`);
-          return;
-        }
       } catch (e2) {}
 
-      if (st) st.textContent = 'Offline / Check Redeploy';
-      if (notifyUser) showToast('Could not reach Google Sheet — check Apps Script New Version deployment.', 'warning');
+      if (st) st.textContent = 'Offline / Retry Sync';
+      if (notifyUser) showToast('Could not reach Google Sheet — check mobile data / Wi-Fi.', 'warning');
     }
 
     // =========================================================================
