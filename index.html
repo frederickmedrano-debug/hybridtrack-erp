@@ -3436,9 +3436,31 @@
 
     function downloadLogtechKpiPdf() {
       const hub = getActiveHub();
+      const staff = getActiveStaff();
       const k = computeHubLogtechKpi(hub);
-      showToast(`Generated Logtech KPI Scorecard PDF for ${hub.id} (Rating: ${k.overall.toFixed(1)} / 5.0)`);
-      window.print();
+      const regionHubs = Object.values(appState.hubs || {}).filter(h => (h.regionGroup || 'SOLZ-A') === (hub.regionGroup || 'SOLZ-A'));
+      const lines = [
+        `HUB: ${hub.id} (${hub.regionGroup || 'SOLZ-A'}) | DATE: ${todayIso()}`,
+        `PILLAR 1 — INVENTORY ACCURACY (50%): ${k.invScore} / 5 (BWICS Variance: ${k.totalVariance} units | Status: ${k.subStatus})`,
+        `PILLAR 2 — 24-HR D.O. VALIDATION SLA (50%): ${k.doScore} / 5 (Within 24h SLA: ${k.slaPct}%)`,
+        `OVERALL AREA LOGTECH KPI RATING (${hub.id}): ${k.overall.toFixed(1)} / 5.0 — ${k.standing}`,
+        '--------------------------------------------------------------------------------------',
+        'REGIONAL AREA LOGTECH KPI SUMMARY:'
+      ];
+      regionHubs.forEach(h => {
+        const hk = computeHubLogtechKpi(h);
+        const areaLt = (appState.staffMembers || []).find(s => s.status === 'ACTIVE' && s.hubId === h.id && (s.role || '').toLowerCase() === 'area logtech');
+        lines.push(`${h.id} | Area LT: ${areaLt ? areaLt.name : 'Unassigned'} | Var: ${hk.totalVariance} | Inv: ${hk.invScore}/5 | DO SLA: ${hk.slaPct}% (${hk.doScore}/5) | Rating: ${hk.overall.toFixed(1)} (${hk.standing})`);
+      });
+      generateDirectPdfBlobAndDownload(
+        `LOGTECH KPI SCORECARD (1-5 SCALE) — ${hub.id}`,
+        `KPI-${hub.id}-${todayIso()}`,
+        `Supervisor: ${staff?.name || 'Regional Logtech'}`,
+        lines,
+        staff?.name || 'Regional Logtech',
+        `HybridTrack_KPI_Scorecard_${hub.id}_${todayIso()}.pdf`
+      );
+      showToast(`Downloaded KPI Scorecard PDF for ${hub.id}!`);
     }
 
     // =========================================================================
@@ -3532,7 +3554,30 @@
     }
 
     function downloadWarehouseCountPdf() {
-      window.print();
+      const hub = getActiveHub();
+      const visWh = getVisibleWarehousesForActiveStaff(hub);
+      const targetWh = document.getElementById('whCountSelect')?.value || 'ALL_HUB_WH';
+      const inStock = (hub.serials || []).filter(s => s.status === 'IN_STOCK' && (targetWh === 'ALL_HUB_WH' ? visWh.includes(s.warehouse) : s.warehouse === targetWh));
+      const lines = [
+        `HUB: ${hub.id} (${hub.regionGroup || 'SOLZ-A'}) | WAREHOUSE: ${targetWh} | DATE: ${todayIso()}`,
+        'SKU CODE             | ITEM DESCRIPTION                         | SYS QTY | PHYS COUNT | VARIANCE',
+        '------------------------------------------------------------------------------------------------'
+      ];
+      (appState.skuMaster || []).forEach(sk => {
+        const sysQty = inStock.filter(s => s.sku === sk.sku).length;
+        const physVal = hub.bwicsCounts && hub.bwicsCounts[sk.sku] !== undefined ? hub.bwicsCounts[sk.sku] : '____';
+        const variance = physVal !== '____' ? (Number(physVal) - sysQty) : '____';
+        lines.push(`${String(sk.sku).padEnd(20)} | ${String(sk.name).slice(0, 40).padEnd(40)} | ${String(sysQty).padStart(7)} | ${String(physVal).padStart(10)} | ${String(variance).padStart(8)}`);
+      });
+      generateDirectPdfBlobAndDownload(
+        'BWICS PHYSICAL WAREHOUSE INVENTORY COUNT SHEET (QTY ONLY)',
+        `BWICS-${hub.id}-${todayIso()}`,
+        `Warehouse Scope: ${targetWh}`,
+        lines,
+        getActiveStaff()?.name || 'Warehouse Custodian',
+        `HybridTrack_BWICS_Count_Sheet_${hub.id}_${todayIso()}.pdf`
+      );
+      showToast(`Downloaded BWICS Count Sheet PDF (${hub.id})!`);
     }
 
     // =========================================================================
@@ -3739,8 +3784,109 @@
       if (iframe && iframe.contentWindow) iframe.contentWindow.print();
     }
 
+    function generateDirectPdfBlobAndDownload(formTitle, docNum, routeText, bodyLines, preparedBy, fileName) {
+      const esc = (s) => String(s ?? '')
+        .replace(/₱/g, 'PHP ')
+        .replace(/—/g, '-')
+        .replace(/–/g, '-')
+        .replace(/→/g, '->')
+        .replace(/✓/g, 'OK')
+        .replace(/[^\x20-\x7E]/g, ' ')
+        .replace(/\\/g, '\\\\')
+        .replace(/\(/g, '\\(')
+        .replace(/\)/g, '\\)');
+
+      const pages = [];
+      let ops = [];
+      let y = 780;
+
+      const startPage = () => {
+        if (ops.length > 0) pages.push(ops.join('\n'));
+        ops = [];
+        ops.push('0.961 0.510 0.125 rg 36 808 523 4 re f');
+        ops.push('0.961 0.510 0.125 rg 36 772 6 26 re f');
+        ops.push('0.388 0.392 0.400 rg 50 772 6 26 re f');
+        ops.push('0.388 0.392 0.400 rg BT /F2 11 Tf 62 781 Td (HYBRID) Tj ET');
+        ops.push('0.10 0.12 0.18 rg BT /F2 11 Tf 118 781 Td (SOCIAL SOLUTIONS INC.) Tj ET');
+        ops.push(`0.851 0.420 0.055 rg BT /F2 9.5 Tf 36 756 Td (${esc(formTitle)}) Tj ET`);
+        ops.push(`0.15 0.17 0.22 rg BT /F2 9 Tf 415 784 Td (DOC #: ${esc(docNum)}) Tj ET`);
+        ops.push(`0.35 0.38 0.45 rg BT /F1 8.5 Tf 415 771 Td (DATE: ${esc(nowStamp())}) Tj ET`);
+        ops.push('0.80 0.84 0.88 RG 0.8 w 36 746 523 0 re S');
+        ops.push(`0.12 0.15 0.20 rg BT /F2 8.5 Tf 36 732 Td (${esc(routeText)}) Tj ET`);
+        y = 710;
+      };
+
+      startPage();
+      (bodyLines || []).forEach(line => {
+        if (y < 95) startPage();
+        ops.push(`0.12 0.15 0.20 rg BT /F3 8 Tf 36 ${y} Td (${esc(line)}) Tj ET`);
+        y -= 14;
+      });
+
+      // Signature Footer
+      const sigY = Math.max(54, y - 34);
+      ops.push(`0.35 0.38 0.45 RG 0.7 w 36 ${sigY + 14} 150 0 re S`);
+      ops.push(`0.15 0.17 0.22 rg BT /F1 8 Tf 36 ${sigY + 2} Td (Prepared By: ${esc(preparedBy)}) Tj ET`);
+      ops.push(`0.35 0.38 0.45 RG 0.7 w 222 ${sigY + 14} 150 0 re S`);
+      ops.push(`0.15 0.17 0.22 rg BT /F1 8 Tf 222 ${sigY + 2} Td (Checked By: Hub Manager) Tj ET`);
+      ops.push(`0.35 0.38 0.45 RG 0.7 w 408 ${sigY + 14} 150 0 re S`);
+      ops.push(`0.15 0.17 0.22 rg BT /F1 8 Tf 408 ${sigY + 2} Td (Approved By: Logtech Admin) Tj ET`);
+      pages.push(ops.join('\n'));
+
+      let pdf = '%PDF-1.4\n';
+      const offsets = [0];
+      const addObj = (b) => { offsets.push(pdf.length); pdf += `${offsets.length - 1} 0 obj\n${b}\nendobj\n`; return offsets.length - 1; };
+      const catalogId = addObj('<< /Type /Catalog /Pages 2 0 R >>');
+      const pagesIdx = offsets.length; offsets.push(0);
+      const f1 = addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>');
+      const f2 = addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>');
+      const f3 = addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>');
+      const pageIds = pages.map(stream => {
+        const cid = addObj(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);
+        return addObj(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R /F3 ${f3} 0 R >> >> /Contents ${cid} 0 R >>`);
+      });
+      offsets[pagesIdx] = pdf.length;
+      pdf += `2 0 obj\n<< /Type /Pages /Kids [${pageIds.map(i => i + ' 0 R').join(' ')}] /Count ${pageIds.length} >>\nendobj\n`;
+      const xref = pdf.length;
+      pdf += `xref\n0 ${offsets.length}\n0000000000 65535 f \n`;
+      for (let i = 1; i < offsets.length; i++) pdf += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+      pdf += `trailer\n<< /Size ${offsets.length} /Root ${catalogId} 0 R >>\nstartxref\n${xref}\n%%EOF`;
+
+      const bytes = new Uint8Array(pdf.length);
+      for (let i = 0; i < pdf.length; i++) bytes[i] = pdf.charCodeAt(i) & 0xff;
+      const blob = new Blob([bytes], { type: 'application/pdf' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
     function downloadOfficialDocAsPdf() {
-      printOfficialIframe();
+      const doc = currentOfficialDocData;
+      if (!doc) return;
+      const lines = [
+        '#  | SKU CODE             | SERIAL NUMBER            | MOVEMENT ROUTE',
+        '------------------------------------------------------------------------------------------'
+      ];
+      if (Array.isArray(doc.rows) && doc.rows.length > 0) {
+        doc.rows.forEach((r, idx) => {
+          lines.push(`${String(idx + 1).padEnd(2)} | ${String(r.sku).padEnd(20)} | ${String(r.serial).padEnd(24)} | ${r.fromWh} -> ${r.toWh}`);
+        });
+      } else {
+        lines.push(doc.itemsSummary || '');
+      }
+      const safeDocNum = String(doc.docNumber || 'FORM').replace(/[^A-Za-z0-9_-]/g, '_');
+      generateDirectPdfBlobAndDownload(
+        `OFFICIAL DOCUMENT: ${doc.formCode}`,
+        doc.docNumber,
+        `Route / Details: ${doc.routeSummary}`,
+        lines,
+        doc.preparedBy || 'Logtech Admin',
+        `${doc.formCode}_${safeDocNum}.pdf`
+      );
+      showToast(`Downloaded ${doc.formCode}_${safeDocNum}.pdf!`);
     }
 
     // =========================================================================
