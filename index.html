@@ -477,6 +477,7 @@
       <!-- TAB 1: DASHBOARD                                                    -->
       <!-- =================================================================== -->
       <section id="view-dashboard" class="view-section space-y-5">
+        <div id="dashboardRegionalSummaryBanner" class="hidden"></div>
         <div id="dashboardIncomingIwtfBanner" class="hidden"></div>
 
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -804,12 +805,12 @@
         <!-- ACTIVE HUB KPI BREAKDOWN CARDS -->
         <div id="activeHubKpiCards" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
 
-        <!-- ALL REGIONAL HUBS LOGTECH KPI LEADERBOARD -->
-        <div class="bg-white rounded-xl border border-gray-200 shadow-2xs overflow-hidden">
+        <!-- ALL REGIONAL HUBS AREA LOGTECH KPI LEADERBOARD (REGIONAL LOGTECH MONITOR ONLY) -->
+        <div id="regionalAreaLogtechComparisonPanel" class="bg-white rounded-xl border border-gray-200 shadow-2xs overflow-hidden">
           <div class="px-5 py-3.5 bg-[#1F2937] text-white flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 class="text-sm font-bold">Regional Logtech KPI Comparison (All Hubs)</h3>
-              <p class="text-[11px] text-gray-300">Live automated rating across all Regional &amp; Area Logtech assignments</p>
+              <h3 id="kpiLeaderboardHeaderTitle" class="text-sm font-bold">Regional Logtech Monitoring — Area Logtech KPI Comparison</h3>
+              <p class="text-[11px] text-gray-300">Supervised by Regional Logtech across all assigned Area Logtech hubs in the region</p>
             </div>
             <span class="px-2.5 py-1 rounded bg-[#F58220] text-white font-mono text-[11px] font-bold">Scale: 1.0 (Needs Improvement) – 5.0 (Outstanding)</span>
           </div>
@@ -2254,7 +2255,11 @@
       const s = getActiveStaff();
       if (!s) return hub.warehouses;
       const r = (s.role || '').toLowerCase();
-      if (r.includes('regional logtech') || r.includes('area logtech')) return hub.warehouses;
+      if (r.includes('regional logtech')) return hub.warehouses;
+      if (r.includes('area logtech')) {
+        if (s.hubId && s.hubId !== hub.id) return [];
+        return hub.warehouses;
+      }
       if (r.includes('hub manager')) {
         if (Array.isArray(s.managedWarehouses) && s.managedWarehouses.length > 0) {
           return hub.warehouses.filter(w => s.managedWarehouses.includes(w));
@@ -2286,7 +2291,10 @@
       }
 
       const hubsInRegion = allHubs.filter(h => (h.regionGroup || 'SOLZ-A') === appState.activeRegionGroup);
-      if (!hubsInRegion.some(h => h.id === appState.activeHubId) && hubsInRegion.length > 0) {
+      // Enforce strict single-hub lock for Area Logtech, Hub Manager, and Solarista
+      if (staff && !isRegLogtech && staff.hubId && appState.hubs[staff.hubId]) {
+        appState.activeHubId = staff.hubId;
+      } else if (!hubsInRegion.some(h => h.id === appState.activeHubId) && hubsInRegion.length > 0) {
         appState.activeHubId = hubsInRegion[0].id;
       }
 
@@ -2295,7 +2303,10 @@
         const lockToSingleHub = staff && !isRegLogtech && staff.hubId && staff.hubId !== 'ALL REGIONS';
         hubSel.disabled = Boolean(lockToSingleHub);
         const hint = document.getElementById('hubLockHint');
-        if (hint) hint.classList.toggle('hidden', !lockToSingleHub);
+        if (hint) {
+          hint.textContent = lockToSingleHub ? `🔒 Locked to Assigned Area: ${staff.hubId} (Supervised by Regional Logtech)` : '';
+          hint.classList.toggle('hidden', !lockToSingleHub);
+        }
       }
 
       if (staffSel) {
@@ -2306,19 +2317,24 @@
 
       const roleBadge = document.getElementById('activeRoleBadge');
       if (roleBadge && staff) {
-        roleBadge.textContent = `Role: ${staff.role} (${staff.regionGroup || 'SOLZ-A'} • ${staff.hubId})`;
+        roleBadge.textContent = isRegLogtech
+          ? `Role: Regional Logtech (${staff.regionGroup || 'SOLZ-A'} — All ${hubsInRegion.length} Hubs)`
+          : `Role: ${staff.role} (${staff.regionGroup || 'SOLZ-A'} • Assigned: ${staff.hubId})`;
       }
 
       const scopeBanner = document.getElementById('roleScopeBanner');
       if (scopeBanner && staff) {
         const hub = getActiveHub();
         const visWh = getVisibleWarehousesForActiveStaff(hub);
+        const scopeDesc = isRegLogtech
+          ? `Full Region Oversight: <strong class="mono text-indigo-700">${escapeHtml(hub.regionGroup || 'SOLZ-A')}</strong> (${hubsInRegion.map(h => h.id).join(', ')})`
+          : `Assigned Area Only: <strong class="mono text-gray-900">${escapeHtml(hub.id)}</strong> (${visWh.length} WH • Supervised by Regional Logtech)`;
         scopeBanner.innerHTML = `
           <div class="flex flex-wrap items-center gap-2">
             <span class="px-2 py-0.5 rounded bg-orange-100 text-[#D96B0E] font-bold">${escapeHtml(staff.role)}</span>
             <span class="font-bold text-gray-800">${escapeHtml(staff.name)}</span>
             <span class="text-gray-400">|</span>
-            <span class="text-gray-600">Region: <strong class="mono text-indigo-700">${escapeHtml(hub.regionGroup || 'SOLZ-A')}</strong> • Hub: <strong class="mono text-gray-900">${escapeHtml(hub.id)}</strong> • Warehouses: <strong>${visWh.length}</strong></span>
+            <span class="text-gray-600">${scopeDesc}</span>
           </div>
           <div class="flex items-center gap-2">
             <button type="button" onclick="openEmbeddedUserManualModal()" class="text-[#D96B0E] font-bold hover:underline">📖 Picture Manual</button>
@@ -2329,6 +2345,9 @@
     }
 
     function switchActiveRegion(regionGroup) {
+      const staff = getActiveStaff();
+      const isRegLogtech = (staff?.role || '').toLowerCase().includes('regional logtech');
+      if (!isRegLogtech) return showToast(`Locked to assigned area: ${staff?.hubId || ''}`, 'warning');
       appState.activeRegionGroup = regionGroup;
       const firstHub = Object.values(appState.hubs).find(h => (h.regionGroup || 'SOLZ-A') === regionGroup);
       if (firstHub) appState.activeHubId = firstHub.id;
@@ -2337,6 +2356,11 @@
     }
 
     function switchActiveHub(hubId) {
+      const staff = getActiveStaff();
+      const isRegLogtech = (staff?.role || '').toLowerCase().includes('regional logtech');
+      if (!isRegLogtech && staff && staff.hubId !== hubId) {
+        return showToast(`Area access locked to ${staff.hubId} only.`, 'warning');
+      }
       if (appState.hubs[hubId]) {
         appState.activeHubId = hubId;
         appState.activeRegionGroup = appState.hubs[hubId].regionGroup || 'SOLZ-A';
@@ -2649,12 +2673,62 @@
     // =========================================================================
     function renderDashboard() {
       const hub = getActiveHub();
+      const staff = getActiveStaff();
+      const isRegLogtech = (staff?.role || '').toLowerCase().includes('regional logtech');
       const visWh = getVisibleWarehousesForActiveStaff(hub);
       const inStock = (hub.serials || []).filter(s => s.status === 'IN_STOCK' && visWh.includes(s.warehouse));
       const sold = (hub.serials || []).filter(s => s.status === 'SOLD');
       const defective = (hub.serials || []).filter(s => s.status === 'DEFECTIVE');
       const incomingCount = (hub.incomingIwtfQueue || []).reduce((acc, q) => acc + (q.items || []).length, 0);
       const pendingDo = (hub.salesOrders || []).filter(o => o.stage !== 'COMPLETE').length;
+
+      // Regional Logtech All-Region Overview Strip (RIZAL1, RIZAL2, LAGUNA1, LAGUNA2, QUEZON4)
+      const regBanner = document.getElementById('dashboardRegionalSummaryBanner');
+      if (regBanner) {
+        if (isRegLogtech) {
+          const regionGroup = hub.regionGroup || 'SOLZ-A';
+          const regionHubs = Object.values(appState.hubs || {}).filter(h => (h.regionGroup || 'SOLZ-A') === regionGroup);
+          const regTotalStock = regionHubs.reduce((acc, h) => acc + (h.serials || []).filter(s => s.status === 'IN_STOCK').length, 0);
+          const regTotalSold = regionHubs.reduce((acc, h) => acc + (h.serials || []).filter(s => s.status === 'SOLD').length, 0);
+
+          regBanner.classList.remove('hidden');
+          regBanner.innerHTML = `
+            <div class="bg-[#18222F] text-white rounded-xl p-4 border-b-4 border-[#F58220] shadow-sm space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="px-2 py-0.5 rounded bg-indigo-500/30 border border-indigo-400/50 text-indigo-200 font-mono text-[10px] font-extrabold mr-1.5">REGIONAL LOGTECH OVERSIGHT (${escapeHtml(regionGroup)})</span>
+                  <span class="text-xs text-gray-200 font-semibold">All-Hub Live Stock Monitor — Tap any Hub card to inspect its movements</span>
+                </div>
+                <div class="text-xs font-mono">
+                  <span class="text-emerald-300 font-extrabold">Region In-Stock: ${regTotalStock}</span>
+                  <span class="text-gray-400 mx-1.5">|</span>
+                  <span class="text-orange-300 font-extrabold">Region Sold: ${regTotalSold}</span>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                ${regionHubs.map(h => {
+                  const hStock = (h.serials || []).filter(s => s.status === 'IN_STOCK').length;
+                  const hSold = (h.serials || []).filter(s => s.status === 'SOLD').length;
+                  const areaLt = (appState.staffMembers || []).find(st => st.status === 'ACTIVE' && st.hubId === h.id && (st.role || '').toLowerCase() === 'area logtech');
+                  const isActive = h.id === hub.id;
+                  return `
+                    <button type="button" onclick="switchActiveHub('${escapeHtml(h.id)}')" class="text-left p-2.5 rounded-lg border transition ${isActive ? 'bg-[#F58220] text-white border-orange-300 shadow-sm' : 'bg-[#243040] hover:bg-slate-700 text-gray-200 border-slate-700'}">
+                      <div class="flex items-center justify-between">
+                        <span class="font-mono font-extrabold text-xs">${escapeHtml(h.id)}</span>
+                        <span class="font-mono text-[11px] font-black">${hStock} in</span>
+                      </div>
+                      <div class="text-[10px] truncate mt-0.5 ${isActive ? 'text-orange-100' : 'text-gray-400'}">${escapeHtml(areaLt ? areaLt.name : 'Unassigned Area LT')}</div>
+                      <div class="text-[10px] font-mono mt-0.5 ${isActive ? 'text-white' : 'text-emerald-400'}">Sold: ${hSold}</div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        } else {
+          regBanner.classList.add('hidden');
+        }
+      }
 
       const incBanner = document.getElementById('dashboardIncomingIwtfBanner');
       if (incBanner) {
@@ -3256,8 +3330,17 @@
 
     function renderLogtechKpiTab() {
       const hub = getActiveHub();
+      const staff = getActiveStaff();
+      const isRegLogtech = (staff?.role || '').toLowerCase().includes('regional logtech');
+      const activeAreaLogtech = (appState.staffMembers || []).find(
+        s => s.status === 'ACTIVE' && s.hubId === hub.id && (s.role || '').toLowerCase() === 'area logtech'
+      );
+
       const sel = document.getElementById('kpiCountSubmissionStatus');
-      if (sel) sel.value = hub.kpiSubmissionStatus || 'ON_TIME';
+      if (sel) {
+        sel.value = hub.kpiSubmissionStatus || 'ON_TIME';
+        sel.disabled = !isRegLogtech;
+      }
       const nameLbl = document.getElementById('kpiActiveHubName');
       if (nameLbl) nameLbl.textContent = `WH-${hub.id}`;
 
@@ -3276,22 +3359,31 @@
             <div class="text-xs text-gray-600 mt-1">Within 24 Hours SLA: <strong>${k.slaPct}%</strong></div>
           </div>
           <div class="bg-[#18222F] text-white rounded-xl border-b-4 border-[#F58220] p-4 shadow-sm">
-            <div class="text-[11px] font-bold text-orange-300 uppercase">Overall Logtech KPI Rating (${hub.id})</div>
+            <div class="text-[11px] font-bold text-orange-300 uppercase">Area Logtech KPI Rating (${hub.id})</div>
             <div class="text-3xl font-black text-white mono mt-1">${k.overall.toFixed(1)} <span class="text-sm font-bold text-gray-400">/ 5.0</span></div>
-            <div class="text-xs font-extrabold text-emerald-300 mt-1">${k.standing}</div>
+            <div class="text-xs font-extrabold text-emerald-300 mt-1">${k.standing} • ${escapeHtml(activeAreaLogtech ? activeAreaLogtech.name : 'Unassigned Area Logtech')}</div>
           </div>
         `;
       }
 
+      const compPanel = document.getElementById('regionalAreaLogtechComparisonPanel');
+      if (compPanel) compPanel.classList.toggle('hidden', !isRegLogtech);
+
+      const hdrTitle = document.getElementById('kpiLeaderboardHeaderTitle');
+      if (hdrTitle) hdrTitle.textContent = `Regional Logtech (${staff?.name || 'Supervisor'}) — Area Logtech KPI Monitoring (${hub.regionGroup || 'SOLZ-A'})`;
+
       const lbBody = document.getElementById('logtechKpiLeaderboardBody');
-      if (lbBody) {
-        lbBody.innerHTML = Object.values(appState.hubs).map(h => {
+      if (lbBody && isRegLogtech) {
+        const regionHubs = Object.values(appState.hubs).filter(h => (h.regionGroup || 'SOLZ-A') === (hub.regionGroup || 'SOLZ-A'));
+        lbBody.innerHTML = regionHubs.map(h => {
           const hk = computeHubLogtechKpi(h);
-          const assignedLogtech = (appState.staffMembers || []).find(s => s.hubId === h.id && (s.role || '').toLowerCase().includes('logtech'));
+          const assignedAreaLogtech = (appState.staffMembers || []).find(
+            s => s.status === 'ACTIVE' && s.hubId === h.id && (s.role || '').toLowerCase() === 'area logtech'
+          );
           return `
             <tr class="${h.id === hub.id ? 'bg-orange-50/60 font-semibold' : ''}">
               <td class="py-2.5 px-3 font-mono font-bold text-gray-900">${escapeHtml(h.id)}</td>
-              <td class="py-2.5 px-3">${escapeHtml(assignedLogtech ? assignedLogtech.name : 'Regional Logtech')}</td>
+              <td class="py-2.5 px-3 font-bold ${assignedAreaLogtech ? 'text-gray-900' : 'text-amber-700 italic'}">${escapeHtml(assignedAreaLogtech ? assignedAreaLogtech.name : 'Unassigned Area Logtech')}</td>
               <td class="py-2.5 px-3 text-right mono">${hk.totalVariance}</td>
               <td class="py-2.5 px-3 text-center text-[11px]">${escapeHtml(hk.subStatus)}</td>
               <td class="py-2.5 px-3 text-center mono font-extrabold text-emerald-700">${hk.invScore} / 5</td>
