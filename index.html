@@ -3439,27 +3439,40 @@
       const staff = getActiveStaff();
       const k = computeHubLogtechKpi(hub);
       const regionHubs = Object.values(appState.hubs || {}).filter(h => (h.regionGroup || 'SOLZ-A') === (hub.regionGroup || 'SOLZ-A'));
-      const lines = [
-        `HUB: ${hub.id} (${hub.regionGroup || 'SOLZ-A'}) | DATE: ${todayIso()}`,
-        `PILLAR 1 — INVENTORY ACCURACY (50%): ${k.invScore} / 5 (BWICS Variance: ${k.totalVariance} units | Status: ${k.subStatus})`,
-        `PILLAR 2 — 24-HR D.O. VALIDATION SLA (50%): ${k.doScore} / 5 (Within 24h SLA: ${k.slaPct}%)`,
-        `OVERALL AREA LOGTECH KPI RATING (${hub.id}): ${k.overall.toFixed(1)} / 5.0 — ${k.standing}`,
-        '--------------------------------------------------------------------------------------',
-        'REGIONAL AREA LOGTECH KPI SUMMARY:'
+      const columns = [
+        { label: 'HUB', w: 58, align: 'left' },
+        { label: 'ASSIGNED AREA LOGTECH', w: 145, align: 'left' },
+        { label: 'VAR', w: 35, align: 'right' },
+        { label: 'INV (50%)', w: 55, align: 'center' },
+        { label: 'DO SLA', w: 48, align: 'right' },
+        { label: 'DO (50%)', w: 52, align: 'center' },
+        { label: 'RATING', w: 48, align: 'center' },
+        { label: 'STANDING', w: 82, align: 'center' }
       ];
-      regionHubs.forEach(h => {
+      const tableRows = regionHubs.map(h => {
         const hk = computeHubLogtechKpi(h);
         const areaLt = (appState.staffMembers || []).find(s => s.status === 'ACTIVE' && s.hubId === h.id && (s.role || '').toLowerCase() === 'area logtech');
-        lines.push(`${h.id} | Area LT: ${areaLt ? areaLt.name : 'Unassigned'} | Var: ${hk.totalVariance} | Inv: ${hk.invScore}/5 | DO SLA: ${hk.slaPct}% (${hk.doScore}/5) | Rating: ${hk.overall.toFixed(1)} (${hk.standing})`);
+        return [
+          h.id,
+          areaLt ? areaLt.name : 'Unassigned',
+          String(hk.totalVariance),
+          `${hk.invScore} / 5`,
+          `${hk.slaPct}%`,
+          `${hk.doScore} / 5`,
+          hk.overall.toFixed(1),
+          hk.standing
+        ];
       });
-      generateDirectPdfBlobAndDownload(
-        `LOGTECH KPI SCORECARD (1-5 SCALE) — ${hub.id}`,
-        `KPI-${hub.id}-${todayIso()}`,
-        `Supervisor: ${staff?.name || 'Regional Logtech'}`,
-        lines,
-        staff?.name || 'Regional Logtech',
-        `HybridTrack_KPI_Scorecard_${hub.id}_${todayIso()}.pdf`
-      );
+      generateStyledFormPdfAndDownload({
+        formTitle: `OFFICIAL DOCUMENT: LOGTECH KPI SCORECARD (${hub.id})`,
+        docNum: `KPI-${hub.id}-${todayIso()}`,
+        docDate: nowStamp(),
+        routeText: `Active Hub Rating: ${k.overall.toFixed(1)} / 5.0 (${k.standing}) | Inv Accuracy: ${k.invScore}/5 | 24h DO SLA: ${k.slaPct}% (${k.doScore}/5)`,
+        columns,
+        rows: tableRows,
+        preparedBy: staff?.name || 'Regional Logtech',
+        fileName: `HybridTrack_KPI_Scorecard_${hub.id}_${todayIso()}.pdf`
+      });
       showToast(`Downloaded KPI Scorecard PDF for ${hub.id}!`);
     }
 
@@ -3558,25 +3571,29 @@
       const visWh = getVisibleWarehousesForActiveStaff(hub);
       const targetWh = document.getElementById('whCountSelect')?.value || 'ALL_HUB_WH';
       const inStock = (hub.serials || []).filter(s => s.status === 'IN_STOCK' && (targetWh === 'ALL_HUB_WH' ? visWh.includes(s.warehouse) : s.warehouse === targetWh));
-      const lines = [
-        `HUB: ${hub.id} (${hub.regionGroup || 'SOLZ-A'}) | WAREHOUSE: ${targetWh} | DATE: ${todayIso()}`,
-        'SKU CODE             | ITEM DESCRIPTION                         | SYS QTY | PHYS COUNT | VARIANCE',
-        '------------------------------------------------------------------------------------------------'
+      const columns = [
+        { label: 'SKU CODE', w: 105, align: 'left' },
+        { label: 'ITEM DESCRIPTION', w: 205, align: 'left' },
+        { label: 'SYS QTY', w: 55, align: 'center' },
+        { label: 'ACTUAL COUNT', w: 78, align: 'center' },
+        { label: 'VARIANCE', w: 80, align: 'center' }
       ];
-      (appState.skuMaster || []).forEach(sk => {
+      const tableRows = (appState.skuMaster || []).map(sk => {
         const sysQty = inStock.filter(s => s.sku === sk.sku).length;
-        const physVal = hub.bwicsCounts && hub.bwicsCounts[sk.sku] !== undefined ? hub.bwicsCounts[sk.sku] : '____';
-        const variance = physVal !== '____' ? (Number(physVal) - sysQty) : '____';
-        lines.push(`${String(sk.sku).padEnd(20)} | ${String(sk.name).slice(0, 40).padEnd(40)} | ${String(sysQty).padStart(7)} | ${String(physVal).padStart(10)} | ${String(variance).padStart(8)}`);
+        const physVal = hub.bwicsCounts && hub.bwicsCounts[sk.sku] !== undefined ? hub.bwicsCounts[sk.sku] : '';
+        const variance = physVal !== '' ? String(Number(physVal) - sysQty) : '';
+        return [sk.sku, sk.name, String(sysQty), String(physVal), variance];
       });
-      generateDirectPdfBlobAndDownload(
-        'BWICS PHYSICAL WAREHOUSE INVENTORY COUNT SHEET (QTY ONLY)',
-        `BWICS-${hub.id}-${todayIso()}`,
-        `Warehouse Scope: ${targetWh}`,
-        lines,
-        getActiveStaff()?.name || 'Warehouse Custodian',
-        `HybridTrack_BWICS_Count_Sheet_${hub.id}_${todayIso()}.pdf`
-      );
+      generateStyledFormPdfAndDownload({
+        formTitle: 'OFFICIAL DOCUMENT: BWICS PHYSICAL INVENTORY COUNT SHEET',
+        docNum: `BWICS-${hub.id}-${todayIso()}`,
+        docDate: nowStamp(),
+        routeText: `Hub: ${hub.id} (${hub.regionGroup || 'SOLZ-A'}) | Warehouse: ${targetWh} (Qty per SKU Only)`,
+        columns,
+        rows: tableRows,
+        preparedBy: getActiveStaff()?.name || 'Warehouse Custodian',
+        fileName: `HybridTrack_BWICS_Count_Sheet_${hub.id}_${todayIso()}.pdf`
+      });
       showToast(`Downloaded BWICS Count Sheet PDF (${hub.id})!`);
     }
 
@@ -3781,10 +3798,35 @@
 
     function printOfficialIframe() {
       const iframe = document.getElementById('officialPrintIframe');
-      if (iframe && iframe.contentWindow) iframe.contentWindow.print();
+      const htmlContent = iframe?.srcdoc || '';
+      if (!htmlContent) return showToast('No form loaded to print.', 'warning');
+
+      // Primary: Open a clean standalone print window so PWA & mobile browsers never block iframe.print()
+      const printWin = window.open('', '_blank', 'width=900,height=700');
+      if (printWin) {
+        printWin.document.open();
+        printWin.document.write(
+          htmlContent.replace(
+            '</body>',
+            '<script>window.onload=function(){setTimeout(function(){window.focus();window.print();},200);};<\/script></body>'
+          )
+        );
+        printWin.document.close();
+        return;
+      }
+
+      // Fallback if popups are blocked: focus iframe directly and print
+      try {
+        if (iframe && iframe.contentWindow) {
+          iframe.contentWindow.focus();
+          iframe.contentWindow.print();
+        }
+      } catch (err) {
+        showToast('Please allow pop-ups or use Save / Download PDF (.pdf).', 'warning');
+      }
     }
 
-    function generateDirectPdfBlobAndDownload(formTitle, docNum, routeText, bodyLines, preparedBy, fileName) {
+    function generateStyledFormPdfAndDownload({ formTitle, docNum, docDate, routeText, columns, rows, preparedBy, fileName }) {
       const esc = (s) => String(s ?? '')
         .replace(/₱/g, 'PHP ')
         .replace(/—/g, '-')
@@ -3796,41 +3838,111 @@
         .replace(/\(/g, '\\(')
         .replace(/\)/g, '\\)');
 
+      const tableLeft = 36;
+      const tableWidth = 523;
+      const headerHeight = 22;
+      const rowHeight = 20;
+
       const pages = [];
       let ops = [];
       let y = 780;
 
-      const startPage = () => {
+      const drawHeaderAndTableHead = () => {
         if (ops.length > 0) pages.push(ops.join('\n'));
         ops = [];
-        ops.push('0.961 0.510 0.125 rg 36 808 523 4 re f');
-        ops.push('0.961 0.510 0.125 rg 36 772 6 26 re f');
-        ops.push('0.388 0.392 0.400 rg 50 772 6 26 re f');
-        ops.push('0.388 0.392 0.400 rg BT /F2 11 Tf 62 781 Td (HYBRID) Tj ET');
-        ops.push('0.10 0.12 0.18 rg BT /F2 11 Tf 118 781 Td (SOCIAL SOLUTIONS INC.) Tj ET');
-        ops.push(`0.851 0.420 0.055 rg BT /F2 9.5 Tf 36 756 Td (${esc(formTitle)}) Tj ET`);
-        ops.push(`0.15 0.17 0.22 rg BT /F2 9 Tf 415 784 Td (DOC #: ${esc(docNum)}) Tj ET`);
-        ops.push(`0.35 0.38 0.45 rg BT /F1 8.5 Tf 415 771 Td (DATE: ${esc(nowStamp())}) Tj ET`);
-        ops.push('0.80 0.84 0.88 RG 0.8 w 36 746 523 0 re S');
-        ops.push(`0.12 0.15 0.20 rg BT /F2 8.5 Tf 36 732 Td (${esc(routeText)}) Tj ET`);
-        y = 710;
+
+        // Brand Logo Header matching Print Preview exactly
+        ops.push('0.961 0.510 0.125 rg 36 774 6 24 re f');
+        ops.push('0.961 0.510 0.125 rg 42 784 4 4 re f');
+        ops.push('0.388 0.392 0.400 rg 50 774 6 24 re f');
+        ops.push('0.388 0.392 0.400 rg 46 784 4 4 re f');
+
+        ops.push('0.961 0.510 0.125 rg BT /F2 13 Tf 64 782 Td (HYBRID) Tj ET');
+        ops.push('0.12 0.16 0.22 rg BT /F2 13 Tf 122 782 Td (SOCIAL SOLUTIONS INC.) Tj ET');
+        ops.push(`0.851 0.420 0.055 rg BT /F2 9.5 Tf 36 762 Td (${esc(formTitle)}) Tj ET`);
+
+        // Right-aligned DOC # & DATE
+        ops.push(`0.12 0.16 0.22 rg BT /F2 9 Tf 410 785 Td (DOC #: ${esc(docNum)}) Tj ET`);
+        ops.push(`0.25 0.28 0.34 rg BT /F1 8.5 Tf 410 772 Td (DATE: ${esc(docDate || nowStamp())}) Tj ET`);
+
+        // Thick Orange Divider Line
+        ops.push('0.961 0.510 0.125 rg 36 749 523 3.5 re f');
+
+        // Route / Details line
+        ops.push(`0.12 0.15 0.20 rg BT /F2 9 Tf 36 732 Td (Route / Details: ) Tj ET`);
+        ops.push(`0.18 0.21 0.26 rg BT /F1 9 Tf 112 732 Td (${esc(routeText)}) Tj ET`);
+
+        // Dark Slate Table Header Row (#1F2937)
+        const thTop = 716;
+        const thBot = thTop - headerHeight;
+        ops.push(`0.122 0.161 0.216 rg ${tableLeft} ${thBot} ${tableWidth} ${headerHeight} re f`);
+        ops.push(`0.55 0.58 0.62 RG 0.7 w ${tableLeft} ${thBot} ${tableWidth} ${headerHeight} re S`);
+
+        let cx = tableLeft;
+        columns.forEach((col, i) => {
+          if (i > 0) {
+            ops.push(`0.45 0.48 0.52 RG 0.6 w ${cx} ${thBot} 0 ${headerHeight} re S`);
+          }
+          const txt = esc(col.label);
+          const approxW = txt.length * 4.6;
+          let tx = cx + 6;
+          if (col.align === 'center') tx = cx + Math.max(4, (col.w - approxW) / 2);
+          else if (col.align === 'right') tx = cx + Math.max(4, col.w - approxW - 6);
+          ops.push(`1 1 1 rg BT /F2 8.2 Tf ${tx.toFixed(1)} ${thBot + 7} Td (${txt}) Tj ET`);
+          cx += col.w;
+        });
+
+        y = thBot;
       };
 
-      startPage();
-      (bodyLines || []).forEach(line => {
-        if (y < 95) startPage();
-        ops.push(`0.12 0.15 0.20 rg BT /F3 8 Tf 36 ${y} Td (${esc(line)}) Tj ET`);
-        y -= 14;
+      drawHeaderAndTableHead();
+
+      const safeRows = (rows && rows.length > 0) ? rows : [['1', '-', 'No line items', '-']];
+      safeRows.forEach(rowVals => {
+        if (y - rowHeight < 105) drawHeaderAndTableHead();
+        const rTop = y;
+        const rBot = rTop - rowHeight;
+
+        // White row cell background & full grid borders matching HTML print table
+        ops.push(`1 1 1 rg ${tableLeft} ${rBot} ${tableWidth} ${rowHeight} re f`);
+        ops.push(`0.55 0.58 0.62 RG 0.6 w ${tableLeft} ${rBot} ${tableWidth} ${rowHeight} re S`);
+
+        let cx = tableLeft;
+        columns.forEach((col, i) => {
+          if (i > 0) {
+            ops.push(`0.55 0.58 0.62 RG 0.6 w ${cx} ${rBot} 0 ${rowHeight} re S`);
+          }
+          const maxChars = Math.max(4, Math.floor((col.w - 8) / 4.7));
+          const rawCell = String(rowVals[i] ?? '');
+          const clipped = rawCell.length > maxChars ? rawCell.slice(0, maxChars - 2) + '..' : rawCell;
+          const txt = esc(clipped);
+          const fontTag = col.mono ? '/F3' : '/F1';
+          const approxW = txt.length * 4.6;
+          let tx = cx + 6;
+          if (col.align === 'center') tx = cx + Math.max(4, (col.w - approxW) / 2);
+          else if (col.align === 'right') tx = cx + Math.max(4, col.w - approxW - 6);
+          ops.push(`0.10 0.12 0.16 rg BT ${fontTag} 8.2 Tf ${tx.toFixed(1)} ${rBot + 6.5} Td (${txt}) Tj ET`);
+          cx += col.w;
+        });
+
+        y = rBot;
       });
 
-      // Signature Footer
-      const sigY = Math.max(54, y - 34);
-      ops.push(`0.35 0.38 0.45 RG 0.7 w 36 ${sigY + 14} 150 0 re S`);
-      ops.push(`0.15 0.17 0.22 rg BT /F1 8 Tf 36 ${sigY + 2} Td (Prepared By: ${esc(preparedBy)}) Tj ET`);
-      ops.push(`0.35 0.38 0.45 RG 0.7 w 222 ${sigY + 14} 150 0 re S`);
-      ops.push(`0.15 0.17 0.22 rg BT /F1 8 Tf 222 ${sigY + 2} Td (Checked By: Hub Manager) Tj ET`);
-      ops.push(`0.35 0.38 0.45 RG 0.7 w 408 ${sigY + 14} 150 0 re S`);
-      ops.push(`0.15 0.17 0.22 rg BT /F1 8 Tf 408 ${sigY + 2} Td (Approved By: Logtech Admin) Tj ET`);
+      // 3-Column Signature Footer matching Print Preview exact layout
+      const sigLineY = Math.max(66, y - 46);
+      const sigTextY = sigLineY - 12;
+      const sigCols = [
+        { x: 36, w: 156, label: `Prepared By: ${preparedBy}` },
+        { x: 219, w: 156, label: 'Checked By (Hub Manager)' },
+        { x: 403, w: 156, label: 'Approved By (Logtech Admin)' }
+      ];
+      sigCols.forEach(sc => {
+        ops.push(`0.20 0.22 0.26 RG 0.8 w ${sc.x} ${sigLineY} ${sc.w} 0 re S`);
+        const lbl = esc(sc.label);
+        const tx = sc.x + Math.max(2, (sc.w - lbl.length * 4.1) / 2);
+        ops.push(`0.12 0.15 0.20 rg BT /F1 8.2 Tf ${tx.toFixed(1)} ${sigTextY} Td (${lbl}) Tj ET`);
+      });
+
       pages.push(ops.join('\n'));
 
       let pdf = '%PDF-1.4\n';
@@ -3840,7 +3952,7 @@
       const pagesIdx = offsets.length; offsets.push(0);
       const f1 = addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>');
       const f2 = addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>');
-      const f3 = addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>');
+      const f3 = addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Courier-Bold >>');
       const pageIds = pages.map(stream => {
         const cid = addObj(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);
         return addObj(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R /F3 ${f3} 0 R >> >> /Contents ${cid} 0 R >>`);
@@ -3866,26 +3978,27 @@
     function downloadOfficialDocAsPdf() {
       const doc = currentOfficialDocData;
       if (!doc) return;
-      const lines = [
-        '#  | SKU CODE             | SERIAL NUMBER            | MOVEMENT ROUTE',
-        '------------------------------------------------------------------------------------------'
+      const columns = [
+        { label: '#', w: 32, align: 'center', mono: false },
+        { label: 'SKU', w: 128, align: 'left', mono: true },
+        { label: 'Serial Number', w: 145, align: 'left', mono: true },
+        { label: 'Movement Route', w: 218, align: 'left', mono: false }
       ];
-      if (Array.isArray(doc.rows) && doc.rows.length > 0) {
-        doc.rows.forEach((r, idx) => {
-          lines.push(`${String(idx + 1).padEnd(2)} | ${String(r.sku).padEnd(20)} | ${String(r.serial).padEnd(24)} | ${r.fromWh} -> ${r.toWh}`);
-        });
-      } else {
-        lines.push(doc.itemsSummary || '');
-      }
+      const tableRows = (Array.isArray(doc.rows) && doc.rows.length > 0)
+        ? doc.rows.map((r, idx) => [String(idx + 1), r.sku || '', r.serial || '', `${r.fromWh || ''} -> ${r.toWh || ''}`])
+        : [['1', '-', doc.itemsSummary || '', doc.routeSummary || '']];
+
       const safeDocNum = String(doc.docNumber || 'FORM').replace(/[^A-Za-z0-9_-]/g, '_');
-      generateDirectPdfBlobAndDownload(
-        `OFFICIAL DOCUMENT: ${doc.formCode}`,
-        doc.docNumber,
-        `Route / Details: ${doc.routeSummary}`,
-        lines,
-        doc.preparedBy || 'Logtech Admin',
-        `${doc.formCode}_${safeDocNum}.pdf`
-      );
+      generateStyledFormPdfAndDownload({
+        formTitle: `OFFICIAL DOCUMENT: ${doc.formCode}`,
+        docNum: doc.docNumber,
+        docDate: doc.timestamp,
+        routeText: doc.routeSummary,
+        columns,
+        rows: tableRows,
+        preparedBy: doc.preparedBy || 'Logtech Admin',
+        fileName: `${doc.formCode}_${safeDocNum}.pdf`
+      });
       showToast(`Downloaded ${doc.formCode}_${safeDocNum}.pdf!`);
     }
 
