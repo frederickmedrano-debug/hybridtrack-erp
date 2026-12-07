@@ -1983,7 +1983,8 @@
 
   <script>
     const STORAGE_KEY = 'HYBRID_SOCIAL_SOLUTIONS_MULTI_HUB_V21';
-    const DEFAULT_CLOUD_SYNC_URL = 'https://script.google.com/macros/s/AKfycbx2ClPBmoAL0Hxofmd3RIZpFKUfKjC9AK9P3sOwIjAsHi_wIgR6vEmLJLO2lLrw4CIe/exec';
+    const DEFAULT_CLOUD_SYNC_URL = 'https://script.google.com/macros/s/AKfycbxAdI8M8cWTaCwSj2lbEND3DC9Cc5Sig-32fAbXVhEFf-jqXsePMY2sPv1Be3Umn454/exec';
+    const LEGACY_BLOCKED_SYNC_URL = 'https://script.google.com/macros/s/AKfycbx2ClPBmoAL0Hxofmd3RIZpFKUfKjC9AK9P3sOwIjAsHi_wIgR6vEmLJLO2lLrw4CIe/exec';
 
     const DEFAULT_SKU_MASTER = [
       { sku: 'SHS-30W-PRO', name: 'Solar Home System 30W Pro (3 Bulbs + Radio)', unitPrice: 6500 },
@@ -2210,7 +2211,10 @@
         if (!Array.isArray(appState.teamChatMessages)) appState.teamChatMessages = [];
         Object.values(appState.hubs).forEach(h => {
           if (!h.regionGroup) h.regionGroup = 'SOLZ-A';
-          if (!(h.syncUrl || '').trim()) h.syncUrl = DEFAULT_CLOUD_SYNC_URL;
+          const curUrl = (h.syncUrl || '').trim();
+          if (!curUrl || curUrl === LEGACY_BLOCKED_SYNC_URL) {
+            h.syncUrl = DEFAULT_CLOUD_SYNC_URL;
+          }
           if (!Array.isArray(h.incomingIwtfQueue)) h.incomingIwtfQueue = [];
           if (!Array.isArray(h.documentArchive)) h.documentArchive = [];
           if (!Array.isArray(h.warrantyTickets)) h.warrantyTickets = [];
