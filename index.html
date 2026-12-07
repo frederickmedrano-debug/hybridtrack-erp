@@ -3011,6 +3011,20 @@
       const roleLower = (staff?.role || '').toLowerCase();
       const canEditAnyTarget = roleLower.includes('logtech') || roleLower.includes('hub manager');
 
+      // Auto-sync any ACTIVE Solarista from Staff & 4-Tier Roles into this Hub's Scorecard
+      if (!Array.isArray(hub.solaristas)) hub.solaristas = [];
+      let syncedNew = false;
+      (appState.staffMembers || []).forEach(st => {
+        if (st.status === 'ACTIVE' && (st.role || '').toLowerCase() === 'solarista' && st.hubId === hub.id) {
+          const upperName = (st.name || '').trim().toUpperCase();
+          if (upperName && !hub.solaristas.some(s => (s.name || '').trim().toUpperCase() === upperName)) {
+            hub.solaristas.push({ name: upperName, target: 0, actual: 0, soOnly: 0, noaHand: 0, waitNoa: 0 });
+            syncedNew = true;
+          }
+        }
+      });
+      if (syncedNew) saveState();
+
       const rules = appState.medalRules || { platinum: 60, gold: 45, silver: 34, bronze: 25 };
       const badgesBox = document.getElementById('medalTierBadgesDisplay');
       if (badgesBox) {
