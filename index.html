@@ -109,15 +109,24 @@
         </button>
       </div>
 
-      <!-- CENTER: GLOBAL SERIAL NUMBER QUICK SEARCH -->
-      <div class="hidden md:flex flex-1 max-w-md mx-2">
+      <!-- CENTER: QUICK SERIAL LOOKUP BAR (DESKTOP & TABLET) -->
+      <div class="hidden md:flex items-center flex-1 max-w-xs mx-2">
         <div class="relative w-full">
-          <input type="text" id="globalSerialSearch" onkeyup="handleGlobalSerialLookup(event)" placeholder="🔍 Quick search Serial Number (e.g., HSS-2026 / BINTF...)" class="w-full pl-3.5 pr-3 py-1.5 bg-[#243040] border border-slate-700 rounded-lg text-xs text-white placeholder-gray-400 focus:outline-none focus:border-[#F58220] mono" />
+          <input type="text" id="globalSerialSearchInput" onkeyup="handleGlobalSerialLookup(event)" placeholder="🔍 Quick search Serial #..." class="w-full px-3 py-1.5 bg-[#243040] border border-slate-700 rounded-lg text-xs text-white placeholder-gray-400 focus:outline-none focus:border-[#F58220] mono" />
         </div>
       </div>
 
-      <!-- RIGHT: TEAM CHAT + RESET DEMO + PROFILE -->
+      <!-- RIGHT: LIVE DATE & TIME CLOCK + TEAM CHAT + RESET DEMO + PROFILE -->
       <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+        <!-- LIVE REAL-TIME CLOCK & DATE PILL -->
+        <div id="liveHeaderClockBox" title="Live System Date & Time (PST)" class="flex items-center gap-1.5 px-2 sm:px-2.5 py-1 rounded-lg bg-[#243040] border border-slate-700 text-[10px] sm:text-[11px] font-mono text-gray-200 flex-shrink-0">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse hidden sm:inline-block"></span>
+          <div class="leading-tight text-right">
+            <div id="liveClockDate" class="text-[9px] text-orange-300 font-bold">---</div>
+            <div id="liveClockTime" class="text-[10px] sm:text-[11px] text-white font-extrabold">--:--:--</div>
+          </div>
+        </div>
+
         <button type="button" onclick="openTeamChatDrawer()" title="HybridTrack Team Chat & Staff Concerns" class="relative flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg bg-[#243040] hover:bg-[#F58220] border border-slate-700 hover:border-[#F58220] text-[11px] font-bold text-gray-200 hover:text-white transition flex-shrink-0">
           <span>💬</span>
           <span class="hidden sm:inline">Team Chat</span>
@@ -5014,9 +5023,32 @@
       renderHubsConfigTab();
     }
 
+    function updateLiveHeaderClock() {
+      const dateEl = document.getElementById('liveClockDate');
+      const timeEl = document.getElementById('liveClockTime');
+      if (!dateEl || !timeEl) return;
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('en-PH', {
+        weekday: 'short',
+        month: 'short',
+        day: '2-digit',
+        year: 'numeric'
+      });
+      const timeStr = now.toLocaleTimeString('en-PH', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: true
+      });
+      dateEl.textContent = dateStr;
+      timeEl.textContent = timeStr;
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       loadState();
       renderAllViews();
+      updateLiveHeaderClock();
+      setInterval(updateLiveHeaderClock, 1000);
     });
   </script>
 </body>
