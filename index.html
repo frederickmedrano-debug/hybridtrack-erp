@@ -3941,7 +3941,19 @@
             <div class="truncate"><strong class="mono">${escapeHtml(sk.sku)}</strong> — ${escapeHtml(sk.name)}</div>
             <div class="flex items-center gap-1.5 flex-shrink-0">
               <span class="mono font-bold text-[#D96B0E]">₱${Number(sk.unitPrice || 0).toLocaleString()}</span>
-              <button type="button" onclick="removeSkuFromMaster(${idx})" class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 font-bold">✕</button>
+              <button type="button" onclick="openEditSkuInline(${idx})" title="Edit SKU Code, Description or Price" class="px-1.5 py-0.5 rounded bg-amber-100 hover:bg-[#F58220] text-[#D96B0E] hover:text-white font-bold">✎ Edit</button>
+              <button type="button" onclick="removeSkuFromMaster(${idx})" title="Remove SKU" class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 font-bold">✕</button>
+            </div>
+          </div>
+          <div id="skuInlineEditRow_${idx}" class="hidden p-2.5 rounded-lg bg-orange-50 border border-orange-300 space-y-2">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+              <input type="text" id="editSkuCode_${idx}" value="${escapeHtml(sk.sku)}" placeholder="SKU Code" class="px-2 py-1 border border-gray-300 rounded bg-white text-xs mono uppercase font-bold" />
+              <input type="text" id="editSkuName_${idx}" value="${escapeHtml(sk.name)}" placeholder="Description" class="px-2 py-1 border border-gray-300 rounded bg-white text-xs" />
+              <input type="number" id="editSkuPrice_${idx}" value="${Number(sk.unitPrice || 0)}" placeholder="Price ₱" class="px-2 py-1 border border-gray-300 rounded bg-white text-xs mono font-bold" />
+            </div>
+            <div class="flex justify-end gap-1.5">
+              <button type="button" onclick="openEditSkuInline(${idx})" class="px-2.5 py-1 rounded bg-white border border-gray-300 text-gray-700 font-semibold text-[11px]">Cancel</button>
+              <button type="button" onclick="saveEditedSkuMaster(${idx})" class="px-3 py-1 rounded bg-[#F58220] hover:bg-[#D96B0E] text-white font-extrabold text-[11px]">✓ Save Changes</button>
             </div>
           </div>
         `).join('');
@@ -4024,18 +4036,40 @@
       showToast('SKU removed.');
     }
 
-    function addNewMfiPartner() {
-      const hub = getActiveHub();
-      const inp = document.getElementById('newMfiPartnerInput');
-      const val = (inp?.value || '').trim().toUpperCase();
-      if (!val) return;
-      if (!hub.mfiPartners) hub.mfiPartners = [...DEFAULT_MFI_PARTNERS];
-      if (!hub.mfiPartners.includes(val)) hub.mfiPartners.push(val);
-      inp.value = '';
+    function openEditSkuInline(idx) {
+      const row = document.getElementById(`skuInlineEditRow_${idx}`);
+      if (row) row.classList.toggle('hidden');
+    }
+
+    function saveEditedSkuMaster(idx) {
+      const item = appState.skuMaster[idx];
+      if (!item) return;
+      const oldSku = item.sku;
+      const newCode = (document.getElementById(`editSkuCode_${idx}`)?.value || '').trim().toUpperCase();
+      const newName = (document.getElementById(`editSkuName_${idx}`)?.value || '').trim();
+      const newPrice = Math.max(0, Number(document.getElementById(`editSkuPrice_${idx}`)?.value || 0));
+      if (!newCode || !newName) return showToast('Enter SKU Code and Description.', 'error');
+
+      item.sku = newCode;
+      item.name = newName;
+      item.unitPrice = newPrice;
+
+      // Cascade updated SKU code to existing serials, logs, and pending sales orders across all hubs
+      if (oldSku !== newCode) {
+        Object.values(appState.hubs || {}).forEach(h => {
+          (h.serials || []).forEach(s => { if (s.sku === oldSku) s.sku = newCode; });
+          (h.logs || []).forEach(l => { if (l.sku === oldSku) l.sku = newCode; });
+          (h.salesOrders || []).forEach(o => { if (o.sku === oldSku) o.sku = newCode; });
+          if (h.bwicsCounts && h.bwicsCounts[oldSku] !== undefined) {
+            h.bwicsCounts[newCode] = h.bwicsCounts[oldSku];
+            delete h.bwicsCounts[oldSku];
+          }
+        });
+      }
+
       saveState();
-      renderHubsConfigTab();
       renderAllViews();
-      showToast(`Added MFI Partner: ${val}`);
+      showToast(`Updated ${newCode} — ₱${newPrice.toLocaleString()}!`);
     }
 
     function removeMfiPartner(idx) {
