@@ -2479,32 +2479,32 @@
 
       const url = getActiveChatSyncUrl();
       if (url) {
-        try {
-          await fetch(url, {
-            method: 'POST',
-            mode: 'no-cors',
-            redirect: 'follow',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'CHAT_POST', message: msg })
-          });
-          const st = document.getElementById('chatCloudSyncStatus');
-          if (st) st.textContent = 'Cloud Synced ✓';
-          setTimeout(() => refreshTeamChatFromCloud(false), 1200);
-        } catch (e) {
-          // Mobile carrier GET fallback if POST is blocked
-          const q = new URLSearchParams({
-            action: 'CHAT_POST_GET',
-            id: msg.id,
-            timestamp: msg.timestamp,
-            channel: msg.channel,
-            hubId: msg.hubId,
-            tag: msg.tag,
-            senderName: msg.senderName,
-            senderEmail: msg.senderEmail,
-            text: msg.text
-          });
-          fetch(`${url}?${q.toString()}`, { mode: 'no-cors', redirect: 'follow' }).catch(() => {});
-        }
+        const st = document.getElementById('chatCloudSyncStatus');
+        if (st) st.textContent = 'Sending to Cloud...';
+
+        const q = new URLSearchParams({
+          action: 'CHAT_POST_GET',
+          id: msg.id,
+          timestamp: msg.timestamp,
+          channel: msg.channel,
+          hubId: msg.hubId,
+          tag: msg.tag,
+          senderName: msg.senderName,
+          senderEmail: msg.senderEmail,
+          text: msg.text,
+          t: String(Date.now())
+        });
+        fetch(`${url}?${q.toString()}`, { method: 'GET', mode: 'no-cors', redirect: 'follow', cache: 'no-store' }).catch(() => {});
+
+        fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'CHAT_POST', message: msg })
+        }).catch(() => {});
+
+        setTimeout(() => refreshTeamChatFromCloud(false), 1500);
       }
     }
 
@@ -2606,6 +2606,17 @@
       const url = getActiveChatSyncUrl();
       const st = document.getElementById('chatCloudSyncStatus');
       if (!url) return;
+
+      try {
+        const jsonpData = await fetchChatViaJsonp(url);
+        if (jsonpData && Array.isArray(jsonpData.messages)) {
+          mergeIncomingChatMessages(jsonpData.messages);
+          if (st) st.textContent = `Cloud Synced ✓ (${jsonpData.messages.length} msgs)`;
+          if (notifyUser) showToast(`Synced ${jsonpData.messages.length} Team Chat message(s)!`);
+          return;
+        }
+      } catch (e1) {}
+
       try {
         const res = await fetch(`${url}?action=GET_CHAT&t=${Date.now()}`, {
           method: 'GET',
@@ -2613,24 +2624,16 @@
           cache: 'no-store'
         });
         const data = await res.json();
-        if (data && mergeIncomingChatMessages(data.messages)) {
-          if (st) st.textContent = 'Cloud Synced ✓';
-          if (notifyUser) showToast('Synced Team Chat across CP & Laptop!');
+        if (data && Array.isArray(data.messages)) {
+          mergeIncomingChatMessages(data.messages);
+          if (st) st.textContent = `Cloud Synced ✓ (${data.messages.length} msgs)`;
+          if (notifyUser) showToast(`Synced ${data.messages.length} Team Chat message(s)!`);
           return;
         }
-      } catch (e) {
-        // Mobile Chrome / Safari JSONP fallback
-        try {
-          const jsonpData = await fetchChatViaJsonp(url);
-          if (jsonpData && mergeIncomingChatMessages(jsonpData.messages)) {
-            if (st) st.textContent = 'Cloud Synced ✓ (Mobile)';
-            if (notifyUser) showToast('Synced Team Chat on Mobile!');
-            return;
-          }
-        } catch (e2) {}
-      }
-      if (st) st.textContent = 'Cloud Sync Connected';
-      if (notifyUser) showToast('Refreshed local & cloud queue.');
+      } catch (e2) {}
+
+      if (st) st.textContent = 'Offline / Check Redeploy';
+      if (notifyUser) showToast('Could not reach Google Sheet — check Apps Script New Version deployment.', 'warning');
     }
 
     // =========================================================================
@@ -3731,7 +3734,6 @@
         return;
       }
 
-      // Solarista: Automatic Vacant vs Occupied Warehouse Dropdown
       const activeSolaristas = (appState.staffMembers || []).filter((st, idx) =>
         idx !== editIdx && st.status === 'ACTIVE' && st.role === 'Solarista' && st.hubId === hub.id
       );
@@ -4231,7 +4233,6 @@
         return showToast(`Saved Warranty Ticket ${cstNo}!`);
       }
 
-      // Multi-line items for IN, SALES, ISRIF, IWTF
       const lineItems = [];
       document.querySelectorAll('.tx-line-row').forEach(row => {
         const sku = row.querySelector('.tx-line-sku')?.value;
@@ -4759,7 +4760,6 @@
       };
 
       startNewPage('HYBRIDTRACK ERP - ILLUSTRATED ICON & USER MANUAL');
-      // 3 Device diagrams on Page 1
       ops.push('0.97 0.98 0.99 rg 36 635 167 98 re f 0.80 0.84 0.88 RG 0.8 w 36 635 167 98 re S');
       ops.push('0.02 0.37 0.27 rg BT /F2 8 Tf 44 718 Td (1. ANDROID CHROME INSTALL) Tj ET');
       ops.push('0.12 0.16 0.22 rg BT /F1 7.5 Tf 44 698 Td (1. Tap 3 dots (:) sa kanang itaas) Tj ET');
@@ -4778,7 +4778,6 @@
       ops.push('0.85 0.42 0.05 rg BT /F2 7.5 Tf 400 680 Td (2. Click [Install App] sa bar) Tj ET');
       ops.push('0.02 0.37 0.27 rg BT /F2 7.5 Tf 400 662 Td (3. Click [Install] -> Desktop App!) Tj ET');
 
-      // SOLZ-A Diagram
       ops.push('0.094 0.133 0.184 rg 36 540 523 82 re f');
       ops.push('0.26 0.22 0.79 rg 182 595 230 18 re f 1 1 1 rg BT /F2 8 Tf 202 601 Td (REGION: SOLZ-A (Regional Logtech)) Tj ET');
       ['RIZAL1', 'RIZAL2', 'LAGUNA1', 'LAGUNA2', 'QUEZON4'].forEach((h, i) => {
