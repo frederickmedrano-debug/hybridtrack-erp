@@ -41,6 +41,10 @@
     html, body { max-width: 100vw; overflow-x: hidden; }
     body { font-family: 'Inter', sans-serif; background-color: #F3F4F6; color: #1F2937; }
     .mono { font-family: 'JetBrains Mono', monospace; }
+    @media (max-width: 640px) {
+      input, select, textarea { font-size: 16px !important; max-width: 100%; }
+      #transactionModal > div, #cameraScannerModal > div { width: calc(100vw - 12px) !important; max-width: calc(100vw - 12px) !important; }
+    }
     .tab-btn.active { background-color: #F58220; color: #FFFFFF; box-shadow: 0 2px 6px rgba(245,130,32,0.35); }
     .tab-btn:not(.active):hover { background-color: rgba(255,255,255,0.08); color: #FFFFFF; }
     .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -199,6 +203,10 @@
           </div>
           <span id="offlineQueueBadge" class="text-[10px] font-mono bg-slate-800 px-1.5 py-0.5 rounded text-orange-300">0 queued</span>
         </div>
+
+        <button type="button" onclick="closeHubDrawer(); openAppModule('staff');" class="w-full py-2 px-3 rounded-lg bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold transition shadow-xs">
+          ⛔ Revoke / Manage Resigned Staff
+        </button>
 
         <button type="button" onclick="closeHubDrawer(); openTeamChatDrawer();" class="w-full py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-xs">
           💬 Open HybridTrack Team Chat
@@ -423,8 +431,8 @@
         <button type="button" onclick="openAppModule('defective')" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-rose-300 transition">
           ⚠️ Defective / Warranty
         </button>
-        <button type="button" onclick="openAppModule('staff')" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-indigo-300 transition">
-          👥 Staff &amp; 4-Tier Roles
+        <button type="button" onclick="openAppModule('staff')" class="px-3.5 py-1.5 rounded-xl bg-rose-700/80 hover:bg-rose-700 border border-rose-400/40 text-xs font-extrabold text-white transition">
+          👥 Staff &amp; Resigned Lockout
         </button>
       </div>
     </div>
@@ -476,7 +484,7 @@
         <button type="button" data-tab="defective" onclick="switchTab('defective')" class="sub-tab-pill px-3 py-1.5 rounded-lg font-semibold text-gray-600 hover:bg-gray-100 whitespace-nowrap">Defective / Warranty</button>
         <button type="button" data-tab="logs" onclick="switchTab('logs')" class="sub-tab-pill px-3 py-1.5 rounded-lg font-semibold text-gray-600 hover:bg-gray-100 whitespace-nowrap">Scans &amp; Reports</button>
         <button type="button" data-tab="docsarchive" onclick="switchTab('docsarchive')" class="sub-tab-pill px-3 py-1.5 rounded-lg font-semibold text-gray-600 hover:bg-gray-100 whitespace-nowrap">Printable Forms Archive</button>
-        <button type="button" data-tab="staff" onclick="switchTab('staff')" class="sub-tab-pill px-3 py-1.5 rounded-lg font-semibold text-gray-600 hover:bg-gray-100 whitespace-nowrap">Staff &amp; 4-Tier Roles</button>
+        <button type="button" data-tab="staff" onclick="switchTab('staff')" class="sub-tab-pill px-3 py-1.5 rounded-lg font-semibold text-gray-600 hover:bg-gray-100 whitespace-nowrap">Staff &amp; Resigned Lockout</button>
         <button type="button" data-tab="hubs" onclick="switchTab('hubs')" class="sub-tab-pill px-3 py-1.5 rounded-lg font-semibold text-gray-600 hover:bg-gray-100 whitespace-nowrap">Master Setup</button>
       </div>
     </nav>
@@ -1034,13 +1042,13 @@
       </section>
 
       <!-- =================================================================== -->
-      <!-- TAB 12: STAFF & 4-TIER ROLES                                        -->
+      <!-- TAB 12: STAFF & RESIGNED ACCESS LOCKOUT                             -->
       <!-- =================================================================== -->
       <section id="view-staff" class="view-section hidden space-y-4">
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-2xs flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="text-base font-bold text-gray-900">Staff Directory &amp; 4-Tier Regional Access Matrix</h2>
-            <p class="text-xs text-gray-500">Tier 1: Regional Logtech (All Regions) • Tier 2: Area Logtech • Tier 3: Hub Manager • Tier 4: Solarista</p>
+            <h2 class="text-base font-bold text-gray-900">Staff Directory, 4-Tier Roles &amp; Resigned Access Lockout</h2>
+            <p class="text-xs text-gray-500">I-click ang <strong>⛔ Revoke Access</strong> kapag nag-resign na ang staff para ma-lock out agad ang account niya at maging <strong>VACANT</strong> ang dating warehouse niya.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <select id="staffHubFilter" onchange="renderStaffDirectory()" class="px-3 py-1.5 border border-gray-300 rounded-lg text-xs bg-white font-semibold">
@@ -1214,20 +1222,20 @@
   <!-- ===================================================================== -->
   <!-- MODAL 1: SERIALIZED TRANSACTION & BARCODE / CP CAMERA ENTRY           -->
   <!-- ===================================================================== -->
-  <div id="transactionModal" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-2 sm:p-4 no-print">
-    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-gray-200 overflow-hidden flex flex-col max-h-[94vh]">
-      <div class="px-5 py-3.5 bg-[#1F2937] text-white flex items-center justify-between border-b-4 border-[#F58220]">
-        <div>
-          <h3 id="txModalTitle" class="text-sm font-bold">Serialized Movement Entry</h3>
-          <p class="text-[11px] text-gray-300">Strict 100% Serialized Control • Barcode &amp; CP Camera Ready</p>
+  <div id="transactionModal" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-1.5 sm:p-4 overflow-x-hidden no-print">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-gray-200 overflow-hidden flex flex-col max-h-[92dvh] min-w-0">
+      <div class="px-3.5 sm:px-5 py-3 bg-[#1F2937] text-white flex items-center justify-between gap-2 border-b-4 border-[#F58220]">
+        <div class="min-w-0">
+          <h3 id="txModalTitle" class="text-sm font-bold truncate">Serialized Movement Entry</h3>
+          <p class="text-[10px] sm:text-[11px] text-gray-300 truncate">100% Serialized Control • Barcode &amp; CP Camera Ready</p>
         </div>
-        <button type="button" onclick="closeTransactionModal()" class="text-gray-300 hover:text-white text-lg font-bold px-2">✕</button>
+        <button type="button" onclick="closeTransactionModal()" class="text-gray-300 hover:text-white text-lg font-bold px-2 flex-shrink-0">✕</button>
       </div>
 
-      <div class="p-4 sm:p-5 overflow-y-auto custom-scroll space-y-4 text-xs">
+      <div class="p-3 sm:p-5 overflow-y-auto overflow-x-hidden custom-scroll space-y-3.5 text-xs">
         <div>
           <label class="block font-bold text-gray-700 mb-1">Movement Type</label>
-          <select id="modalTxType" onchange="updateModalFieldsByType()" class="w-full px-3 py-2 border border-gray-300 rounded-lg font-semibold bg-gray-50">
+          <select id="modalTxType" onchange="updateModalFieldsByType()" class="w-full min-w-0 px-3 py-2 border border-gray-300 rounded-lg font-semibold bg-gray-50">
             <option value="IN">1. STOCK IN (LogTech Main Hub Receiving — Auto Hub RR #)</option>
             <option value="SALES">2. DR / SALES (Solarista Delivery — S.O. / DR / NOA Stage)</option>
             <option value="ISRIF">3. ISRIF FORM (Transfer / Marketing Donation / Demo Unit)</option>
@@ -1414,24 +1422,41 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div>
               <label class="block font-bold text-gray-800 mb-1">SKU Model *</label>
-              <select id="modalWarrantySku" onchange="renderWarrantyReplacementChips()" class="w-full px-2.5 py-1.5 border border-gray-300 rounded-lg bg-white font-semibold"></select>
+              <select id="modalWarrantySku" onchange="renderWarrantyReplacementChips()" class="w-full min-w-0 px-2.5 py-1.5 border border-gray-300 rounded-lg bg-white font-semibold"></select>
             </div>
             <div>
               <label class="block font-bold text-rose-800 mb-1">Defective Unit Serial # (Returned) *</label>
-              <div class="flex gap-1.5">
-                <input type="text" id="modalDefectiveSerial" placeholder="Scan or type defective serial..." class="flex-1 px-2.5 py-1.5 border border-rose-300 rounded-lg bg-white uppercase mono" />
-                <button type="button" onclick="openCameraBarcodeScanner('SINGLE', 'modalDefectiveSerial')" class="px-2.5 py-1.5 rounded-lg bg-[#1F2937] hover:bg-[#F58220] text-white font-bold text-[10px] whitespace-nowrap">📷 Scan</button>
+              <div class="flex flex-wrap sm:flex-nowrap gap-1.5">
+                <input type="text" id="modalDefectiveSerial" placeholder="Scan or type defective serial..." class="flex-1 min-w-0 px-2.5 py-1.5 border border-rose-300 rounded-lg bg-white uppercase mono" />
+                <button type="button" onclick="openCameraBarcodeScanner('SINGLE', 'modalDefectiveSerial')" class="px-2.5 py-2 rounded-lg bg-[#1F2937] hover:bg-[#F58220] text-white font-bold text-xs whitespace-nowrap flex-shrink-0">📷 Scan</button>
               </div>
             </div>
           </div>
 
           <div id="cstReplacementSerialSection" class="space-y-1.5">
-            <label class="block font-bold text-emerald-800">Replacement Good Unit Serial # (Issued to Client) *</label>
-            <div class="flex gap-1.5">
-              <input type="text" id="modalReplacementSerial" placeholder="Tap available serial chip below or scan..." class="flex-1 px-2.5 py-1.5 border border-emerald-300 rounded-lg bg-white uppercase mono" />
-              <button type="button" onclick="openCameraBarcodeScanner('SINGLE', 'modalReplacementSerial')" class="px-2.5 py-1.5 rounded-lg bg-[#1F2937] hover:bg-[#F58220] text-white font-bold text-[10px] whitespace-nowrap">📷 Scan</button>
+            <label id="cstReplacementSerialLabel" class="block font-bold text-emerald-800">Replacement Good Unit / Spare Part Serial # (Issued to Client) *</label>
+            <div class="flex flex-wrap sm:flex-nowrap gap-1.5">
+              <input type="text" id="modalReplacementSerial" placeholder="Tap available serial chip below or scan..." class="flex-1 min-w-0 px-2.5 py-1.5 border border-emerald-300 rounded-lg bg-white uppercase mono" />
+              <button type="button" onclick="openCameraBarcodeScanner('SINGLE', 'modalReplacementSerial')" class="px-2.5 py-2 rounded-lg bg-[#1F2937] hover:bg-[#F58220] text-white font-bold text-xs whitespace-nowrap flex-shrink-0">📷 Scan</button>
             </div>
             <div id="warrantyAvailableChips" class="flex flex-wrap gap-1 max-h-20 overflow-y-auto pt-1"></div>
+          </div>
+
+          <div id="cstRepairSparePartSection" class="hidden space-y-2 p-2.5 rounded-lg bg-amber-50 border border-amber-300">
+            <div class="flex flex-wrap items-center justify-between gap-1">
+              <label class="font-bold text-amber-950">Optional: Spare Part Used from Hub Inventory (e.g., IC Board, Battery)</label>
+              <span class="text-[10px] text-amber-800 font-semibold">Client's own unit will be returned to client (NOT added to Hub stock)</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <select id="modalRepairSpareSku" onchange="renderRepairSparePartChips()" class="w-full min-w-0 px-2.5 py-1.5 border border-amber-300 rounded-lg bg-white font-semibold">
+                <option value="">-- No Spare Part Used (Labor / Repair Only) --</option>
+              </select>
+              <div class="flex flex-wrap sm:flex-nowrap gap-1.5">
+                <input type="text" id="modalRepairSpareSerial" placeholder="Spare Part Serial # (if used)..." class="flex-1 min-w-0 px-2.5 py-1.5 border border-amber-300 rounded-lg bg-white uppercase mono" />
+                <button type="button" onclick="openCameraBarcodeScanner('SINGLE', 'modalRepairSpareSerial')" class="px-2.5 py-2 rounded-lg bg-[#1F2937] hover:bg-[#F58220] text-white font-bold text-xs flex-shrink-0">📷 Scan</button>
+              </div>
+            </div>
+            <div id="repairSpareAvailableChips" class="flex flex-wrap gap-1 max-h-20 overflow-y-auto"></div>
           </div>
 
           <div>
@@ -1443,8 +1468,8 @@
         <!-- MULTI-SKU LINE ITEMS CONTAINER (FOR IN, SALES, ISRIF, IWTF) -->
         <div id="multiSkuLinesSection" class="space-y-2.5">
           <div id="txLineItemsContainer" class="space-y-3"></div>
-          <div class="flex items-center justify-between pt-1">
-            <button type="button" onclick="addTransactionLineItem()" class="px-3 py-1.5 rounded-lg bg-orange-50 hover:bg-orange-100 border border-orange-300 text-[#D96B0E] font-bold text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <button type="button" onclick="addTransactionLineItem()" class="px-3 py-2 rounded-lg bg-orange-50 hover:bg-orange-100 border border-orange-300 text-[#D96B0E] font-bold text-xs">
               + Add Another SKU Line Item
             </button>
             <div id="txTotalSerialCounter" class="text-xs font-extrabold text-gray-700 mono">Total Serials Ready: 0</div>
@@ -1452,12 +1477,12 @@
         </div>
       </div>
 
-      <div class="px-5 py-3 bg-gray-50 border-t border-gray-200 flex items-center justify-end gap-2">
-        <button type="button" onclick="closeTransactionModal()" class="px-4 py-2 rounded-lg border border-gray-300 bg-white text-gray-700 font-semibold text-xs hover:bg-gray-100">
+      <div class="px-3.5 sm:px-5 py-3 bg-gray-50 border-t border-gray-200 flex flex-wrap items-center justify-end gap-2">
+        <button type="button" onclick="closeTransactionModal()" class="flex-1 sm:flex-none px-4 py-2.5 rounded-lg border border-gray-300 bg-white text-gray-700 font-semibold text-xs hover:bg-gray-100">
           Cancel
         </button>
-        <button type="button" onclick="submitSerialTransaction()" class="px-5 py-2 rounded-lg bg-[#F58220] hover:bg-[#D96B0E] text-white font-extrabold text-xs shadow-sm">
-          ✓ Confirm &amp; Post Serialized Transaction
+        <button type="button" onclick="submitSerialTransaction()" class="flex-1 sm:flex-none px-4 sm:px-5 py-2.5 rounded-lg bg-[#F58220] hover:bg-[#D96B0E] text-white font-extrabold text-xs shadow-sm">
+          ✓ Confirm &amp; Post Transaction
         </button>
       </div>
     </div>
@@ -1466,18 +1491,18 @@
   <!-- ===================================================================== -->
   <!-- MODAL 2: CELLPHONE CAMERA BARCODE & QR SCANNER MODAL                  -->
   <!-- ===================================================================== -->
-  <div id="cameraScannerModal" class="fixed inset-0 bg-black/85 z-[75] hidden flex items-center justify-center p-3 no-print">
-    <div class="bg-[#18222F] text-white rounded-2xl max-w-md w-full border-2 border-[#F58220] shadow-2xl overflow-hidden flex flex-col">
-      <div class="px-4 py-3 bg-[#101720] flex items-center justify-between border-b border-slate-700">
-        <div class="flex items-center gap-2">
-          <span class="px-2 py-0.5 rounded bg-[#F58220] text-white text-[10px] font-extrabold mono">📷 CP CAMERA SCAN</span>
-          <span id="camScanCountBadge" class="text-xs font-bold text-emerald-400 mono">Scanned: 0 unit(s)</span>
+  <div id="cameraScannerModal" class="fixed inset-0 bg-black/85 z-[75] hidden flex items-center justify-center p-2 sm:p-3 overflow-x-hidden no-print">
+    <div class="bg-[#18222F] text-white rounded-2xl max-w-md w-full border-2 border-[#F58220] shadow-2xl overflow-hidden flex flex-col max-h-[92dvh] min-w-0">
+      <div class="px-3.5 py-2.5 bg-[#101720] flex items-center justify-between gap-2 border-b border-slate-700">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="px-2 py-0.5 rounded bg-[#F58220] text-white text-[10px] font-extrabold mono flex-shrink-0">📷 CP CAM</span>
+          <span id="camScanCountBadge" class="text-xs font-bold text-emerald-400 mono truncate">Scanned: 0 unit(s)</span>
         </div>
-        <button type="button" onclick="closeCameraBarcodeScanner()" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-rose-600 text-xs font-bold">✕</button>
+        <button type="button" onclick="closeCameraBarcodeScanner()" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-rose-600 text-xs font-bold flex-shrink-0">✕</button>
       </div>
 
-      <div class="p-4 space-y-3">
-        <div class="relative rounded-xl overflow-hidden bg-black border-2 border-slate-700 aspect-[4/3] flex items-center justify-center">
+      <div class="p-3 sm:p-4 overflow-y-auto space-y-3">
+        <div class="relative rounded-xl overflow-hidden bg-black border-2 border-slate-700 aspect-[4/3] max-h-[42dvh] mx-auto w-full flex items-center justify-center">
           <video id="cameraScannerVideo" autoplay playsinline muted class="w-full h-full object-cover"></video>
           <div class="absolute inset-x-6 top-1/2 -translate-y-1/2 h-24 border-2 border-dashed border-emerald-400/90 rounded-xl pointer-events-none flex items-center justify-center">
             <div class="w-full h-0.5 bg-rose-500 shadow-[0_0_8px_#f43f5e]"></div>
@@ -1559,7 +1584,7 @@
       <div class="p-5 space-y-3 text-xs">
         <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-950 space-y-1">
           <p>Buburahin nito ang lahat ng sample data sa <strong>LAHAT ng Regional Hubs (QUE4INFA, RIZAL1, RIZAL2, LAGUNA1, LAGUNA2)</strong> at ibabalik sa <strong>0</strong> ang lahat ng inventory counters.</p>
-          <p class="text-[11px] text-emerald-800 font-semibold">✓ Mananatili ang 26 SKU Master, Regional Hubs, Warehouses, Staff Assignments, at Custom Admin PIN.</p>
+          <p class="text-[11px] text-emerald-800 font-semibold">✓ Mananatili ang SKU Master, Regional Hubs, Warehouses, Staff Assignments, at Custom Admin PIN.</p>
         </div>
         <div id="freshStartPinErrorBox" class="hidden p-2.5 rounded-lg bg-rose-100 border border-rose-400 text-rose-900 font-bold text-[11px]"></div>
         <div>
@@ -1726,7 +1751,7 @@
             <label class="block font-bold text-gray-700 mb-1">Account Status</label>
             <select id="staffModalStatus" class="w-full px-2.5 py-2 border border-gray-300 rounded-lg bg-white font-semibold">
               <option value="ACTIVE">ACTIVE</option>
-              <option value="RESIGNED">RESIGNED / INACTIVE</option>
+              <option value="RESIGNED">RESIGNED / LOCKED (NO ACCESS)</option>
             </select>
           </div>
         </div>
@@ -1778,7 +1803,7 @@
   <div id="customConfirmModal" class="fixed inset-0 bg-black/60 z-[80] hidden flex items-center justify-center p-3 no-print">
     <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl border border-gray-200 overflow-hidden">
       <div class="px-4 py-3 bg-[#1F2937] text-white font-bold text-sm" id="confirmModalTitle">Confirm Action</div>
-      <div class="p-4 text-xs text-gray-700" id="confirmModalMessage"></div>
+      <div class="p-4 text-xs text-gray-700 leading-relaxed" id="confirmModalMessage"></div>
       <div class="px-4 py-3 bg-gray-50 border-t flex justify-end gap-2">
         <button type="button" onclick="closeConfirmModal()" class="px-3.5 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold">Cancel</button>
         <button type="button" id="confirmModalProceedBtn" class="px-4 py-1.5 rounded-lg bg-[#F58220] text-white text-xs font-bold">Confirm</button>
@@ -2390,7 +2415,15 @@
     }
 
     function getActiveStaff() {
-      return (appState.staffMembers || [])[appState.activeStaffIndex] || (appState.staffMembers || [])[0] || null;
+      const list = appState.staffMembers || [];
+      const cur = list[appState.activeStaffIndex];
+      if (cur && cur.status === 'ACTIVE') return cur;
+      const firstActive = list.findIndex(x => x.status === 'ACTIVE');
+      if (firstActive >= 0) {
+        appState.activeStaffIndex = firstActive;
+        return list[firstActive];
+      }
+      return list[0] || null;
     }
 
     function isLogtechAdmin() {
@@ -2462,9 +2495,10 @@
       }
 
       if (staffSel) {
-        staffSel.innerHTML = (appState.staffMembers || []).map((st, idx) =>
-          `<option value="${idx}" ${idx === appState.activeStaffIndex ? 'selected' : ''}>${escapeHtml(st.name)} [${escapeHtml(st.role)} • ${escapeHtml(st.hubId)}]</option>`
-        ).join('');
+        staffSel.innerHTML = (appState.staffMembers || []).map((st, idx) => {
+          const isResigned = st.status !== 'ACTIVE';
+          return `<option value="${idx}" ${idx === appState.activeStaffIndex ? 'selected' : ''} ${isResigned ? 'disabled' : ''}>${escapeHtml(st.name)} [${escapeHtml(st.role)} • ${escapeHtml(st.hubId)}]${isResigned ? ' — ⛔ RESIGNED / LOCKED' : ''}</option>`;
+        }).join('');
       }
 
       const roleBadge = document.getElementById('activeRoleBadge');
@@ -2488,7 +2522,8 @@
             <span class="text-gray-400">|</span>
             <span class="text-gray-600">${scopeDesc}</span>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-3">
+            <button type="button" onclick="openAppModule('staff')" class="text-rose-700 font-bold hover:underline">⛔ Revoke Resigned Staff</button>
             <button type="button" onclick="openEmbeddedUserManualModal()" class="text-[#D96B0E] font-bold hover:underline">📖 Picture Manual</button>
             <button type="button" onclick="openTeamChatDrawer()" class="text-emerald-700 font-bold hover:underline">💬 Team Chat</button>
           </div>
@@ -2525,6 +2560,10 @@
       const idx = Number(idxStr);
       const st = (appState.staffMembers || [])[idx];
       if (!st) return;
+      if (st.status !== 'ACTIVE') {
+        populateTopSelectors();
+        return showToast(`⛔ ACCESS REVOKED: ${st.name} is resigned and locked out.`, 'error');
+      }
       appState.activeStaffIndex = idx;
       if (st.regionGroup && st.regionGroup !== 'ALL REGIONS') appState.activeRegionGroup = st.regionGroup;
       if (st.hubId && appState.hubs[st.hubId]) appState.activeHubId = st.hubId;
@@ -4013,7 +4052,6 @@
       };
       window.addEventListener('afterprint', cleanup);
 
-      // 1. Try standalone print tab/window with crisp print CSS (no oversized SVG logos)
       let popupWorked = false;
       try {
         const pw = window.open('', '_blank', 'width=920,height=720');
@@ -4040,7 +4078,6 @@
         }
       } catch (e) {}
 
-      // 2. Direct window.print() fallback
       if (!popupWorked) {
         setTimeout(() => {
           try {
@@ -4051,7 +4088,6 @@
         }, 120);
       }
 
-      // 3. Notify user if inside a restricted sandbox iframe (like preview mode)
       if (window.self !== window.top) {
         showToast('💡 Tip: Kapag naka-Preview box, gamitin ang red "Download PDF" button o buksan sa GitHub link para mag-direct print.', 'warning');
       }
@@ -4060,7 +4096,6 @@
     function printWarehouseCountSheet() {
       const area = document.getElementById('whCountPrintableArea');
       if (!area) return;
-      // Clone printable HTML and replace input boxes with their typed values so print output is crisp
       const clone = area.cloneNode(true);
       clone.querySelectorAll('input').forEach(inp => {
         const span = document.createElement('span');
@@ -4113,29 +4148,81 @@
       const tickets = hub.warrantyTickets || [];
       tbody.innerHTML = tickets.length === 0
         ? `<tr><td colspan="8" class="py-6 text-center text-gray-400">No Warranty / CST tickets encoded yet.</td></tr>`
-        : tickets.map((t, idx) => `
-          <tr>
-            <td class="py-2 px-3 mono font-bold">${escapeHtml(t.cstNumber)}<span class="block text-[10px] text-gray-500">${escapeHtml(t.concernDate)}</span></td>
-            <td class="py-2 px-3 font-bold">${escapeHtml(t.ticketMode)}</td>
-            <td class="py-2 px-3">${escapeHtml(t.clientName)}<span class="block text-[10px] text-gray-500">${escapeHtml(t.solarista)}</span></td>
-            <td class="py-2 px-3 mono text-rose-700 font-bold">${escapeHtml(t.defectiveSerial)}</td>
-            <td class="py-2 px-3 mono text-emerald-700 font-bold">${escapeHtml(t.replacementSerial || 'N/A (Repair)')}</td>
-            <td class="py-2 px-3">${escapeHtml(t.defectReason)}</td>
-            <td class="py-2 px-3"><span class="px-2 py-0.5 rounded font-bold text-[10px] ${t.status === 'RECONDITIONED' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${escapeHtml(t.status)}</span></td>
-            <td class="py-2 px-3 text-right whitespace-nowrap">
-              ${t.status === 'QUARANTINED' && isLogtechAdmin()
-                ? `<button type="button" onclick="reconditionDefectiveUnit(${idx})" class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] mr-1">♻️ Recondition</button>`
-                : ''}
-              <button type="button" onclick="reprintFormByDocRef('${escapeHtml(t.cstNumber)}')" class="px-2 py-1 rounded bg-gray-100 hover:bg-[#F58220] hover:text-white font-bold text-[11px]">🖨️ CST</button>
-            </td>
-          </tr>
-        `).join('');
+        : tickets.map((t, idx) => {
+          const isRepair = t.ticketMode === 'REPAIR';
+          const statusBadge = t.status === 'RECONDITIONED'
+            ? 'bg-emerald-100 text-emerald-800'
+            : t.status === 'RETURNED_TO_CLIENT'
+            ? 'bg-blue-100 text-blue-800'
+            : t.status === 'IN_REPAIR'
+            ? 'bg-amber-100 text-amber-800'
+            : 'bg-rose-100 text-rose-800';
+
+          let actionBtn = '';
+          if (isLogtechAdmin()) {
+            if (isRepair && (t.status === 'IN_REPAIR' || t.status === 'QUARANTINED')) {
+              actionBtn = `<button type="button" onclick="completeRepairReturnToClient(${idx})" class="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white font-bold text-[11px] mr-1">✅ Repaired &amp; Return to Client</button>`;
+            } else if (!isRepair && t.status === 'QUARANTINED') {
+              actionBtn = `<button type="button" onclick="reconditionDefectiveUnit(${idx})" class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] mr-1">♻️ Recondition to Hub</button>`;
+            }
+          }
+
+          return `
+            <tr>
+              <td class="py-2 px-3 mono font-bold">${escapeHtml(t.cstNumber)}<span class="block text-[10px] text-gray-500">${escapeHtml(t.concernDate)}</span></td>
+              <td class="py-2 px-3 font-bold">${escapeHtml(t.ticketMode)}</td>
+              <td class="py-2 px-3">${escapeHtml(t.clientName)}<span class="block text-[10px] text-gray-500">${escapeHtml(t.solarista)}</span></td>
+              <td class="py-2 px-3 mono text-rose-700 font-bold">${escapeHtml(t.defectiveSerial)}</td>
+              <td class="py-2 px-3 mono text-emerald-700 font-bold">${escapeHtml(t.replacementSerial || (isRepair ? 'Same Unit (Client Repair)' : 'N/A'))}</td>
+              <td class="py-2 px-3">${escapeHtml(t.defectReason)}</td>
+              <td class="py-2 px-3"><span class="px-2 py-0.5 rounded font-bold text-[10px] ${statusBadge}">${escapeHtml(t.status)}</span></td>
+              <td class="py-2 px-3 text-right whitespace-nowrap">
+                ${actionBtn}
+                <button type="button" onclick="reprintFormByDocRef('${escapeHtml(t.cstNumber)}')" class="px-2 py-1 rounded bg-gray-100 hover:bg-[#F58220] hover:text-white font-bold text-[11px]">🖨️ CST</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+    }
+
+    function completeRepairReturnToClient(ticketIdx) {
+      const hub = getActiveHub();
+      const t = hub.warrantyTickets[ticketIdx];
+      if (!t) return;
+      t.status = 'RETURNED_TO_CLIENT';
+
+      // Keep customer's repaired unit OUT of hub sellable stock (status: SOLD / returned to client)
+      const existing = (hub.serials || []).find(s => s.serial === t.defectiveSerial);
+      if (existing) {
+        existing.status = 'SOLD';
+        existing.warehouse = `CLIENT (${t.clientName})`;
+        existing.lastDocRef = `REPAIRED-${t.cstNumber}`;
+        existing.updatedAt = nowStamp();
+      }
+
+      hub.logs.unshift({
+        timestamp: nowStamp(),
+        type: 'WARRANTY',
+        docRef: `REPAIRED-${t.cstNumber}`,
+        sku: t.sku,
+        serial: t.defectiveSerial,
+        fromWh: 'SERVICE / REPAIR BENCH',
+        toWh: `RETURNED TO CLIENT (${t.clientName}) — NOT ADDED TO HUB INV`,
+        user: getActiveStaff()?.name || 'Logtech Admin'
+      });
+
+      saveState();
+      renderAllViews();
+      showToast(`✅ Repair finished! Unit ${t.defectiveSerial} returned directly to ${t.clientName} (not added to Hub inventory).`);
     }
 
     function reconditionDefectiveUnit(ticketIdx) {
       const hub = getActiveHub();
       const t = hub.warrantyTickets[ticketIdx];
       if (!t) return;
+      if (t.ticketMode === 'REPAIR') {
+        return completeRepairReturnToClient(ticketIdx);
+      }
       t.status = 'RECONDITIONED';
       const recondSerial = `RECOND-${t.defectiveSerial}`;
       const existing = (hub.serials || []).find(s => s.serial === t.defectiveSerial);
@@ -4161,13 +4248,13 @@
         docRef: `RECOND-${t.cstNumber}`,
         sku: t.sku,
         serial: recondSerial,
-        fromWh: 'QUARANTINE',
+        fromWh: 'QUARANTINE (REPLACED DEFECTIVE)',
         toWh: 'WAREHOUSE1 (HUB) [RECONDITION]',
         user: getActiveStaff()?.name || 'Logtech Admin'
       });
       saveState();
       renderAllViews();
-      showToast(`♻️ Reconditioned unit ${recondSerial} returned to WAREHOUSE1 (HUB) active stock!`);
+      showToast(`♻️ Replaced defective unit ${recondSerial} reconditioned & added to WAREHOUSE1 (HUB) stock!`);
     }
 
     function renderMovementLogs() {
@@ -4255,6 +4342,101 @@
     }
 
     function buildOfficialFormInnerHtml(doc) {
+      if (doc.formType === 'CST' && doc.cstMeta) {
+        const m = doc.cstMeta;
+        const isRepair = m.ticketMode === 'REPAIR';
+        const partOrRepLabel = isRepair ? 'Spare Part Replaced / Used' : 'Replacement Good Unit Serial #';
+        const partOrRepVal = isRepair
+          ? (m.sparePartUsed || 'None (Labor / Service Repair Only)')
+          : (m.replacementSerial || 'N/A');
+
+        return `
+          <div style="font-family:Arial,sans-serif;padding:20px;color:#111;background:#FFF;">
+            <!-- TOP HALF: HUB / LOGTECH FILE COPY -->
+            <div style="border-bottom:4px solid #F58220;padding-bottom:10px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;">
+              <div>
+                <div style="font-size:17px;font-weight:900;color:#1F2937;"><span style="color:#F58220;">HYBRID</span> SOCIAL SOLUTIONS INC.</div>
+                <div style="font-size:12px;font-weight:bold;color:#D96B0E;">OFFICIAL DOCUMENT: ${escapeHtml(doc.formCode)} (${escapeHtml(m.ticketMode)} TICKET) — <span style="background:#1F2937;color:#FFF;padding:2px 6px;border-radius:3px;font-size:10px;">HUB / LOGTECH COPY</span></div>
+              </div>
+              <div style="text-align:right;font-family:monospace;font-size:11px;">
+                <div><strong>CST #:</strong> ${escapeHtml(doc.docNumber)}</div>
+                <div><strong>DATE:</strong> ${escapeHtml(doc.timestamp)}</div>
+              </div>
+            </div>
+
+            <table style="width:100%;border-collapse:collapse;font-size:11.5px;margin-bottom:10px;">
+              <tbody>
+                <tr>
+                  <td style="border:1px solid #999;padding:6px;background:#F8FAFC;width:22%;font-weight:bold;">Client Name:</td>
+                  <td style="border:1px solid #999;padding:6px;width:28%;font-weight:bold;">${escapeHtml(m.clientName || '-')} ${m.clientPhone ? `(${escapeHtml(m.clientPhone)})` : ''}</td>
+                  <td style="border:1px solid #999;padding:6px;background:#F8FAFC;width:22%;font-weight:bold;">MFI Partner:</td>
+                  <td style="border:1px solid #999;padding:6px;width:28%;font-weight:bold;">${escapeHtml(m.mfiPartner || '-')}</td>
+                </tr>
+                <tr>
+                  <td style="border:1px solid #999;padding:6px;background:#F8FAFC;font-weight:bold;">Assigned Solarista:</td>
+                  <td style="border:1px solid #999;padding:6px;font-weight:bold;">${escapeHtml(m.solarista || '-')}</td>
+                  <td style="border:1px solid #999;padding:6px;background:#F8FAFC;font-weight:bold;">Date Purchased:</td>
+                  <td style="border:1px solid #999;padding:6px;font-family:monospace;font-weight:bold;">${escapeHtml(m.purchaseDate || '-')} (Concern: ${escapeHtml(m.concernDate || '-')})</td>
+                </tr>
+                <tr>
+                  <td style="border:1px solid #999;padding:6px;background:#F8FAFC;font-weight:bold;">SKU Model:</td>
+                  <td style="border:1px solid #999;padding:6px;font-family:monospace;font-weight:bold;">${escapeHtml(m.sku || '-')}</td>
+                  <td style="border:1px solid #999;padding:6px;background:#F8FAFC;font-weight:bold;">Issuing Warehouse:</td>
+                  <td style="border:1px solid #999;padding:6px;font-weight:bold;">${escapeHtml(m.warehouse || '-')}</td>
+                </tr>
+                <tr>
+                  <td style="border:1px solid #999;padding:6px;background:#FFF1F2;color:#9F1239;font-weight:bold;">Defective Unit Serial #:</td>
+                  <td style="border:1px solid #999;padding:6px;font-family:monospace;font-weight:bold;color:#9F1239;">${escapeHtml(m.defectiveSerial || '-')}</td>
+                  <td style="border:1px solid #999;padding:6px;background:#ECFDF5;color:#065F46;font-weight:bold;">${escapeHtml(partOrRepLabel)}:</td>
+                  <td style="border:1px solid #999;padding:6px;font-family:monospace;font-weight:bold;color:#065F46;">${escapeHtml(partOrRepVal)}</td>
+                </tr>
+                <tr>
+                  <td style="border:1px solid #999;padding:6px;background:#F8FAFC;font-weight:bold;">Defect / Diagnosis:</td>
+                  <td colspan="3" style="border:1px solid #999;padding:6px;">${escapeHtml(m.defectReason || '-')}</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div style="display:flex;justify-content:space-between;margin-top:34px;font-size:11px;text-align:center;">
+              <div style="width:23%;border-top:1px solid #333;padding-top:4px;">Prepared By: ${escapeHtml(doc.preparedBy)}</div>
+              <div style="width:23%;border-top:1px solid #333;padding-top:4px;">Client Signature (${escapeHtml(m.clientName || 'Client')})</div>
+              <div style="width:23%;border-top:1px solid #333;padding-top:4px;">Checked By (Hub Manager)</div>
+              <div style="width:23%;border-top:1px solid #333;padding-top:4px;">Approved By (Logtech Admin)</div>
+            </div>
+
+            <!-- TEAR-OFF LINE -->
+            <div style="margin:22px 0 16px 0;border-top:2px dashed #6B7280;position:relative;text-align:center;">
+              <span style="background:#FFF;padding:0 10px;font-size:10px;font-family:monospace;font-weight:bold;color:#4B5563;position:relative;top:-8px;">✂ DETACH HERE — CLIENT CLAIM STUB / CUSTOMER COPY</span>
+            </div>
+
+            <!-- BOTTOM HALF: CLIENT CLAIM STUB -->
+            <div style="border:2px solid #1F2937;border-radius:8px;padding:12px 14px;background:#FFFBEB;">
+              <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #F58220;padding-bottom:6px;margin-bottom:8px;">
+                <div>
+                  <span style="font-size:13px;font-weight:900;color:#1F2937;"><span style="color:#F58220;">HYBRID</span> SOCIAL SOLUTIONS INC.</span>
+                  <span style="margin-left:6px;background:#F58220;color:#FFF;padding:2px 6px;border-radius:4px;font-size:10px;font-weight:bold;">CLIENT CLAIM STUB (${escapeHtml(m.ticketMode)})</span>
+                </div>
+                <div style="font-family:monospace;font-size:11px;font-weight:bold;">CST #: ${escapeHtml(doc.docNumber)} | ${escapeHtml(doc.timestamp)}</div>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:11px;line-height:1.45;">
+                <div><strong>Client Name:</strong> ${escapeHtml(m.clientName || '-')} ${m.clientPhone ? `(${escapeHtml(m.clientPhone)})` : ''}</div>
+                <div><strong>MFI Partner:</strong> ${escapeHtml(m.mfiPartner || '-')}</div>
+                <div><strong>Assigned Solarista:</strong> ${escapeHtml(m.solarista || '-')}</div>
+                <div><strong>Date Purchased:</strong> <span style="font-family:monospace;">${escapeHtml(m.purchaseDate || '-')}</span></div>
+                <div><strong>SKU Model:</strong> <span style="font-family:monospace;font-weight:bold;">${escapeHtml(m.sku || '-')}</span></div>
+                <div><strong>Defective Serial #:</strong> <span style="font-family:monospace;font-weight:bold;color:#9F1239;">${escapeHtml(m.defectiveSerial || '-')}</span></div>
+                <div style="grid-column:span 2;"><strong>${escapeHtml(partOrRepLabel)}:</strong> <span style="font-family:monospace;font-weight:bold;color:#065F46;">${escapeHtml(partOrRepVal)}</span></div>
+                <div style="grid-column:span 2;"><strong>Issue / Remarks:</strong> ${escapeHtml(m.defectReason || '-')}</div>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:24px;font-size:10.5px;">
+                <div style="color:#4B5563;max-width:58%;"><em>* Present this Claim Stub upon claiming your repaired/replaced unit. Keep for warranty verification.</em></div>
+                <div style="width:36%;border-top:1px solid #333;padding-top:3px;text-align:center;font-weight:bold;">Issued / Received By: ${escapeHtml(doc.preparedBy)}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
       const rowsHtml = (doc.rows || []).map((r, i) => `
         <tr>
           <td style="border:1px solid #999;padding:6px;text-align:center;">${i + 1}</td>
@@ -4264,28 +4446,53 @@
         </tr>
       `).join('') || `<tr><td colspan="4" style="border:1px solid #999;padding:8px;">${escapeHtml(doc.itemsSummary)}</td></tr>`;
 
-      return `
-        <div style="font-family:Arial,sans-serif;padding:24px;color:#111;background:#FFF;">
-          <div style="border-bottom:4px solid #F58220;padding-bottom:12px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;">
+      const showClientStub = doc.formType === 'SRS' || doc.formType === 'ISRIF';
+      const clientStubHtml = showClientStub ? `
+        <div style="margin:24px 0 16px 0;border-top:2px dashed #6B7280;position:relative;text-align:center;">
+          <span style="background:#FFF;padding:0 10px;font-size:10px;font-family:monospace;font-weight:bold;color:#4B5563;position:relative;top:-8px;">✂ DETACH HERE — CLIENT / RECIPIENT ACKNOWLEDGMENT STUB</span>
+        </div>
+        <div style="border:2px solid #1F2937;border-radius:8px;padding:12px 14px;background:#FFFBEB;">
+          <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #F58220;padding-bottom:6px;margin-bottom:8px;">
             <div>
-              <div style="font-size:18px;font-weight:900;color:#1F2937;"><span style="color:#F58220;">HYBRID</span> SOCIAL SOLUTIONS INC.</div>
-              <div style="font-size:13px;font-weight:bold;color:#D96B0E;">OFFICIAL DOCUMENT: ${escapeHtml(doc.formCode)}</div>
+              <span style="font-size:13px;font-weight:900;color:#1F2937;"><span style="color:#F58220;">HYBRID</span> SOCIAL SOLUTIONS INC.</span>
+              <span style="margin-left:6px;background:#F58220;color:#FFF;padding:2px 6px;border-radius:4px;font-size:10px;font-weight:bold;">CLIENT / RECIPIENT COPY (${escapeHtml(doc.formCode)})</span>
             </div>
-            <div style="text-align:right;font-family:monospace;font-size:12px;">
+            <div style="font-family:monospace;font-size:11px;font-weight:bold;">DOC #: ${escapeHtml(doc.docNumber)} | ${escapeHtml(doc.timestamp)}</div>
+          </div>
+          <div style="font-size:11px;line-height:1.5;">
+            <div><strong>Details / Route:</strong> ${escapeHtml(doc.routeSummary)}</div>
+            <div><strong>Unit / Serials Covered:</strong> <span style="font-family:monospace;font-weight:bold;">${escapeHtml(doc.itemsSummary)}</span></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-top:26px;font-size:10.5px;text-align:center;">
+            <div style="width:45%;border-top:1px solid #333;padding-top:3px;">Client / Recipient Signature</div>
+            <div style="width:45%;border-top:1px solid #333;padding-top:3px;">Authorized Representative: ${escapeHtml(doc.preparedBy)}</div>
+          </div>
+        </div>
+      ` : '';
+
+      return `
+        <div style="font-family:Arial,sans-serif;padding:22px;color:#111;background:#FFF;">
+          <div style="border-bottom:4px solid #F58220;padding-bottom:10px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div style="font-size:17px;font-weight:900;color:#1F2937;"><span style="color:#F58220;">HYBRID</span> SOCIAL SOLUTIONS INC.</div>
+              <div style="font-size:12px;font-weight:bold;color:#D96B0E;">OFFICIAL DOCUMENT: ${escapeHtml(doc.formCode)} — <span style="background:#1F2937;color:#FFF;padding:2px 6px;border-radius:3px;font-size:10px;">HUB / OFFICE COPY</span></div>
+            </div>
+            <div style="text-align:right;font-family:monospace;font-size:11px;">
               <div><strong>DOC #:</strong> ${escapeHtml(doc.docNumber)}</div>
               <div><strong>DATE:</strong> ${escapeHtml(doc.timestamp)}</div>
             </div>
           </div>
-          <div style="margin-bottom:14px;font-size:12px;"><strong>Route / Details:</strong> ${escapeHtml(doc.routeSummary)}</div>
-          <table style="width:100%;border-collapse:collapse;font-size:12px;">
+          <div style="margin-bottom:12px;font-size:11.5px;"><strong>Route / Details:</strong> ${escapeHtml(doc.routeSummary)}</div>
+          <table style="width:100%;border-collapse:collapse;font-size:11.5px;">
             <thead><tr style="background:#1F2937;color:#FFF;"><th style="border:1px solid #999;padding:6px;">#</th><th style="border:1px solid #999;padding:6px;">SKU</th><th style="border:1px solid #999;padding:6px;">Serial Number</th><th style="border:1px solid #999;padding:6px;">Movement Route</th></tr></thead>
             <tbody>${rowsHtml}</tbody>
           </table>
-          <div style="display:flex;justify-content:space-between;margin-top:48px;font-size:12px;text-align:center;">
+          <div style="display:flex;justify-content:space-between;margin-top:38px;font-size:11px;text-align:center;">
             <div style="width:30%;border-top:1px solid #333;padding-top:4px;">Prepared By: ${escapeHtml(doc.preparedBy)}</div>
             <div style="width:30%;border-top:1px solid #333;padding-top:4px;">Checked By (Hub Manager)</div>
             <div style="width:30%;border-top:1px solid #333;padding-top:4px;">Approved By (Logtech Admin)</div>
           </div>
+          ${clientStubHtml}
         </div>
       `;
     }
@@ -4313,7 +4520,7 @@
       triggerUniversalPrint(buildOfficialFormInnerHtml(doc), downloadOfficialDocAsPdf);
     }
 
-    function generateStyledFormPdfAndDownload({ formTitle, docNum, docDate, routeText, columns, rows, preparedBy, fileName }) {
+    function generateStyledFormPdfAndDownload({ formTitle, docNum, docDate, routeText, columns, rows, preparedBy, fileName, clientStubLines }) {
       const esc = (s) => String(s ?? '')
         .replace(/₱/g, 'PHP ')
         .replace(/—/g, '-')
@@ -4423,6 +4630,37 @@
         ops.push(`0.12 0.15 0.20 rg BT /F1 8.2 Tf ${tx.toFixed(1)} ${sigTextY} Td (${lbl}) Tj ET`);
       });
 
+      if (Array.isArray(clientStubLines) && clientStubLines.length > 0) {
+        let stubTop = sigTextY - 26;
+        if (stubTop < 165) {
+          drawHeaderAndTableHead();
+          stubTop = 700;
+        }
+        // Dashed cut line
+        ops.push(`[4 3] 0 d 0.45 0.48 0.52 RG 1 w 36 ${stubTop} 523 0 re S [] 0 d`);
+        ops.push(`0.35 0.38 0.42 rg BT /F2 7.5 Tf 155 ${stubTop - 11} Td (--- DETACH HERE: CLIENT CLAIM STUB / CUSTOMER COPY ---) Tj ET`);
+
+        const boxTop = stubTop - 18;
+        const boxHeight = 128;
+        const boxBot = boxTop - boxHeight;
+        ops.push(`1.00 0.984 0.922 rg 36 ${boxBot} 523 ${boxHeight} re f`);
+        ops.push(`0.122 0.161 0.216 RG 1.2 w 36 ${boxBot} 523 ${boxHeight} re S`);
+        ops.push(`0.961 0.510 0.125 rg 36 ${boxTop - 18} 523 18 re f`);
+        ops.push(`1 1 1 rg BT /F2 8.5 Tf 44 ${boxTop - 12} Td (HYBRID SOCIAL SOLUTIONS INC. - CLIENT CLAIM STUB | DOC #: ${esc(docNum)}) Tj ET`);
+
+        let lineY = boxTop - 32;
+        clientStubLines.forEach(ln => {
+          ops.push(`0.10 0.12 0.16 rg BT /F1 8 Tf 44 ${lineY} Td (${esc(ln)}) Tj ET`);
+          lineY -= 13;
+        });
+
+        const stubSigY = boxBot + 16;
+        ops.push(`0.20 0.22 0.26 RG 0.8 w 44 ${stubSigY} 190 0 re S`);
+        ops.push(`0.12 0.15 0.20 rg BT /F1 7.8 Tf 72 ${stubSigY - 10} Td (Client Signature / Received By) Tj ET`);
+        ops.push(`0.20 0.22 0.26 RG 0.8 w 330 ${stubSigY} 215 0 re S`);
+        ops.push(`0.12 0.15 0.20 rg BT /F1 7.8 Tf 348 ${stubSigY - 10} Td (Issued By: ${esc(preparedBy)}) Tj ET`);
+      }
+
       pages.push(ops.join('\n'));
 
       let pdf = '%PDF-1.4\n';
@@ -4458,6 +4696,53 @@
     function downloadOfficialDocAsPdf() {
       const doc = currentOfficialDocData;
       if (!doc) return;
+
+      if (doc.formType === 'CST' && doc.cstMeta) {
+        const m = doc.cstMeta;
+        const isRepair = m.ticketMode === 'REPAIR';
+        const columns = [
+          { label: 'FIELD / ITEM', w: 175, align: 'left', mono: false },
+          { label: 'RECORDED DETAILS', w: 348, align: 'left', mono: true }
+        ];
+        const tableRows = [
+          ['Ticket Mode', `${m.ticketMode} TICKET (CST #: ${doc.docNumber})`],
+          ['Client Name & Contact', `${m.clientName || '-'} ${m.clientPhone ? '(' + m.clientPhone + ')' : ''}`],
+          ['MFI Partner', m.mfiPartner || '-'],
+          ['Assigned Solarista', m.solarista || '-'],
+          ['Date Purchased / Concern Date', `Purchased: ${m.purchaseDate || '-'} | Concern: ${m.concernDate || '-'}`],
+          ['SKU Model & Warehouse', `${m.sku || '-'} (${m.warehouse || '-'})`],
+          ['Defective Unit Serial #', m.defectiveSerial || '-'],
+          [
+            isRepair ? 'Spare Part Replaced / Used' : 'Replacement Unit Serial #',
+            isRepair ? (m.sparePartUsed || 'None (Labor / Repair Only)') : (m.replacementSerial || '-')
+          ],
+          ['Defect Issue / Diagnosis', m.defectReason || '-']
+        ];
+
+        const clientStubLines = [
+          `Ticket Mode: ${m.ticketMode} | Date: ${doc.timestamp}`,
+          `Client: ${m.clientName || '-'} ${m.clientPhone ? '(' + m.clientPhone + ')' : ''} | MFI: ${m.mfiPartner || '-'}`,
+          `Solarista: ${m.solarista || '-'} | Date Purchased: ${m.purchaseDate || '-'}`,
+          `SKU: ${m.sku || '-'} | Defective Serial #: ${m.defectiveSerial || '-'}`,
+          `${isRepair ? 'Spare Part Used' : 'Replacement Serial #'}: ${isRepair ? (m.sparePartUsed || 'None (Labor/Repair Only)') : (m.replacementSerial || '-')}`,
+          `Issue / Remarks: ${m.defectReason || '-'}`
+        ];
+
+        const safeDocNum = String(doc.docNumber || 'CST').replace(/[^A-Za-z0-9_-]/g, '_');
+        generateStyledFormPdfAndDownload({
+          formTitle: `OFFICIAL DOCUMENT: ${doc.formCode} (${m.ticketMode}) - HUB COPY`,
+          docNum: doc.docNumber,
+          docDate: doc.timestamp,
+          routeText: `Client: ${m.clientName || '-'} | MFI: ${m.mfiPartner || '-'} | Solarista: ${m.solarista || '-'}`,
+          columns,
+          rows: tableRows,
+          preparedBy: doc.preparedBy || 'Logtech Admin',
+          clientStubLines,
+          fileName: `${doc.formCode}_${safeDocNum}.pdf`
+        });
+        return showToast(`Downloaded ${doc.formCode}_${safeDocNum}.pdf (with Client Claim Stub)!`);
+      }
+
       const columns = [
         { label: '#', w: 32, align: 'center', mono: false },
         { label: 'SKU', w: 128, align: 'left', mono: true },
@@ -4468,6 +4753,15 @@
         ? doc.rows.map((r, idx) => [String(idx + 1), r.sku || '', r.serial || '', `${r.fromWh || ''} -> ${r.toWh || ''}`])
         : [['1', '-', doc.itemsSummary || '', doc.routeSummary || '']];
 
+      const stubLines = (doc.formType === 'SRS' || doc.formType === 'ISRIF')
+        ? [
+            `Document Type: ${doc.formCode} | Date: ${doc.timestamp}`,
+            `Details / Route: ${doc.routeSummary || '-'}`,
+            `Items / Serials: ${doc.itemsSummary || '-'}`,
+            `Note: Keep this Client / Recipient Stub for your records.`
+          ]
+        : null;
+
       const safeDocNum = String(doc.docNumber || 'FORM').replace(/[^A-Za-z0-9_-]/g, '_');
       generateStyledFormPdfAndDownload({
         formTitle: `OFFICIAL DOCUMENT: ${doc.formCode}`,
@@ -4477,13 +4771,14 @@
         columns,
         rows: tableRows,
         preparedBy: doc.preparedBy || 'Logtech Admin',
+        clientStubLines: stubLines,
         fileName: `${doc.formCode}_${safeDocNum}.pdf`
       });
       showToast(`Downloaded ${doc.formCode}_${safeDocNum}.pdf!`);
     }
 
     // =========================================================================
-    // RENDER: STAFF DIRECTORY & AUTOMATIC VACANT WAREHOUSE PICKER
+    // RENDER: STAFF DIRECTORY, RESIGNED LOCKOUT & VACANT WAREHOUSE PICKER
     // =========================================================================
     function renderStaffDirectory() {
       const filterSel = document.getElementById('staffHubFilter');
@@ -4499,20 +4794,61 @@
       const list = (appState.staffMembers || []).map((s, idx) => ({ ...s, _idx: idx }))
         .filter(s => fHub === 'ALL' || s.hubId === fHub);
 
-      tbody.innerHTML = list.map(s => `
-        <tr>
-          <td class="py-2.5 px-3 font-extrabold text-gray-900">${escapeHtml(s.name)}</td>
-          <td class="py-2.5 px-3 mono text-[11px] text-gray-600">${escapeHtml(s.email)}</td>
-          <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded bg-orange-100 text-[#D96B0E] font-bold text-[10px]">${escapeHtml(s.role)}</span></td>
-          <td class="py-2.5 px-3 font-mono font-bold text-indigo-800">${escapeHtml(s.regionGroup || 'SOLZ-A')} • ${escapeHtml(s.hubId)}</td>
-          <td class="py-2.5 px-3 text-[11px] font-semibold">${escapeHtml(s.warehouse)}</td>
-          <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded font-bold text-[10px] ${s.status === 'ACTIVE' ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-200 text-gray-700'}">${escapeHtml(s.status)}</span></td>
-          <td class="py-2.5 px-3 text-right whitespace-nowrap">
-            <button type="button" onclick="openEditStaffModal(${s._idx})" class="text-[#D96B0E] font-bold hover:underline mr-2">Edit / Reassign</button>
-            <button type="button" onclick="removeStaffMember(${s._idx})" class="text-rose-600 font-bold hover:underline">Remove</button>
-          </td>
-        </tr>
-      `).join('');
+      tbody.innerHTML = list.map(s => {
+        const isActive = s.status === 'ACTIVE';
+        const isPrimaryAdmin = s._idx === 0;
+        return `
+          <tr class="${!isActive ? 'bg-rose-50/60 text-gray-500' : ''}">
+            <td class="py-2.5 px-3 font-extrabold ${isActive ? 'text-gray-900' : 'line-through text-rose-800'}">${escapeHtml(s.name)}</td>
+            <td class="py-2.5 px-3 mono text-[11px] text-gray-600">${escapeHtml(s.email)}</td>
+            <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded bg-orange-100 text-[#D96B0E] font-bold text-[10px]">${escapeHtml(s.role)}</span></td>
+            <td class="py-2.5 px-3 font-mono font-bold text-indigo-800">${escapeHtml(s.regionGroup || 'SOLZ-A')} • ${escapeHtml(s.hubId)}</td>
+            <td class="py-2.5 px-3 text-[11px] font-semibold">${isActive ? escapeHtml(s.warehouse) : '<span class="text-rose-700 font-bold">LOCKED OUT (Warehouse Released)</span>'}</td>
+            <td class="py-2.5 px-3">
+              <span class="px-2 py-0.5 rounded font-bold text-[10px] ${isActive ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                ${isActive ? 'ACTIVE' : '⛔ RESIGNED / REVOKED'}
+              </span>
+            </td>
+            <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-1.5">
+              <button type="button" onclick="openEditStaffModal(${s._idx})" class="text-[#D96B0E] font-bold hover:underline">Edit</button>
+              ${!isPrimaryAdmin ? (isActive
+                ? `<button type="button" onclick="revokeResignedStaffAccess(${s._idx})" class="px-2 py-0.5 rounded bg-rose-700 hover:bg-rose-800 text-white font-bold text-[10px]">⛔ Revoke Access</button>`
+                : `<button type="button" onclick="reactivateStaffAccess(${s._idx})" class="px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10px]">✓ Re-Activate</button>`
+              ) : ''}
+              ${!isPrimaryAdmin ? `<button type="button" onclick="removeStaffMember(${s._idx})" class="text-rose-600 font-bold hover:underline">Remove</button>` : ''}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function revokeResignedStaffAccess(idx) {
+      const st = (appState.staffMembers || [])[idx];
+      if (!st) return;
+      openConfirmModal(
+        '⛔ Revoke Access for Resigned Staff',
+        `Lock out ${st.name} (${st.role}) immediately? Their account will be disabled in the Staff Switcher and their assigned warehouse (${st.warehouse}) will become VACANT.`,
+        () => {
+          st.status = 'RESIGNED';
+          st.revokedAt = nowStamp();
+          if (appState.activeStaffIndex === idx) {
+            const fallbackIdx = (appState.staffMembers || []).findIndex((x, i) => i !== idx && x.status === 'ACTIVE');
+            appState.activeStaffIndex = fallbackIdx >= 0 ? fallbackIdx : 0;
+          }
+          saveState();
+          renderAllViews();
+          showToast(`⛔ Access revoked for ${st.name}. Warehouse is now VACANT!`);
+        }
+      );
+    }
+
+    function reactivateStaffAccess(idx) {
+      const st = (appState.staffMembers || [])[idx];
+      if (!st) return;
+      st.status = 'ACTIVE';
+      saveState();
+      renderAllViews();
+      showToast(`✓ Re-activated access for ${st.name}.`);
     }
 
     function openAddStaffModal() {
@@ -4835,6 +5171,22 @@
       showToast(`Removed MFI Partner: ${removed}`);
     }
 
+    function quickAddMfiFromModal(inputId) {
+      const inp = document.getElementById(inputId);
+      const val = (inp?.value || '').trim().toUpperCase();
+      if (!val) return showToast('Type the new MFI Partner name in the box first, then click + Add MFI.', 'warning');
+      const hub = getActiveHub();
+      if (!hub.mfiPartners) hub.mfiPartners = [...DEFAULT_MFI_PARTNERS];
+      if (!hub.mfiPartners.includes(val)) {
+        hub.mfiPartners.push(val);
+        saveState();
+        renderAllViews();
+        showToast(`Added MFI Partner: ${val}`);
+      } else {
+        showToast(`${val} is already in MFI list.`);
+      }
+    }
+
     function saveMedalRules() {
       appState.medalRules = {
         platinum: Number(document.getElementById('medalPlatinumMin')?.value || 60),
@@ -4932,8 +5284,15 @@
         wSkuEl.innerHTML = (appState.skuMaster || []).map(sk => `<option value="${escapeHtml(sk.sku)}">${escapeHtml(sk.sku)} — ${escapeHtml(sk.name)}</option>`).join('');
       }
 
+      const spareSkuEl = document.getElementById('modalRepairSpareSku');
+      if (spareSkuEl) {
+        spareSkuEl.innerHTML = `<option value="">-- No Spare Part Used (Labor / Repair Only) --</option>` +
+          (appState.skuMaster || []).map(sk => `<option value="${escapeHtml(sk.sku)}">${escapeHtml(sk.sku)} — ${escapeHtml(sk.name)}</option>`).join('');
+      }
+
       document.getElementById('modalCstConcernDate').value = todayIso();
       document.getElementById('modalCstPurchaseDate').value = todayIso();
+      document.getElementById('modalRepairSpareSerial').value = '';
 
       const linesBox = document.getElementById('txLineItemsContainer');
       if (linesBox) {
@@ -5003,8 +5362,14 @@
 
     function toggleCstTicketModeUI() {
       const mode = document.getElementById('modalCstTicketMode')?.value || 'REPLACEMENT';
-      document.getElementById('cstReplacementSerialSection')?.classList.toggle('hidden', mode !== 'REPLACEMENT');
-      renderWarrantyReplacementChips();
+      const isReplacement = mode === 'REPLACEMENT';
+      document.getElementById('cstReplacementSerialSection')?.classList.toggle('hidden', !isReplacement);
+      document.getElementById('cstRepairSparePartSection')?.classList.toggle('hidden', isReplacement);
+      if (isReplacement) {
+        renderWarrantyReplacementChips();
+      } else {
+        renderRepairSparePartChips();
+      }
     }
 
     function evaluateTwoYearWarrantyStatus() {
@@ -5034,19 +5399,35 @@
         : avail.map(s => `<button type="button" onclick="document.getElementById('modalReplacementSerial').value='${escapeHtml(s.serial)}'" class="px-2 py-0.5 rounded bg-emerald-100 hover:bg-emerald-600 hover:text-white text-emerald-900 font-mono text-[10px] font-bold">${escapeHtml(s.serial)}</button>`).join('');
     }
 
+    function renderRepairSparePartChips() {
+      const hub = getActiveHub();
+      const wh = document.getElementById('modalWarrantyWh')?.value || 'WAREHOUSE1 (HUB)';
+      const spareSku = document.getElementById('modalRepairSpareSku')?.value || '';
+      const box = document.getElementById('repairSpareAvailableChips');
+      if (!box) return;
+      if (!spareSku) {
+        box.innerHTML = `<span class="text-[10px] text-amber-800">No spare part selected — pure repair/service only.</span>`;
+        return;
+      }
+      const avail = (hub.serials || []).filter(s => s.status === 'IN_STOCK' && s.warehouse === wh && s.sku === spareSku);
+      box.innerHTML = avail.length === 0
+        ? `<span class="text-[11px] text-rose-600 font-semibold">No in-stock serials for ${escapeHtml(spareSku)} in ${escapeHtml(wh)}.</span>`
+        : avail.map(s => `<button type="button" onclick="document.getElementById('modalRepairSpareSerial').value='${escapeHtml(s.serial)}'" class="px-2 py-0.5 rounded bg-amber-200 hover:bg-amber-600 hover:text-white text-amber-950 font-mono text-[10px] font-bold">${escapeHtml(s.serial)}</button>`).join('');
+    }
+
     function addTransactionLineItem() {
       const container = document.getElementById('txLineItemsContainer');
       if (!container) return;
       const rowId = 'line_' + Date.now() + '_' + Math.floor(Math.random() * 999);
       const skuOpts = (appState.skuMaster || []).map(sk => `<option value="${escapeHtml(sk.sku)}">${escapeHtml(sk.sku)} — ${escapeHtml(sk.name)}</option>`).join('');
       const div = document.createElement('div');
-      div.className = 'tx-line-row p-3 rounded-xl border border-gray-200 bg-gray-50 space-y-2';
+      div.className = 'tx-line-row p-2.5 sm:p-3 rounded-xl border border-gray-200 bg-gray-50 space-y-2 min-w-0';
       div.innerHTML = `
-        <div class="flex items-center justify-between gap-2">
-          <select onchange="onModalSourceWarehouseChange()" class="tx-line-sku flex-1 px-2.5 py-1.5 border border-gray-300 rounded-lg bg-white font-bold">${skuOpts}</select>
-          <button type="button" onclick="openCameraBarcodeScanner('LINE', '${rowId}')" class="px-2.5 py-1.5 rounded-lg bg-[#1F2937] hover:bg-[#F58220] text-white font-bold text-[11px] whitespace-nowrap">📷 Scan CP Cam</button>
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2">
+          <select onchange="onModalSourceWarehouseChange()" class="tx-line-sku w-full min-w-0 flex-1 px-2.5 py-2 border border-gray-300 rounded-lg bg-white font-bold">${skuOpts}</select>
+          <button type="button" onclick="openCameraBarcodeScanner('LINE', '${rowId}')" class="w-full sm:w-auto px-3 py-2 rounded-lg bg-[#1F2937] hover:bg-[#F58220] text-white font-bold text-xs whitespace-nowrap flex-shrink-0">📷 Scan CP Cam</button>
         </div>
-        <textarea id="${rowId}" oninput="updateTotalSerialCounter()" rows="2" placeholder="Scan or paste Serial Numbers here (1 per line or comma-separated)..." class="tx-line-serials w-full px-2.5 py-1.5 border border-gray-300 rounded-lg bg-white mono uppercase text-xs"></textarea>
+        <textarea id="${rowId}" oninput="updateTotalSerialCounter()" rows="2" placeholder="Scan or paste Serial Numbers here (1 per line or comma-separated)..." class="tx-line-serials w-full min-w-0 px-2.5 py-1.5 border border-gray-300 rounded-lg bg-white mono uppercase text-xs"></textarea>
         <div class="tx-line-chips flex flex-wrap gap-1"></div>
       `;
       container.appendChild(div);
@@ -5055,7 +5436,11 @@
 
     function onModalSourceWarehouseChange() {
       const t = document.getElementById('modalTxType')?.value || 'IN';
-      if (t === 'WARRANTY') return renderWarrantyReplacementChips();
+      if (t === 'WARRANTY') {
+        renderWarrantyReplacementChips();
+        renderRepairSparePartChips();
+        return;
+      }
       const hub = getActiveHub();
       const whId = t === 'SALES' ? 'modalSalesSourceWh' : t === 'ISRIF' ? 'modalIsrifSourceWh' : t === 'IWTF' ? 'modalIwtfSourceWh' : '';
       const activeWh = whId ? document.getElementById(whId)?.value : 'WAREHOUSE1 (HUB)';
@@ -5106,14 +5491,24 @@
         const mode = document.getElementById('modalCstTicketMode').value;
         const wh = document.getElementById('modalWarrantyWh').value;
         const cstNo = (document.getElementById('modalCstNumber').value || '').trim().toUpperCase();
+        const concernDate = document.getElementById('modalCstConcernDate').value;
+        const purchaseDate = document.getElementById('modalCstPurchaseDate').value;
         const client = (document.getElementById('modalCstClientName').value || '').trim();
+        const clientPhone = (document.getElementById('modalCstClientPhone').value || '').trim();
+        const mfiPartner = (document.getElementById('modalCstMfiBranch').value || 'DIRECT').trim().toUpperCase();
         const sku = document.getElementById('modalWarrantySku').value;
         const defSer = (document.getElementById('modalDefectiveSerial').value || '').trim().toUpperCase();
         const repSer = (document.getElementById('modalReplacementSerial').value || '').trim().toUpperCase();
+        const spareSku = document.getElementById('modalRepairSpareSku')?.value || '';
+        const spareSer = (document.getElementById('modalRepairSpareSerial')?.value || '').trim().toUpperCase();
         const reason = (document.getElementById('modalDefectReason').value || '').trim();
         const solarista = (document.getElementById('modalCstSolarista').value || staffName).trim().toUpperCase();
 
         if (!cstNo || !client || !defSer || !reason) return showToast('Complete required CST Ticket fields.', 'error');
+
+        const createdLogs = [];
+        let sparePartUsedSummary = '';
+
         if (mode === 'REPLACEMENT') {
           if (!repSer) return showToast('Select Replacement Serial #.', 'error');
           const goodUnit = (hub.serials || []).find(s => s.serial === repSer && s.status === 'IN_STOCK' && s.warehouse === wh);
@@ -5121,41 +5516,103 @@
           goodUnit.status = 'SOLD';
           goodUnit.lastDocRef = cstNo;
           goodUnit.updatedAt = nowStamp();
+
+          const existingDef = (hub.serials || []).find(s => s.serial === defSer);
+          if (existingDef) {
+            existingDef.status = 'DEFECTIVE';
+            existingDef.warehouse = 'QUARANTINE';
+            existingDef.lastDocRef = cstNo;
+            existingDef.updatedAt = nowStamp();
+          } else {
+            hub.serials.push({ serial: defSer, sku, warehouse: 'QUARANTINE', status: 'DEFECTIVE', lastDocRef: cstNo, updatedAt: nowStamp() });
+          }
+
+          createdLogs.push({ timestamp: nowStamp(), type: 'WARRANTY', docRef: cstNo, sku, serial: defSer, fromWh: wh, toWh: `QUARANTINE (REPLACED BY ${repSer})`, user: staffName });
+        } else {
+          // REPAIR MODE: Customer's unit stays under client repair (never added to Hub sellable inventory)
+          if (spareSku && spareSer) {
+            const spareUnit = (hub.serials || []).find(s => s.serial === spareSer && s.status === 'IN_STOCK' && s.warehouse === wh && s.sku === spareSku);
+            if (!spareUnit) return showToast(`Spare part serial ${spareSer} (${spareSku}) not available in ${wh}.`, 'error');
+            spareUnit.status = 'SOLD';
+            spareUnit.lastDocRef = `${cstNo} (REPAIR PART)`;
+            spareUnit.updatedAt = nowStamp();
+            sparePartUsedSummary = `${spareSku} (${spareSer})`;
+          } else if (spareSku) {
+            sparePartUsedSummary = `${spareSku} (Non-Serialized Part)`;
+          }
+
+          const existingClientUnit = (hub.serials || []).find(s => s.serial === defSer);
+          if (existingClientUnit) {
+            existingClientUnit.status = 'IN_REPAIR';
+            existingClientUnit.warehouse = 'SERVICE BENCH (CLIENT UNIT)';
+            existingClientUnit.lastDocRef = cstNo;
+            existingClientUnit.updatedAt = nowStamp();
+          }
+
+          createdLogs.push({
+            timestamp: nowStamp(),
+            type: 'WARRANTY',
+            docRef: cstNo,
+            sku,
+            serial: defSer,
+            fromWh: `CLIENT (${client})`,
+            toWh: `REPAIR BENCH${sparePartUsedSummary ? ' [Part: ' + sparePartUsedSummary + ']' : ' [Repair Only]'}`,
+            user: staffName
+          });
         }
 
-        const existingDef = (hub.serials || []).find(s => s.serial === defSer);
-        if (existingDef) {
-          existingDef.status = 'DEFECTIVE';
-          existingDef.warehouse = 'QUARANTINE';
-          existingDef.lastDocRef = cstNo;
-          existingDef.updatedAt = nowStamp();
-        } else {
-          hub.serials.push({ serial: defSer, sku, warehouse: 'QUARANTINE', status: 'DEFECTIVE', lastDocRef: cstNo, updatedAt: nowStamp() });
-        }
+        createdLogs.forEach(le => hub.logs.unshift(le));
 
         hub.warrantyTickets.unshift({
           cstNumber: cstNo,
           ticketMode: mode,
-          concernDate: document.getElementById('modalCstConcernDate').value,
-          purchaseDate: document.getElementById('modalCstPurchaseDate').value,
+          concernDate,
+          purchaseDate,
           clientName: client,
+          clientPhone,
+          mfiPartner,
           solarista,
           sku,
           defectiveSerial: defSer,
           replacementSerial: mode === 'REPLACEMENT' ? repSer : '',
+          sparePartUsed: mode === 'REPAIR' ? sparePartUsedSummary : '',
           defectReason: reason,
-          status: 'QUARANTINED'
+          status: mode === 'REPLACEMENT' ? 'QUARANTINED' : 'IN_REPAIR'
         });
 
-        const logEntry = { timestamp: nowStamp(), type: 'WARRANTY', docRef: cstNo, sku, serial: defSer, fromWh: wh, toWh: `QUARANTINE (${mode})`, user: staffName };
-        hub.logs.unshift(logEntry);
-        const docObj = { formType: 'CST', formCode: 'FRM-SHOG-CST-002', docNumber: cstNo, timestamp: nowStamp(), routeSummary: `${client} • ${mode}`, itemsSummary: `Def: ${defSer} | Rep: ${repSer || 'N/A'}`, preparedBy: staffName, rows: [logEntry] };
+        const docObj = {
+          formType: 'CST',
+          formCode: 'FRM-SHOG-CST-002',
+          docNumber: cstNo,
+          timestamp: nowStamp(),
+          routeSummary: `${client} (${mfiPartner}) • Solarista: ${solarista} • ${mode}`,
+          itemsSummary: mode === 'REPLACEMENT'
+            ? `Def: ${defSer} | Rep: ${repSer}`
+            : `Unit: ${defSer} | Part: ${sparePartUsedSummary || 'Repair Only'}`,
+          preparedBy: staffName,
+          cstMeta: {
+            ticketMode: mode,
+            concernDate,
+            purchaseDate,
+            clientName: client,
+            clientPhone,
+            mfiPartner,
+            solarista,
+            sku,
+            warehouse: wh,
+            defectiveSerial: defSer,
+            replacementSerial: mode === 'REPLACEMENT' ? repSer : '',
+            sparePartUsed: mode === 'REPAIR' ? sparePartUsedSummary : '',
+            defectReason: reason
+          },
+          rows: createdLogs
+        };
         hub.documentArchive.unshift(docObj);
         saveState();
         closeTransactionModal();
         renderAllViews();
         openOfficialDocPreview(docObj);
-        return showToast(`Saved Warranty Ticket ${cstNo}!`);
+        return showToast(`Saved ${mode} Ticket ${cstNo} with Client Claim Stub!`);
       }
 
       const lineItems = [];
@@ -5566,7 +6023,7 @@
     }
 
     // =========================================================================
-    // NAVIGATION, DRAWERS, TEAM CHAT, EMBEDDED MANUAL & MASTER RENDERER
+    // NAVIGATION, DRAWERS & EMBEDDED MANUAL
     // =========================================================================
     function goHomeScreen() {
       document.getElementById('homeLauncherView')?.classList.remove('hidden');
@@ -5600,7 +6057,7 @@
       defective: 'Defective Units, 2-Yr Warranty & Logtech Recondition',
       logs: 'Complete Serialized Movement & Audit Trail',
       docsarchive: 'Official Printable Forms Archive',
-      staff: 'Staff Directory & 4-Tier Regional Access Matrix',
+      staff: 'Staff Directory, 4-Tier Roles & Resigned Lockout',
       hubs: 'Master Setup (Regions, Hubs, Warehouses, SKUs & Cloud Sync)'
     };
 
@@ -5640,9 +6097,6 @@
       document.getElementById('hubDrawerOverlay')?.classList.add('hidden');
     }
 
-    // =========================================================================
-    // EMBEDDED ILLUSTRATED USER MANUAL MODAL & PDF GENERATOR
-    // =========================================================================
     function openEmbeddedUserManualModal() {
       document.getElementById('embeddedManualModal')?.classList.remove('hidden');
     }
@@ -5686,58 +6140,20 @@
       };
 
       startNewPage('HYBRIDTRACK ERP - ILLUSTRATED ICON & USER MANUAL');
-      ops.push('0.97 0.98 0.99 rg 36 635 167 98 re f 0.80 0.84 0.88 RG 0.8 w 36 635 167 98 re S');
-      ops.push('0.02 0.37 0.27 rg BT /F2 8 Tf 44 718 Td (1. ANDROID CHROME INSTALL) Tj ET');
-      ops.push('0.12 0.16 0.22 rg BT /F1 7.5 Tf 44 698 Td (1. Tap 3 dots (:) sa kanang itaas) Tj ET');
-      ops.push('0.85 0.42 0.05 rg BT /F2 7.5 Tf 44 680 Td (2. Tap "Add to Home screen") Tj ET');
-      ops.push('0.02 0.37 0.27 rg BT /F2 7.5 Tf 44 662 Td (3. Tap "Install" -> App Icon!) Tj ET');
-
-      ops.push('0.97 0.98 0.99 rg 214 635 167 98 re f 0.80 0.84 0.88 RG 0.8 w 214 635 167 98 re S');
-      ops.push('0.11 0.30 0.85 rg BT /F2 8 Tf 222 718 Td (2. IPHONE SAFARI INSTALL) Tj ET');
-      ops.push('0.12 0.16 0.22 rg BT /F1 7.5 Tf 222 698 Td (1. Buksan sa Safari Browser) Tj ET');
-      ops.push('0.11 0.30 0.85 rg BT /F2 7.5 Tf 222 680 Td (2. Tap Share -> Add to Home Screen) Tj ET');
-      ops.push('0.02 0.37 0.27 rg BT /F2 7.5 Tf 222 662 Td (3. Tap "Add" sa kanang itaas) Tj ET');
-
-      ops.push('0.97 0.98 0.99 rg 392 635 167 98 re f 0.80 0.84 0.88 RG 0.8 w 392 635 167 98 re S');
-      ops.push('0.10 0.12 0.18 rg BT /F2 8 Tf 400 718 Td (3. LAPTOP / DESKTOP INSTALL) Tj ET');
-      ops.push('0.12 0.16 0.22 rg BT /F1 7.5 Tf 400 698 Td (1. Open sa Chrome o MS Edge) Tj ET');
-      ops.push('0.85 0.42 0.05 rg BT /F2 7.5 Tf 400 680 Td (2. Click [Install App] sa bar) Tj ET');
-      ops.push('0.02 0.37 0.27 rg BT /F2 7.5 Tf 400 662 Td (3. Click [Install] -> Desktop App!) Tj ET');
-
-      ops.push('0.094 0.133 0.184 rg 36 540 523 82 re f');
-      ops.push('0.26 0.22 0.79 rg 182 595 230 18 re f 1 1 1 rg BT /F2 8 Tf 202 601 Td (REGION: SOLZ-A (Regional Logtech)) Tj ET');
-      ['RIZAL1', 'RIZAL2', 'LAGUNA1', 'LAGUNA2', 'QUEZON4'].forEach((h, i) => {
-        const hx = 46 + i * 102;
-        ops.push(`0.961 0.510 0.125 rg ${hx} 568 92 18 re f 1 1 1 rg BT /F2 7.5 Tf ${hx + 16} 574 Td (${h}) Tj ET`);
-      });
-      ops.push('0.85 0.88 0.92 rg BT /F1 7.5 Tf 72 550 Td (Bawat Hub ay may sariling WAREHOUSE1 (HUB) + Area Warehouses (Auto Vacant / Occupied Picker)) Tj ET');
-
-      y = 515;
-      addLine('8 MAIN HOME SCREEN ICONS EXPLAINED:', true);
+      addLine('8 MAIN HOME SCREEN ICONS & WARRANTY WORKFLOWS:', true);
       addLine('1. Dashboard: Live count ng In-Stock, Incoming IWTF, Sold Units, Pending D.O., at Warehouse Chart.');
       addLine('2. LogTech Hub Ops: Stock IN (Hub RR #) sa Main Hub (WH1) at Two-Step Inter-Region IWTF.');
-      addLine('3. Warehouse Matrix: Remaining units & serial numbers per SKU and per Warehouse (1-tap copy).');
-      addLine('4. Serial Master: Master registry ng bawat serial number, location, status, at CSV export.');
-      addLine('5. Stock Out (3-Type): DR / Sales Delivery, ISRIF (Transfer / Marketing Donation / Demo), at Sales Return (SRS).');
+      addLine('3. Warehouse Matrix: Remaining units & serial numbers per SKU and per Warehouse.');
+      addLine('4. Serial Master: Master registry ng bawat serial number, location, status, at CSV/PDF export.');
+      addLine('5. Stock Out (3-Type): DR / Sales Delivery, ISRIF (Transfer / Donation / Demo), at Sales Return (SRS).');
       addLine('6. Solarista Audit: Manual Target (T) input, Actual Delivered (A), Pending NOA, at Medals.');
       addLine('7. Scans & Reports: Immutable audit log, reprint forms, at Logtech Serial Correction (ICF #).');
       addLine('8. Master Setup: Region -> Hub -> Warehouse setup, SKUs, Google Sheets Sync URL, at Security PIN.');
       y -= 8;
-      addLine('4-TIER ROLE WORKFLOWS & LOGTECH KPI (1 TO 5 RATING):', true);
-      addLine('* Solarista (Tier 4): Encode DR/Sales, Sales Return (SRS #), ISRIF, 2-Yr Warranty CST, at sariling Target (T).');
-      addLine('* Hub Manager (Tier 3): Validate D.O./NOA uploads at mag-encode ng monthly Target (T) ng team.');
-      addLine('* Regional & Area Logtech (Tier 1 & 2): Hub RR # Receiving, IWTF Confirmation, Recondition & ICF #.');
-      addLine('* Logtech KPI (1-5): 50% Inventory Accuracy (0 variance + On-Time = 5) + 50% D.O. Validation <= 24h.');
-      y -= 8;
-      addLine('OFFICIAL FORM ABBREVIATIONS & DOCUMENT CODES GUIDE:', true);
-      addLine('* RR # (FRM-RR-014): Receiving Report - Hub-first stock receiving sa WAREHOUSE1 (HUB).');
-      addLine('* ISRIF (FRM-ISRIF-008): Internal Stock Requisition & Issuance Form (Transfer / Donation / Demo).');
-      addLine('* IWTF (FRM-IWTF-006): Inter-Warehouse Transfer Form (Two-Step Inter-Region Hub Transfer).');
-      addLine('* SRS (FRM-SRS-010): Sales Return / Pull-Out Slip (Client Cancelled DR/Sales Return to Stock).');
-      addLine('* CST (FRM-SHOG-CST-002): Customer Service Ticket (2-Year Warranty Replacement or Repair).');
-      addLine('* ICF # (FRM-ICF-009): Inventory Correction Form (Admin PIN serial/SKU adjustment).');
-      addLine('* BWICS: Branch Weekly Inventory Count Sheet (Qty per SKU Physical Count Sheet).');
-      addLine('* S.O. / DR / D.O. / NOA / MFI: Sales Order, Delivery Receipt, Delivery Order, Notice of Approval, MFI.');
+      addLine('WARRANTY REPLACEMENT VS REPAIR & CLIENT CLAIM STUB:', true);
+      addLine('* Replacement Ticket: Ibinabawas sa Hub stock ang ipinalit na unit; pag na-Recondition ang defective, babalik sa Hub stock.');
+      addLine('* Repair Ticket: Inaayos ang unit ng client (pwedeng gumamit ng spare part mula Hub stock) at binabalik sa client (hindi papasok sa Hub stock).');
+      addLine('* Client Claim Stub: Bawat CST Replacement/Repair form ay may tear-off Client Claim Stub sa ibaba.');
 
       pages.push(ops.join('\n'));
       let pdf = '%PDF-1.4\n';
@@ -5841,12 +6257,21 @@
       timeEl.textContent = timeStr;
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
+    // Run immediately + on DOMContentLoaded so both Preview iframe and standalone browser initialize cleanly
+    function initHybridTrackApp() {
+      if (window.__hybridTrackInitDone) return;
+      window.__hybridTrackInitDone = true;
       loadState();
       renderAllViews();
       updateLiveHeaderClock();
       setInterval(updateLiveHeaderClock, 1000);
-    });
+    }
+
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', initHybridTrackApp);
+    } else {
+      initHybridTrackApp();
+    }
   </script>
 </body>
 </html>
