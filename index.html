@@ -52,6 +52,8 @@
       body { background: #FFFFFF !important; }
       .print-area { box-shadow: none !important; border: none !important; padding: 0 !important; margin: 0 !important; width: 100% !important; }
       #mainContent { margin-left: 0 !important; padding: 0 !important; }
+      body.printing-official-doc > *:not(#directOfficialPrintSheet) { display: none !important; }
+      body.printing-official-doc #directOfficialPrintSheet { display: block !important; position: static !important; width: 100% !important; }
     }
     .hybrid-launcher-bg {
       background: radial-gradient(circle at 50% 35%, #232F3E 0%, #151E29 65%, #0F1620 100%);
@@ -70,6 +72,9 @@
   </style>
 </head>
 <body class="antialiased selection:bg-orange-200 selection:text-orange-900">
+
+  <!-- DIRECT OFFICIAL PRINT CONTAINER (POPUP-FREE FOR PWA & MOBILE) -->
+  <div id="directOfficialPrintSheet" class="hidden bg-white p-6 text-black"></div>
 
   <!-- TOAST NOTIFICATION BANNER -->
   <div id="toastContainer" class="fixed bottom-4 right-4 z-[90] flex flex-col gap-2 pointer-events-none no-print"></div>
@@ -407,10 +412,10 @@
           💬 Team Chat &amp; Staff Concerns
         </button>
         <button type="button" onclick="openAppModule('docsarchive')" class="px-3.5 py-2 rounded-xl bg-[#F58220] hover:bg-[#D96B0E] text-white text-xs font-extrabold shadow-sm transition">
-          🗂️ Printable Forms Archive (RR / ISRIF / IWTF / CST)
+          🗂️ Printable Forms Archive (RR / ISRIF / IWTF / SRS / CST)
         </button>
         <button type="button" onclick="openAppModule('salesdo')" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-gray-200 transition">
-          📑 D.O. Validation Queue
+          📑 D.O. Validation &amp; Sales Returns
         </button>
         <button type="button" onclick="openAppModule('whcount')" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-gray-200 transition">
           📋 Warehouse Count Sheet
@@ -423,16 +428,16 @@
         </button>
       </div>
     </div>
-
-    <div class="relative z-10 text-center text-[11px] text-gray-400 pt-6">
-      <span>HYBRID SOCIAL SOLUTIONS INC.</span> • <span class="text-[#F58220] font-semibold">HybridTrack ERP v2026</span>
+    <div class="relative z-10 text-center text-[11px] text-gray-400 pt-6 space-y-1">
+      <div><span>HYBRID SOCIAL SOLUTIONS INC.</span> • <span class="text-[#F58220] font-semibold">HybridTrack ERP v2026</span></div>
+      <div class="text-[11px] text-gray-300 font-medium">Application Created by <span class="text-[#F58220] font-extrabold tracking-wide">Frederick Medrano</span></div>
     </div>
   </section>
 
   <!-- ===================================================================== -->
   <!-- WORKSPACE VIEW (SHOWN WHEN A MODULE IS OPENED)                        -->
   <!-- ===================================================================== -->
-  <div id="workspaceShell" class="hidden min-h-[calc(100vh-53px)] flex flex-col">
+  <div id="workspaceShell" class="hidden min-h-[calc(100vh-53px)] flex flex-col no-print">
 
     <!-- ODOO-STYLE MODULE SUB-NAVIGATION BAR -->
     <nav class="bg-white border-b border-gray-200 px-3 sm:px-6 py-2 shadow-2xs no-print">
@@ -616,6 +621,8 @@
             </select>
             <input type="text" id="serialSearchInput" onkeyup="renderSerialRegistry()" placeholder="Search Serial / SKU / WH..." class="px-3 py-1.5 border border-gray-300 rounded-lg text-xs w-48" />
             <button type="button" onclick="exportSerialsCSV()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">⬇ Export CSV</button>
+            <button type="button" onclick="downloadSerialMasterPdf()" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">📄 Download PDF</button>
+            <button type="button" onclick="printSerialMasterRegistry()" class="px-3 py-1.5 rounded-lg bg-[#1F2937] hover:bg-black text-white text-xs font-bold">🖨️ Print</button>
           </div>
         </div>
 
@@ -640,17 +647,18 @@
       </section>
 
       <!-- =================================================================== -->
-      <!-- TAB 5: STOCK OUT (3-TYPE)                                           -->
+      <!-- TAB 5: STOCK OUT (3-TYPE) & CLIENT SALES RETURN                     -->
       <!-- =================================================================== -->
       <section id="view-stockout" class="view-section hidden space-y-5">
         <div class="bg-white rounded-xl border border-gray-200 p-5 shadow-2xs flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="text-base font-bold text-gray-900">Stock Outbound (DR / Sales, ISRIF &amp; Inter-Region IWTF)</h2>
-            <p class="text-xs text-gray-500">Encode customer sales deliveries, warehouse transfers, donations, demo units, or IWTF.</p>
+            <h2 class="text-base font-bold text-gray-900">Stock Outbound (DR / Sales, ISRIF) &amp; Client Sales Return / Pull-Out</h2>
+            <p class="text-xs text-gray-500">Encode customer sales deliveries, warehouse transfers, donations, demo units, or cancelled client returns.</p>
           </div>
           <div class="flex flex-wrap gap-2">
             <button type="button" onclick="openQuickScanModal('SALES')" class="px-4 py-2 rounded-lg bg-[#F58220] hover:bg-[#D96B0E] text-white text-xs font-bold">+ DR / Sales Delivery</button>
             <button type="button" onclick="openQuickScanModal('ISRIF')" class="px-4 py-2 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold">+ ISRIF (Transfer / Demo / Donation)</button>
+            <button type="button" onclick="openSalesReturnModal()" class="px-4 py-2 rounded-lg bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold">↩️ Sales Return / Client Cancel (SRS #)</button>
           </div>
         </div>
 
@@ -675,19 +683,25 @@
       </section>
 
       <!-- =================================================================== -->
-      <!-- TAB 6: SALES & D.O. VALIDATION                                      -->
+      <!-- TAB 6: SALES & D.O. VALIDATION + SALES RETURN / PULL-OUT            -->
       <!-- =================================================================== -->
       <section id="view-salesdo" class="view-section hidden space-y-4">
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-2xs flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="text-base font-bold text-gray-900">Sales Order &amp; D.O. / NOA Validation Queue (24-Hr SLA Tracked)</h2>
-            <p class="text-xs text-gray-500">Validate signed DR / NOA uploads to credit Solarista Actual Delivered (A) and update Logtech 24-Hr SLA KPI.</p>
+            <h2 class="text-base font-bold text-gray-900">Sales Order, D.O. / NOA Validation &amp; Client Cancellation Returns</h2>
+            <p class="text-xs text-gray-500">Validate signed DR / NOA uploads or process a documented <strong>Sales Return / Pull-Out Slip (FRM-SRS-010)</strong> when a client cancels and returns a unit.</p>
           </div>
-          <select id="doStatusFilter" onchange="renderSalesDoTab()" class="px-3 py-1.5 border border-gray-300 rounded-lg text-xs bg-white font-semibold">
-            <option value="ALL">All Sales / D.O. Records</option>
-            <option value="PENDING">Pending D.O. / NOA Validation</option>
-            <option value="COMPLETE">Validated Complete Actual (A)</option>
-          </select>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="openSalesReturnModal()" class="px-3.5 py-1.5 rounded-lg bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold">
+              ↩️ Encode Sales Return / Cancel
+            </button>
+            <select id="doStatusFilter" onchange="renderSalesDoTab()" class="px-3 py-1.5 border border-gray-300 rounded-lg text-xs bg-white font-semibold">
+              <option value="ALL">All Sales / D.O. Records</option>
+              <option value="PENDING">Pending D.O. / NOA Validation</option>
+              <option value="COMPLETE">Validated Complete Actual (A)</option>
+              <option value="CANCELLED">Cancelled / Returned to Stock</option>
+            </select>
+          </div>
         </div>
 
         <div id="salesDoSummaryCards" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
@@ -874,7 +888,7 @@
       <section id="view-whcount" class="view-section hidden space-y-4">
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-2xs flex flex-wrap items-center justify-between gap-3 no-print">
           <div>
-            <h2 class="text-base font-bold text-gray-900">BWICS Physical Warehouse Count Sheet (Qty per SKU Only — No Serials)</h2>
+            <h2 class="text-base font-bold text-gray-900">BWICS Branch Weekly Inventory Count Sheet (Qty per SKU Only — No Serials)</h2>
             <p class="text-xs text-gray-500">Clean printable count sheet showing system quantity per SKU and blank physical count / variance columns.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
@@ -933,7 +947,7 @@
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-2xs flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="text-base font-bold text-gray-900">Complete Serialized Movement &amp; Audit Trail</h2>
-            <p class="text-xs text-gray-500">Full immutable log of every Stock In, Sales/DR, ISRIF, IWTF, Warranty CST, and Logtech ICF # Correction.</p>
+            <p class="text-xs text-gray-500">Full immutable log of every Stock In, Sales/DR, Sales Return (SRS), ISRIF, IWTF, Warranty CST, and Logtech ICF # Correction.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" id="openCorrectionModalBtn" onclick="openSerialCorrectionModal()" class="px-3.5 py-1.5 rounded-lg bg-[#1F2937] hover:bg-black text-white text-xs font-bold border border-slate-700">
@@ -943,13 +957,14 @@
               <option value="ALL">All Movement Types</option>
               <option value="IN">STOCK IN (Hub RR #)</option>
               <option value="SALES">DR / SALES</option>
+              <option value="SALES_RETURN">SALES RETURN / CANCEL (SRS #)</option>
               <option value="ISRIF">ISRIF (Transfer/Donation/Demo)</option>
               <option value="IWTF">IWTF (Inter-Region)</option>
               <option value="WARRANTY">WARRANTY / CST</option>
               <option value="RECONDITION">LOGTECH RECONDITION</option>
               <option value="CORRECTION">ICF # SERIAL CORRECTION</option>
             </select>
-            <input type="text" id="logSearchInput" onkeyup="renderMovementLogs()" placeholder="Search Serial, RR #, ICF #, ISRIF..." class="px-3 py-1.5 border border-gray-300 rounded-lg text-xs w-52 focus:outline-none focus:border-[#F58220]" />
+            <input type="text" id="logSearchInput" onkeyup="renderMovementLogs()" placeholder="Search Serial, RR #, SRS #, ICF #..." class="px-3 py-1.5 border border-gray-300 rounded-lg text-xs w-52 focus:outline-none focus:border-[#F58220]" />
           </div>
         </div>
 
@@ -981,8 +996,8 @@
       <section id="view-docsarchive" class="view-section hidden space-y-4">
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-2xs flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="text-base font-bold text-gray-900">🗂️ Official Printable Forms Archive (FRM-RR-014, FRM-ISRIF-008, FRM-IWTF-006, CST)</h2>
-            <p class="text-xs text-gray-500">Re-open, print, or save as PDF any previously generated official receiving, transfer, or warranty form.</p>
+            <h2 class="text-base font-bold text-gray-900">🗂️ Official Printable Forms Archive (FRM-RR-014, FRM-ISRIF-008, FRM-IWTF-006, FRM-SRS-010, CST)</h2>
+            <p class="text-xs text-gray-500">Re-open, print, or save as PDF any previously generated official receiving, transfer, sales return, or warranty form.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <select id="archiveFormTypeFilter" onchange="renderDocumentArchiveTab()" class="px-3 py-1.5 border border-gray-300 rounded-lg text-xs bg-white font-semibold">
@@ -990,6 +1005,7 @@
               <option value="RR">FRM-RR-014 (Receiving Report)</option>
               <option value="ISRIF">FRM-ISRIF-008 (Stock Requisition)</option>
               <option value="IWTF">FRM-IWTF-006 (Inter-Warehouse Transfer)</option>
+              <option value="SRS">FRM-SRS-010 (Sales Return / Pull-Out Slip)</option>
               <option value="CST">FRM-SHOG-CST-002 (Warranty Ticket)</option>
               <option value="ICF">FRM-ICF-009 (Inventory Correction Form)</option>
             </select>
@@ -1771,6 +1787,61 @@
   </div>
 
   <!-- ===================================================================== -->
+  <!-- MODAL 11: SALES RETURN / CLIENT CANCELLATION PULL-OUT SLIP (SRS #)    -->
+  <!-- ===================================================================== -->
+  <div id="salesReturnModal" class="fixed inset-0 bg-black/65 backdrop-blur-xs z-[68] hidden flex items-center justify-center p-3 no-print">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-gray-200 overflow-hidden">
+      <div class="px-5 py-3.5 bg-rose-900 text-white flex items-center justify-between border-b-4 border-[#F58220]">
+        <div>
+          <h3 class="text-sm font-bold">↩️ Client Sales Return / Pull-Out Slip (FRM-SRS-010)</h3>
+          <p class="text-[11px] text-rose-200">Reverses cancelled DR/Sales, deducts Solarista quota &amp; generates printable SRS Form</p>
+        </div>
+        <button type="button" onclick="closeSalesReturnModal()" class="text-rose-200 hover:text-white font-bold px-2">✕</button>
+      </div>
+
+      <div class="p-5 space-y-3 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-bold text-gray-700 mb-1">Auto Sales Return Slip # (SRS #)</label>
+            <input type="text" id="srsAutoNumber" readonly class="w-full px-3 py-1.5 border border-rose-300 rounded-lg bg-rose-50 font-extrabold text-rose-900 mono" />
+          </div>
+          <div>
+            <label class="block font-bold text-gray-700 mb-1">Returned Unit Physical Condition *</label>
+            <select id="srsReturnCondition" class="w-full px-3 py-1.5 border border-gray-300 rounded-lg bg-white font-semibold">
+              <option value="GOOD_IN_STOCK">1. GOOD / SEALED — Return to Active Stock</option>
+              <option value="DEFECTIVE_QUARANTINE">2. DAMAGED / OPENED — Send to Defective Quarantine</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-gray-700 mb-1">Select Cancelled DR / Sales Order &amp; Serial # *</label>
+          <select id="srsOrderSelect" onchange="onSelectSalesOrderForReturn()" class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white font-mono font-semibold"></select>
+        </div>
+
+        <div id="srsOrderDetailsBox" class="p-3 rounded-xl bg-gray-50 border border-gray-200 text-gray-700 space-y-1"></div>
+
+        <div>
+          <label class="block font-bold text-gray-700 mb-1">Receiving Warehouse (Return Destination) *</label>
+          <select id="srsReturnDestWh" class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white font-semibold"></select>
+        </div>
+
+        <div>
+          <label class="block font-bold text-gray-700 mb-1">Reason for Client Cancellation / Pull-Out *</label>
+          <input type="text" id="srsCancelReason" placeholder="e.g., Client backed out / MFI loan disapproved / Wrong unit..." class="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+        </div>
+      </div>
+
+      <div class="px-5 py-3 bg-gray-50 border-t border-gray-200 flex justify-end gap-2">
+        <button type="button" onclick="closeSalesReturnModal()" class="px-4 py-2 rounded-lg border border-gray-300 bg-white text-xs font-semibold">Cancel</button>
+        <button type="button" onclick="submitSalesReturnCancellation()" class="px-4 py-2 rounded-lg bg-rose-700 hover:bg-rose-800 text-white text-xs font-extrabold">
+          ✓ Post Return &amp; Generate SRS Form
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
   <!-- MODAL 10: EMBEDDED ILLUSTRATED USER MANUAL & ICON PICTURE GUIDE + PDF -->
   <!-- ===================================================================== -->
   <div id="embeddedManualModal" class="fixed inset-0 bg-black/75 z-[85] hidden flex items-center justify-center p-2 sm:p-4 no-print">
@@ -1843,7 +1914,7 @@
                 <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#EA580C] to-[#B91C1C] flex items-center justify-center text-white font-black flex-shrink-0">📤</div>
                 <div class="font-extrabold text-gray-900">5. Stock Out (3-Type)</div>
               </div>
-              <p class="text-gray-600 leading-relaxed">Paglabas ng unit: <strong>DR / Sales</strong> (may S.O./DR/NOA stage), <strong>ISRIF</strong> (Transfer, Marketing Donation, Demo), at <strong>IWTF</strong>.</p>
+              <p class="text-gray-600 leading-relaxed">Paglabas ng unit: <strong>DR / Sales</strong> (may S.O./DR/NOA stage), <strong>ISRIF</strong> (Transfer, Marketing Donation, Demo), at <strong>Sales Return (SRS)</strong>.</p>
             </div>
 
             <div class="p-3 rounded-xl border border-gray-200 bg-gray-50 space-y-2">
@@ -1984,6 +2055,77 @@
             </div>
           </div>
         </div>
+
+        <!-- SECTION 4: OFFICIAL FORM ABBREVIATIONS & DOCUMENT CODES GUIDE -->
+        <div class="bg-white rounded-2xl border border-gray-200 p-5 shadow-xs space-y-4">
+          <div class="border-b-2 border-[#F58220] pb-2 flex items-center justify-between">
+            <h4 class="text-base font-black text-gray-900">4. Official Form Abbreviations &amp; Document Codes Guide</h4>
+            <span class="px-2 py-0.5 rounded bg-orange-100 text-[#D96B0E] font-mono text-[10px] font-bold">FORMS &amp; ACRONYMS</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse border border-gray-300 text-xs">
+              <thead class="bg-[#18222F] text-white uppercase text-[10px]">
+                <tr>
+                  <th class="border border-gray-300 py-2 px-2.5">Abbreviation</th>
+                  <th class="border border-gray-300 py-2 px-2.5">Form Code</th>
+                  <th class="border border-gray-300 py-2 px-2.5">Full Meaning</th>
+                  <th class="border border-gray-300 py-2 px-2.5">Kailan Ginagamit &amp; Epekto sa System</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-200">
+                <tr>
+                  <td class="border border-gray-300 py-1.5 px-2.5 font-black text-emerald-800 mono">RR #</td>
+                  <td class="border border-gray-300 py-1.5 px-2.5 font-mono font-bold">FRM-RR-014</td>
+                  <td class="border border-gray-300 py-1.5 px-2.5 font-bold">Receiving Report</td>
+                  <td class="border border-gray-300 py-1.5 px-2.5">Pagtanggap ng bagong stocks sa <code>WAREHOUSE1 (HUB)</code> mula sa Supplier/HO o pagkumpirma ng Incoming IWTF delivery.</td>
+                </tr>
+                <tr>
+                  <td class="border border-gray-300 py-1.5 px-2.5 font-black text-blue-800 mono">ISRIF</td>
+                  <td class="border border-gray-300 py-1.5 px-2.5 font-mono font-bold">FRM-ISRIF-008</td>
+                  <td class="border border-gray-300 py-1.5 px-2.5 font-bold">Internal Stock Requisition &amp; Issuance Form</td>
+                  <td class="border border-gray-300 py-1.5 px-2.5">Warehouse-to-Warehouse Transfer sa loob ng region, <strong>Marketing Donation</strong>, o <strong>Demo Unit Request</strong>.</td>
+                </tr>
+                <tr>
+                  <td class="border border-gray-300 py-1.5 px-2.5 font-black text-purple-800 mono">IWTF</td>
+                  <td class="border border-gray-300 py-1.5 px-2.5 font-mono font-bold">FRM-IWTF-006</td>
+                  <td class="border border-gray-300 py-1.5 px-2.5 font-bold">Inter-Warehouse Transfer Form</td>
+                  <td class="border border-gray-300 py-1.5 px-2.5">Paglilipat ng stocks sa pagitan ng magkaibang Regional Hubs (Two-Step: In-Transit hanggang ma-inspect at ma-receive).</td>
+                </tr>
+                <tr>
+                  <td class="border border-gray-300 py-1.5 px-2.5 font-black text-rose-800 mono">SRS</td>
+                  <td class="border border-gray-300 py-1.5 px-2.5 font-mono font-bold">FRM-SRS-010</td>
+                  <td class="border border-gray-300 py-1.5 px-2.5 font-bold">Sales Return / Pull-Out Slip</td>
+                  <td class="border border-gray-300 py-1.5 px-2.5">Kapag <strong>nag-cancel ang client</strong> pagkatapos ng DR/Sales at ibinalik ang unit. Binabalik ang serial sa stock/quarantine at binabawas sa Solarista quota.</td>
+                </tr>
+                <tr>
+                  <td class="border border-gray-300 py-1.5 px-2.5 font-black text-amber-800 mono">CST</td>
+                  <td class="border border-gray-300 py-1.5 px-2.5 font-mono font-bold">FRM-SHOG-CST-002</td>
+                  <td class="border border-gray-300 py-1.5 px-2.5 font-bold">Customer Service Ticket (Warranty)</td>
+                  <td class="border border-gray-300 py-1.5 px-2.5">Para sa <strong>2-Year Warranty Replacement</strong> o <strong>Repair Ticket</strong>. Inilalagay sa Quarantine ang defective serial at ibinabawas ang replacement unit.</td>
+                </tr>
+                <tr>
+                  <td class="border border-gray-300 py-1.5 px-2.5 font-black text-gray-900 mono">ICF #</td>
+                  <td class="border border-gray-300 py-1.5 px-2.5 font-mono font-bold">FRM-ICF-009</td>
+                  <td class="border border-gray-300 py-1.5 px-2.5 font-bold">Inventory Correction Form</td>
+                  <td class="border border-gray-300 py-1.5 px-2.5">Pagtatama ng Logtech Admin (with Security PIN) sa typo ng Serial Number, maling SKU code, o pag-void ng maling Stock-IN.</td>
+                </tr>
+                <tr>
+                  <td class="border border-gray-300 py-1.5 px-2.5 font-black text-indigo-800 mono">BWICS</td>
+                  <td class="border border-gray-300 py-1.5 px-2.5 font-mono font-bold">COUNT SHEET</td>
+                  <td class="border border-gray-300 py-1.5 px-2.5 font-bold">Branch Weekly Inventory Count Sheet</td>
+                  <td class="border border-gray-300 py-1.5 px-2.5">Printable physical count sheet (Qty per SKU lang) na basehan ng 50% Inventory Accuracy rating sa Logtech KPI Scorecard.</td>
+                </tr>
+                <tr>
+                  <td class="border border-gray-300 py-1.5 px-2.5 font-black text-[#D96B0E] mono">S.O. / DR / D.O. / NOA / MFI</td>
+                  <td class="border border-gray-300 py-1.5 px-2.5 font-mono font-bold">SALES DOCS</td>
+                  <td class="border border-gray-300 py-1.5 px-2.5 font-bold">Sales Order / Delivery Receipt / Delivery Order / Notice of Approval / Microfinance Institution</td>
+                  <td class="border border-gray-300 py-1.5 px-2.5">Mga dokumento sa pagbebenta ng Solarista; kailangang ma-validate ng Logtech/Manager ang signed D.O./NOA sa loob ng <strong>24 oras</strong>.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -2069,6 +2211,7 @@
         solaristas: [],
         rrCounter: 1,
         icfCounter: 1,
+        srsCounter: 1,
         syncUrl: DEFAULT_CLOUD_SYNC_URL,
         offlineQueue: []
       };
@@ -2231,6 +2374,7 @@
           if (!Array.isArray(h.salesOrders)) h.salesOrders = [];
           if (!h.bwicsCounts) h.bwicsCounts = {};
           if (!h.kpiSubmissionStatus) h.kpiSubmissionStatus = 'ON_TIME';
+          if (!h.srsCounter) h.srsCounter = 1;
         });
       }
     }
@@ -2300,7 +2444,6 @@
       }
 
       const hubsInRegion = allHubs.filter(h => (h.regionGroup || 'SOLZ-A') === appState.activeRegionGroup);
-      // Enforce strict single-hub lock for Area Logtech, Hub Manager, and Solarista
       if (staff && !isRegLogtech && staff.hubId && appState.hubs[staff.hubId]) {
         appState.activeHubId = staff.hubId;
       } else if (!hubsInRegion.some(h => h.id === appState.activeHubId) && hubsInRegion.length > 0) {
@@ -2646,7 +2789,6 @@
       if (!url) return;
       if (st) st.textContent = 'Syncing...';
 
-      // 1. Direct CORS-friendly GET fetch (works across Android Chrome, iOS Safari & Desktop)
       try {
         const res = await fetch(`${url}?action=GET_CHAT&t=${Date.now()}`, {
           method: 'GET',
@@ -2662,7 +2804,6 @@
         }
       } catch (e1) {}
 
-      // 2. Fallback: JSONP script loader
       try {
         const jsonpData = await fetchChatViaJsonp(url);
         if (jsonpData && Array.isArray(jsonpData.messages)) {
@@ -2689,9 +2830,8 @@
       const sold = (hub.serials || []).filter(s => s.status === 'SOLD');
       const defective = (hub.serials || []).filter(s => s.status === 'DEFECTIVE');
       const incomingCount = (hub.incomingIwtfQueue || []).reduce((acc, q) => acc + (q.items || []).length, 0);
-      const pendingDo = (hub.salesOrders || []).filter(o => o.stage !== 'COMPLETE').length;
+      const pendingDo = (hub.salesOrders || []).filter(o => o.stage !== 'COMPLETE' && o.stage !== 'CANCELLED').length;
 
-      // Regional Logtech All-Region Overview Strip (RIZAL1, RIZAL2, LAGUNA1, LAGUNA2, QUEZON4)
       const regBanner = document.getElementById('dashboardRegionalSummaryBanner');
       if (regBanner) {
         if (isRegLogtech) {
@@ -2868,6 +3008,31 @@
     // =========================================================================
     // RENDER: WAREHOUSE MATRIX & SERIAL MASTER
     // =========================================================================
+    function renderStockOutTab() {
+      const hub = getActiveHub();
+      const tbody = document.getElementById('stockOutTableBody');
+      if (!tbody) return;
+      const rows = (hub.logs || []).filter(l => l.type === 'SALES' || l.type === 'ISRIF' || l.type === 'SALES_RETURN');
+      tbody.innerHTML = rows.length === 0
+        ? `<tr><td colspan="7" class="py-6 text-center text-gray-400">No Stock Outbound (DR / Sales, ISRIF, or Sales Return) transactions yet.</td></tr>`
+        : rows.map(l => {
+          const badgeClass = l.type === 'SALES' ? 'bg-orange-100 text-[#D96B0E]'
+            : l.type === 'SALES_RETURN' ? 'bg-rose-100 text-rose-800'
+            : 'bg-blue-100 text-blue-800';
+          return `
+            <tr>
+              <td class="py-2 px-3 mono text-[11px]">${escapeHtml(l.timestamp)}</td>
+              <td class="py-2 px-3"><span class="px-2 py-0.5 rounded font-bold text-[10px] ${badgeClass}">${escapeHtml(l.type)}</span></td>
+              <td class="py-2 px-3 mono font-bold text-gray-900">${escapeHtml(l.docRef)}</td>
+              <td class="py-2 px-3 mono">${escapeHtml(l.sku)} • <strong>${escapeHtml(l.serial)}</strong></td>
+              <td class="py-2 px-3">${escapeHtml(l.fromWh)}</td>
+              <td class="py-2 px-3">${escapeHtml(l.toWh)}</td>
+              <td class="py-2 px-3 text-gray-700">${escapeHtml(l.user)}</td>
+            </tr>
+          `;
+        }).join('');
+    }
+
     function renderMatrix() {
       const hub = getActiveHub();
       const visWh = getVisibleWarehousesForActiveStaff(hub);
@@ -2990,82 +3155,217 @@
 
     function exportSerialsCSV() {
       const hub = getActiveHub();
-      const rows = [['Hub', 'Serial Number', 'SKU', 'Warehouse', 'Status', 'Latest Doc Ref', 'Updated At']];
-      (hub.serials || []).forEach(s => rows.push([hub.id, s.serial, s.sku, s.warehouse, s.status, s.lastDocRef || '', s.updatedAt || '']));
-      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const visWh = getVisibleWarehousesForActiveStaff(hub);
+      const stFilter = document.getElementById('serialStatusFilter')?.value || 'ALL';
+      const q = (document.getElementById('serialSearchInput')?.value || '').trim().toUpperCase();
+
+      const filteredList = (hub.serials || []).filter(s => {
+        if (!isLogtechAdmin() && !visWh.includes(s.warehouse) && s.status !== 'DEFECTIVE') return false;
+        if (stFilter !== 'ALL' && s.status !== stFilter) return false;
+        if (q && !s.serial.toUpperCase().includes(q) && !s.sku.toUpperCase().includes(q) && !s.warehouse.toUpperCase().includes(q)) return false;
+        return true;
+      });
+
+      const rows = [['SERIAL NUMBER', 'SKU', 'PRODUCT NAME', 'WAREHOUSE', 'STATUS', 'LATEST DOC REF', 'UPDATED AT']];
+      filteredList.forEach(s => {
+        const info = getSkuInfo(s.sku);
+        rows.push([
+          s.serial || '',
+          s.sku || '',
+          info.name || s.sku || '',
+          s.warehouse || '',
+          s.status || '',
+          s.lastDocRef || '',
+          s.updatedAt || ''
+        ]);
+      });
+
+      const csvBody = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+      const blob = new Blob(['\uFEFF' + csvBody], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `HybridTrack_${hub.id}_Serial_Master.csv`;
+      a.href = url;
+      const statusSuffix = stFilter !== 'ALL' ? `_${stFilter}` : '';
+      a.download = `HybridTrack_${hub.id}_Serial_Master${statusSuffix}_${todayIso()}.csv`;
       a.click();
-      showToast('Exported Serial Master CSV!');
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      showToast(`Exported ${filteredList.length} serial(s) matching table columns!`);
     }
 
-    // =========================================================================
-    // RENDER: STOCK OUT, SALES & D.O. VALIDATION, AND SOLARISTA AUDIT
-    // =========================================================================
-    function renderStockOutTab() {
+    function getFilteredSerialMasterList() {
       const hub = getActiveHub();
-      const tbody = document.getElementById('stockOutTableBody');
-      if (!tbody) return;
-      const rows = (hub.logs || []).filter(l => ['SALES', 'ISRIF', 'IWTF'].includes(l.type));
-      tbody.innerHTML = rows.length === 0
-        ? `<tr><td colspan="7" class="py-6 text-center text-gray-400">No outbound transactions recorded yet.</td></tr>`
-        : rows.map(l => `
+      const visWh = getVisibleWarehousesForActiveStaff(hub);
+      const stFilter = document.getElementById('serialStatusFilter')?.value || 'ALL';
+      const q = (document.getElementById('serialSearchInput')?.value || '').trim().toUpperCase();
+      return (hub.serials || []).filter(s => {
+        if (!isLogtechAdmin() && !visWh.includes(s.warehouse) && s.status !== 'DEFECTIVE') return false;
+        if (stFilter !== 'ALL' && s.status !== stFilter) return false;
+        if (q && !s.serial.toUpperCase().includes(q) && !s.sku.toUpperCase().includes(q) && !s.warehouse.toUpperCase().includes(q)) return false;
+        return true;
+      });
+    }
+
+    function downloadSerialMasterPdf() {
+      const hub = getActiveHub();
+      const stFilter = document.getElementById('serialStatusFilter')?.value || 'ALL';
+      const list = getFilteredSerialMasterList();
+      const columns = [
+        { label: 'SERIAL NUMBER', w: 92, align: 'left', mono: true },
+        { label: 'SKU', w: 68, align: 'left', mono: true },
+        { label: 'PRODUCT NAME', w: 112, align: 'left', mono: false },
+        { label: 'WAREHOUSE', w: 92, align: 'left', mono: false },
+        { label: 'STATUS', w: 46, align: 'center', mono: false },
+        { label: 'LATEST DOC', w: 58, align: 'left', mono: true },
+        { label: 'UPDATED AT', w: 55, align: 'left', mono: true }
+      ];
+      const tableRows = list.map(s => {
+        const info = getSkuInfo(s.sku);
+        return [
+          s.serial || '',
+          s.sku || '',
+          info.name || s.sku || '',
+          s.warehouse || '',
+          s.status || '',
+          s.lastDocRef || '',
+          s.updatedAt || ''
+        ];
+      });
+      const statusSuffix = stFilter !== 'ALL' ? `_${stFilter}` : '';
+      generateStyledFormPdfAndDownload({
+        formTitle: `OFFICIAL REPORT: SERIALIZED UNIT MASTER REGISTRY (${hub.id})`,
+        docNum: `SMR-${hub.id}-${todayIso()}`,
+        docDate: nowStamp(),
+        routeText: `Hub: ${hub.id} (${hub.regionGroup || 'SOLZ-A'}) | Status Filter: ${stFilter} | Total Units: ${list.length}`,
+        columns,
+        rows: tableRows,
+        preparedBy: getActiveStaff()?.name || 'Logtech Admin',
+        fileName: `HybridTrack_${hub.id}_Serial_Master${statusSuffix}_${todayIso()}.pdf`
+      });
+      showToast(`Downloaded Serial Master PDF (${list.length} units)!`);
+    }
+
+    function printSerialMasterRegistry() {
+      const hub = getActiveHub();
+      const stFilter = document.getElementById('serialStatusFilter')?.value || 'ALL';
+      const list = getFilteredSerialMasterList();
+      const rowsHtml = list.map(s => {
+        const info = getSkuInfo(s.sku);
+        return `
           <tr>
-            <td class="py-2 px-3 mono text-[11px]">${escapeHtml(l.timestamp)}</td>
-            <td class="py-2 px-3 font-bold text-[#D96B0E]">${escapeHtml(l.type)}</td>
-            <td class="py-2 px-3 mono font-bold">${escapeHtml(l.docRef)}</td>
-            <td class="py-2 px-3 mono">${escapeHtml(l.sku)} • <strong>${escapeHtml(l.serial)}</strong></td>
-            <td class="py-2 px-3">${escapeHtml(l.fromWh)}</td>
-            <td class="py-2 px-3">${escapeHtml(l.toWh)}</td>
-            <td class="py-2 px-3">${escapeHtml(l.user)}</td>
+            <td style="border:1px solid #888;padding:6px;font-family:monospace;font-weight:bold;">${escapeHtml(s.serial)}</td>
+            <td style="border:1px solid #888;padding:6px;font-family:monospace;font-weight:bold;">${escapeHtml(s.sku)}</td>
+            <td style="border:1px solid #888;padding:6px;">${escapeHtml(info.name || s.sku)}</td>
+            <td style="border:1px solid #888;padding:6px;font-weight:bold;">${escapeHtml(s.warehouse)}</td>
+            <td style="border:1px solid #888;padding:6px;text-align:center;font-weight:bold;">${escapeHtml(s.status)}</td>
+            <td style="border:1px solid #888;padding:6px;font-family:monospace;">${escapeHtml(s.lastDocRef || '')}</td>
+            <td style="border:1px solid #888;padding:6px;font-family:monospace;font-size:10px;">${escapeHtml(s.updatedAt || '')}</td>
           </tr>
-        `).join('');
+        `;
+      }).join('') || `<tr><td colspan="7" style="border:1px solid #888;padding:10px;text-align:center;">No serial numbers found.</td></tr>`;
+
+      const html = `
+        <div style="border-bottom:4px solid #F58220;padding-bottom:10px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div style="padding:5px 8px;border:1px solid #ccc;border-radius:6px;display:inline-flex;align-items:center;gap:6px;">
+              <svg viewBox="0 0 120 120" width="24" height="24"><path d="M22 10 H48 V48 H64 V64 H48 V110 H22 Z" fill="#F58220"/><path d="M98 10 H72 V48 H56 V64 H72 V110 H98 Z" fill="#636466"/></svg>
+              <strong style="letter-spacing:0.2em;color:#636466;">HYBRID</strong>
+            </div>
+            <div>
+              <div style="font-size:16px;font-weight:900;"><span style="color:#F58220;">HYBRID</span> SOCIAL SOLUTIONS INC.</div>
+              <div style="font-size:12px;font-weight:bold;color:#D96B0E;">SERIALIZED UNIT MASTER REGISTRY — ${escapeHtml(hub.id)}</div>
+            </div>
+          </div>
+          <div style="text-align:right;font-family:monospace;font-size:11px;">
+            <div><strong>FILTER:</strong> ${escapeHtml(stFilter)}</div>
+            <div><strong>TOTAL:</strong> ${list.length} unit(s)</div>
+            <div><strong>DATE:</strong> ${nowStamp()}</div>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>SERIAL NUMBER</th>
+              <th>SKU</th>
+              <th>PRODUCT NAME</th>
+              <th>WAREHOUSE</th>
+              <th>STATUS</th>
+              <th>LATEST DOC REF</th>
+              <th>UPDATED AT</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+        <div style="display:flex;justify-content:space-between;margin-top:42px;font-size:11px;text-align:center;">
+          <div style="width:30%;border-top:1px solid #333;padding-top:4px;">Prepared By: ${escapeHtml(getActiveStaff()?.name || 'Logtech Admin')}</div>
+          <div style="width:30%;border-top:1px solid #333;padding-top:4px;">Checked By (Hub Manager)</div>
+          <div style="width:30%;border-top:1px solid #333;padding-top:4px;">Approved By (Logtech Admin)</div>
+        </div>
+      `;
+      triggerUniversalPrint(html, downloadSerialMasterPdf);
     }
 
     function renderSalesDoTab() {
       const hub = getActiveHub();
       const filter = document.getElementById('doStatusFilter')?.value || 'ALL';
       const orders = hub.salesOrders || [];
-      const complete = orders.filter(o => o.stage === 'COMPLETE');
-      const pending = orders.filter(o => o.stage !== 'COMPLETE');
+      const activeOrders = orders.filter(o => o.stage !== 'CANCELLED');
+      const complete = activeOrders.filter(o => o.stage === 'COMPLETE');
+      const pending = activeOrders.filter(o => o.stage !== 'COMPLETE');
+      const cancelled = orders.filter(o => o.stage === 'CANCELLED');
 
       const sumCards = document.getElementById('salesDoSummaryCards');
       if (sumCards) {
         sumCards.innerHTML = `
-          <div class="bg-white p-3.5 rounded-xl border border-gray-200"><div class="text-[11px] font-bold text-gray-500">TOTAL SALES / DR</div><div class="text-xl font-black mono mt-1">${orders.length}</div></div>
+          <div class="bg-white p-3.5 rounded-xl border border-gray-200"><div class="text-[11px] font-bold text-gray-500">ACTIVE SALES / DR</div><div class="text-xl font-black mono mt-1">${activeOrders.length}</div></div>
           <div class="bg-white p-3.5 rounded-xl border border-emerald-300"><div class="text-[11px] font-bold text-emerald-700">VALIDATED ACTUAL (A)</div><div class="text-xl font-black mono text-emerald-700 mt-1">${complete.length}</div></div>
-          <div class="bg-white p-3.5 rounded-xl border border-amber-300"><div class="text-[11px] font-bold text-amber-700">PENDING D.O. / NOA</div><div class="text-xl font-black mono text-amber-700 mt-1">${pending.length}</div></div>
-          <div class="bg-white p-3.5 rounded-xl border border-gray-200"><div class="text-[11px] font-bold text-gray-500">TOTAL SALES VALUE</div><div class="text-xl font-black mono text-[#D96B0E] mt-1">₱${orders.reduce((a, b) => a + Number(b.unitPrice || 0), 0).toLocaleString()}</div></div>
+          <div class="bg-white p-3.5 rounded-xl border border-amber-300"><div class="text-[11px] font-bold text-amber-700">PENDING D.O. / NOA</div><div class="text-xl font-black mono text-amber-700 mt-1">${pending.length}</div><div class="text-[10px] text-rose-600 font-bold mt-0.5">Returned/Cancelled: ${cancelled.length}</div></div>
+          <div class="bg-white p-3.5 rounded-xl border border-gray-200"><div class="text-[11px] font-bold text-gray-500">NET SALES VALUE</div><div class="text-xl font-black mono text-[#D96B0E] mt-1">₱${activeOrders.reduce((a, b) => a + Number(b.unitPrice || 0), 0).toLocaleString()}</div></div>
         `;
       }
 
       const tbody = document.getElementById('salesDoTableBody');
       if (!tbody) return;
-      const filtered = orders.filter(o => filter === 'ALL' ? true : filter === 'COMPLETE' ? o.stage === 'COMPLETE' : o.stage !== 'COMPLETE');
+      const filtered = orders.filter(o =>
+        filter === 'ALL' ? true
+        : filter === 'COMPLETE' ? o.stage === 'COMPLETE'
+        : filter === 'CANCELLED' ? o.stage === 'CANCELLED'
+        : (o.stage !== 'COMPLETE' && o.stage !== 'CANCELLED')
+      );
       tbody.innerHTML = filtered.length === 0
         ? `<tr><td colspan="8" class="py-6 text-center text-gray-400">No Sales / D.O. records in this view.</td></tr>`
-        : filtered.map(o => `
-          <tr>
-            <td class="py-2 px-3 mono text-[11px]">${escapeHtml(o.timestamp)}</td>
-            <td class="py-2 px-3 mono font-bold">${escapeHtml(o.soNumber)} / ${escapeHtml(o.drNumber)}</td>
-            <td class="py-2 px-3 font-bold">${escapeHtml(o.solarista)}</td>
-            <td class="py-2 px-3">${escapeHtml(o.mfiPartner)}</td>
-            <td class="py-2 px-3 mono">${escapeHtml(o.sku)} • ${escapeHtml(o.serial)}</td>
-            <td class="py-2 px-3 text-right mono font-bold">₱${Number(o.unitPrice || 0).toLocaleString()}</td>
-            <td class="py-2 px-3">
-              <span class="px-2 py-0.5 rounded font-bold text-[10px] ${o.stage === 'COMPLETE' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
-                ${escapeHtml(o.stage)}
-              </span>
-            </td>
-            <td class="py-2 px-3 text-right">
-              ${o.stage !== 'COMPLETE'
-                ? `<button type="button" onclick="validateDoOrder('${o.id}')" class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px]">✓ Validate D.O.</button>`
-                : `<span class="text-[11px] font-bold text-emerald-700">Validated ✓</span>`}
-            </td>
-          </tr>
-        `).join('');
+        : filtered.map(o => {
+          const isCancelled = o.stage === 'CANCELLED';
+          const badgeClass = isCancelled
+            ? 'bg-rose-100 text-rose-800'
+            : o.stage === 'COMPLETE'
+            ? 'bg-emerald-100 text-emerald-800'
+            : 'bg-amber-100 text-amber-800';
+          return `
+            <tr class="${isCancelled ? 'bg-rose-50/50 text-gray-500' : ''}">
+              <td class="py-2 px-3 mono text-[11px]">${escapeHtml(o.timestamp)}</td>
+              <td class="py-2 px-3 mono font-bold ${isCancelled ? 'line-through' : ''}">${escapeHtml(o.soNumber)} / ${escapeHtml(o.drNumber)}</td>
+              <td class="py-2 px-3 font-bold">${escapeHtml(o.solarista)}</td>
+              <td class="py-2 px-3">${escapeHtml(o.mfiPartner)}</td>
+              <td class="py-2 px-3 mono">${escapeHtml(o.sku)} • ${escapeHtml(o.serial)}</td>
+              <td class="py-2 px-3 text-right mono font-bold ${isCancelled ? 'line-through text-rose-600' : ''}">₱${Number(o.unitPrice || 0).toLocaleString()}</td>
+              <td class="py-2 px-3">
+                <span class="px-2 py-0.5 rounded font-bold text-[10px] ${badgeClass}">
+                  ${isCancelled ? `CANCELLED (${escapeHtml(o.returnDocRef || 'SRS')})` : escapeHtml(o.stage)}
+                </span>
+              </td>
+              <td class="py-2 px-3 text-right whitespace-nowrap space-x-1">
+                ${isCancelled
+                  ? `<button type="button" onclick="reprintFormByDocRef('${escapeHtml(o.returnDocRef || '')}')" class="px-2 py-1 rounded bg-rose-100 hover:bg-rose-700 text-rose-900 hover:text-white font-bold text-[11px]">🖨️ SRS Slip</button>`
+                  : `
+                    ${o.stage !== 'COMPLETE'
+                      ? `<button type="button" onclick="validateDoOrder('${o.id}')" class="px-2 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px]">✓ Validate D.O.</button>`
+                      : `<span class="text-[11px] font-bold text-emerald-700 mr-1">Validated ✓</span>`}
+                    <button type="button" onclick="openSalesReturnModal('${o.id}')" class="px-2 py-1 rounded bg-rose-100 hover:bg-rose-700 text-rose-800 hover:text-white font-bold text-[11px]">↩️ Cancel / Return</button>
+                  `}
+              </td>
+            </tr>
+          `;
+        }).join('');
     }
 
     function validateDoOrder(orderId) {
@@ -3077,6 +3377,147 @@
       saveState();
       renderAllViews();
       showToast(`Validated D.O. ${ord.soNumber} / ${ord.drNumber} — Credited to ${ord.solarista}!`);
+    }
+
+    // =========================================================================
+    // CLIENT SALES RETURN / CANCELLATION PULL-OUT SLIP (FRM-SRS-010)
+    // =========================================================================
+    function openSalesReturnModal(preselectOrderId = '') {
+      const hub = getActiveHub();
+      const visWh = getVisibleWarehousesForActiveStaff(hub);
+      const activeOrders = (hub.salesOrders || []).filter(o => o.stage !== 'CANCELLED');
+      if (activeOrders.length === 0) {
+        return showToast(`No active DR / Sales orders available to cancel/return in ${hub.id}.`, 'warning');
+      }
+
+      document.getElementById('srsAutoNumber').value = `SRS-${hub.id}-${String(hub.srsCounter || 1).padStart(4, '0')}`;
+      document.getElementById('srsReturnCondition').value = 'GOOD_IN_STOCK';
+      document.getElementById('srsCancelReason').value = '';
+
+      const ordSel = document.getElementById('srsOrderSelect');
+      if (ordSel) {
+        ordSel.innerHTML = activeOrders.map(o =>
+          `<option value="${escapeHtml(o.id)}" ${o.id === preselectOrderId ? 'selected' : ''}>${escapeHtml(o.soNumber)} / ${escapeHtml(o.drNumber)} — ${escapeHtml(o.serial)} [${escapeHtml(o.solarista)}]</option>`
+        ).join('');
+      }
+
+      const whSel = document.getElementById('srsReturnDestWh');
+      if (whSel) {
+        whSel.innerHTML = visWh.map(w => `<option value="${escapeHtml(w)}">${escapeHtml(w)}</option>`).join('');
+      }
+
+      onSelectSalesOrderForReturn();
+      document.getElementById('salesReturnModal')?.classList.remove('hidden');
+    }
+
+    function closeSalesReturnModal() {
+      document.getElementById('salesReturnModal')?.classList.add('hidden');
+    }
+
+    function onSelectSalesOrderForReturn() {
+      const hub = getActiveHub();
+      const ordId = document.getElementById('srsOrderSelect')?.value || '';
+      const ord = (hub.salesOrders || []).find(o => o.id === ordId);
+      const box = document.getElementById('srsOrderDetailsBox');
+      if (!ord || !box) return;
+
+      box.innerHTML = `
+        <div><strong>Solarista:</strong> ${escapeHtml(ord.solarista)} • <strong>MFI:</strong> ${escapeHtml(ord.mfiPartner)}</div>
+        <div><strong>Unit:</strong> <span class="mono font-bold">${escapeHtml(ord.sku)}</span> • <strong>Serial:</strong> <span class="mono font-bold text-[#D96B0E]">${escapeHtml(ord.serial)}</span></div>
+        <div><strong>Value to Reverse:</strong> <span class="mono font-bold text-rose-700">₱${Number(ord.unitPrice || 0).toLocaleString()}</span> • <strong>Current Stage:</strong> ${escapeHtml(ord.stage)}</div>
+      `;
+
+      const solStaff = (appState.staffMembers || []).find(s => s.hubId === hub.id && (s.name || '').toUpperCase() === (ord.solarista || '').toUpperCase());
+      const whSel = document.getElementById('srsReturnDestWh');
+      if (solStaff && solStaff.warehouse && whSel && Array.from(whSel.options).some(opt => opt.value === solStaff.warehouse)) {
+        whSel.value = solStaff.warehouse;
+      }
+    }
+
+    function submitSalesReturnCancellation() {
+      const hub = getActiveHub();
+      const staffName = getActiveStaff()?.name || 'Logtech Admin';
+      const ordId = document.getElementById('srsOrderSelect')?.value || '';
+      const condition = document.getElementById('srsReturnCondition')?.value || 'GOOD_IN_STOCK';
+      const destWh = document.getElementById('srsReturnDestWh')?.value || 'WAREHOUSE1 (HUB)';
+      const reason = (document.getElementById('srsCancelReason')?.value || '').trim();
+      const srsNum = document.getElementById('srsAutoNumber')?.value || `SRS-${hub.id}-0001`;
+
+      if (!reason) return showToast('Enter Reason for Client Cancellation / Pull-Out.', 'error');
+      const ord = (hub.salesOrders || []).find(o => o.id === ordId);
+      if (!ord || ord.stage === 'CANCELLED') return showToast('Selected Sales Order is already cancelled.', 'error');
+
+      ord.stage = 'CANCELLED';
+      ord.cancelledAt = nowStamp();
+      ord.cancelReason = reason;
+      ord.returnDocRef = srsNum;
+
+      const isGood = condition === 'GOOD_IN_STOCK';
+      const targetWh = isGood ? destWh : 'QUARANTINE';
+      const targetStatus = isGood ? 'IN_STOCK' : 'DEFECTIVE';
+      const serialRec = (hub.serials || []).find(s => s.serial === ord.serial);
+      if (serialRec) {
+        serialRec.status = targetStatus;
+        serialRec.warehouse = targetWh;
+        serialRec.lastDocRef = srsNum;
+        serialRec.updatedAt = nowStamp();
+      } else {
+        hub.serials.push({
+          serial: ord.serial,
+          sku: ord.sku,
+          warehouse: targetWh,
+          status: targetStatus,
+          lastDocRef: srsNum,
+          updatedAt: nowStamp()
+        });
+      }
+
+      if (!isGood) {
+        hub.warrantyTickets.unshift({
+          cstNumber: srsNum,
+          ticketMode: 'SALES_RETURN_DAMAGED',
+          concernDate: todayIso(),
+          purchaseDate: (ord.timestamp || todayIso()).slice(0, 10),
+          clientName: `Cancelled Client (${ord.soNumber}/${ord.drNumber})`,
+          solarista: ord.solarista,
+          sku: ord.sku,
+          defectiveSerial: ord.serial,
+          replacementSerial: '',
+          defectReason: `Client Return Damaged: ${reason}`,
+          status: 'QUARANTINED'
+        });
+      }
+
+      const logEntry = {
+        timestamp: nowStamp(),
+        type: 'SALES_RETURN',
+        docRef: srsNum,
+        sku: ord.sku,
+        serial: ord.serial,
+        fromWh: `CANCELLED DR (${ord.soNumber}/${ord.drNumber})`,
+        toWh: `${targetWh} [${isGood ? 'GOOD STOCK' : 'QUARANTINE'}] — ${reason}`,
+        user: staffName
+      };
+      hub.logs.unshift(logEntry);
+      hub.srsCounter = (hub.srsCounter || 1) + 1;
+
+      const docObj = {
+        formType: 'SRS',
+        formCode: 'FRM-SRS-010',
+        docNumber: srsNum,
+        timestamp: nowStamp(),
+        routeSummary: `Cancelled ${ord.soNumber} / ${ord.drNumber} (${ord.solarista} • ${ord.mfiPartner}) -> ${targetWh} | Reason: ${reason}`,
+        itemsSummary: `${ord.sku}: ${ord.serial} (${isGood ? 'Returned to Stock' : 'Quarantined'})`,
+        preparedBy: staffName,
+        rows: [logEntry]
+      };
+      hub.documentArchive.unshift(docObj);
+
+      saveState();
+      closeSalesReturnModal();
+      renderAllViews();
+      openOfficialDocPreview(docObj);
+      showToast(`↩️ Posted Sales Return ${srsNum} & restored ${ord.serial} to ${targetWh}!`);
     }
 
     function getMedalBadge(units) {
@@ -3094,7 +3535,6 @@
       const roleLower = (staff?.role || '').toLowerCase();
       const canEditAnyTarget = roleLower.includes('logtech') || roleLower.includes('hub manager');
 
-      // Auto-sync any ACTIVE Solarista from Staff & 4-Tier Roles into this Hub's Scorecard
       if (!Array.isArray(hub.solaristas)) hub.solaristas = [];
       let syncedNew = false;
       (appState.staffMembers || []).forEach(st => {
@@ -3136,7 +3576,7 @@
       tbody.innerHTML = list.length === 0
         ? `<tr><td colspan="14" class="py-6 text-center text-gray-400">No Solaristas configured for ${hub.id} yet. Click "+ Add Solarista".</td></tr>`
         : list.map((s, idx) => {
-          const orders = (hub.salesOrders || []).filter(o => (o.solarista || '').toUpperCase() === (s.name || '').toUpperCase());
+          const orders = (hub.salesOrders || []).filter(o => o.stage !== 'CANCELLED' && (o.solarista || '').toUpperCase() === (s.name || '').toUpperCase());
           const actual = Number(s.actual || 0) + orders.filter(o => o.stage === 'COMPLETE').length;
           const soOnly = Number(s.soOnly || 0) + orders.filter(o => o.stage === 'SO_ONLY').length;
           const noaHand = Number(s.noaHand || 0) + orders.filter(o => o.stage === 'NOA_ON_HAND').length;
@@ -3307,7 +3747,7 @@
       else if (totalVariance >= 1) invScore = 4;
       else invScore = 5;
 
-      const orders = hub.salesOrders || [];
+      const orders = (hub.salesOrders || []).filter(o => o.stage !== 'CANCELLED');
       let within24Count = 0;
       orders.forEach(o => {
         const startMs = new Date(o.timestamp || Date.now()).getTime();
@@ -3407,9 +3847,9 @@
 
       const slaBody = document.getElementById('kpiDoSlaTableBody');
       if (slaBody) {
-        const orders = hub.salesOrders || [];
+        const orders = (hub.salesOrders || []).filter(o => o.stage !== 'CANCELLED');
         slaBody.innerHTML = orders.length === 0
-          ? `<tr><td colspan="7" class="py-5 text-center text-gray-400">No D.O. / NOA uploads logged for ${hub.id} yet.</td></tr>`
+          ? `<tr><td colspan="7" class="py-5 text-center text-gray-400">No active D.O. / NOA uploads logged for ${hub.id} yet.</td></tr>`
           : orders.map(o => {
             const startMs = new Date(o.timestamp || Date.now()).getTime();
             const endMs = o.stage === 'COMPLETE' && o.validatedAt ? new Date(o.validatedAt).getTime() : Date.now();
@@ -3494,33 +3934,32 @@
       const area = document.getElementById('whCountPrintableArea');
       if (!area) return;
       area.innerHTML = `
-        <div class="border-b-2 border-[#F58220] pb-4 mb-4 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-3">
-            <div class="px-2.5 py-1.5 rounded border border-gray-300 flex items-center gap-1.5">
-              <svg viewBox="0 0 120 120" class="w-6 h-6"><path d="M22 10 H48 V48 H64 V64 H48 V110 H22 Z" fill="#F58220"/><path d="M98 10 H72 V48 H56 V64 H72 V110 H98 Z" fill="#636466"/></svg>
-              <span class="font-black text-sm tracking-[0.2em] text-[#636466]">HYBRID</span>
+        <div style="border-bottom:4px solid #F58220;padding-bottom:12px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div style="padding:6px 10px;border-radius:6px;border:1px solid #D1D5DB;display:inline-flex;align-items:center;gap:6px;background:#FFF;">
+              <svg viewBox="0 0 120 120" width="24" height="24" style="width:24px;height:24px;flex-shrink:0;"><path d="M22 10 H48 V48 H64 V64 H48 V110 H22 Z" fill="#F58220"/><path d="M98 10 H72 V48 H56 V64 H72 V110 H98 Z" fill="#636466"/></svg>
+              <span style="font-weight:900;font-size:13px;letter-spacing:0.2em;color:#636466;">HYBRID</span>
             </div>
             <div>
-              <div class="text-base font-black text-gray-900">HYBRID SOCIAL SOLUTIONS INC.</div>
-              <div class="text-xs font-bold text-[#D96B0E]">BWICS PHYSICAL WAREHOUSE INVENTORY COUNT SHEET (QTY PER SKU ONLY)</div>
+              <div style="font-size:16px;font-weight:900;color:#111827;"><span style="color:#F58220;">HYBRID</span> SOCIAL SOLUTIONS INC.</div>
+              <div style="font-size:12px;font-weight:800;color:#D96B0E;">BWICS BRANCH WEEKLY INVENTORY COUNT SHEET (QTY PER SKU ONLY)</div>
             </div>
           </div>
-          <div class="text-right text-xs mono">
+          <div style="text-align:right;font-family:monospace;font-size:11px;line-height:1.45;">
             <div><strong>HUB:</strong> ${escapeHtml(hub.id)} (${escapeHtml(hub.regionGroup || 'SOLZ-A')})</div>
             <div><strong>WAREHOUSE:</strong> ${escapeHtml(targetWh)}</div>
             <div><strong>DATE:</strong> ${todayIso()}</div>
           </div>
         </div>
-
-        <table class="w-full text-left border-collapse border border-gray-400 text-xs">
+        <table class="w-full text-left border-collapse border border-gray-300 text-xs">
           <thead class="bg-[#1F2937] text-white uppercase text-[11px]">
             <tr>
-              <th class="border border-gray-400 py-2 px-3">SKU Code</th>
-              <th class="border border-gray-400 py-2 px-3">Item Description</th>
-              <th class="border border-gray-400 py-2 px-3 text-center">System Qty</th>
-              <th class="border border-gray-400 py-2 px-3 text-center">Actual Physical Count</th>
-              <th class="border border-gray-400 py-2 px-3 text-center">Variance</th>
-              <th class="border border-gray-400 py-2 px-3">Remarks</th>
+              <th class="border border-gray-300 py-2 px-3">SKU Code</th>
+              <th class="border border-gray-300 py-2 px-3">Item Description</th>
+              <th class="border border-gray-300 py-2 px-3 text-center">System Qty</th>
+              <th class="border border-gray-300 py-2 px-3 text-center">Actual Physical Count</th>
+              <th class="border border-gray-300 py-2 px-3 text-center">Variance</th>
+              <th class="border border-gray-300 py-2 px-3">Remarks</th>
             </tr>
           </thead>
           <tbody>
@@ -3533,37 +3972,104 @@
                   <td class="border border-gray-300 py-2 px-3 mono font-bold">${escapeHtml(sk.sku)}</td>
                   <td class="border border-gray-300 py-2 px-3">${escapeHtml(sk.name)}</td>
                   <td class="border border-gray-300 py-2 px-3 text-center mono font-bold">${sysQty}</td>
-                  <td class="border border-gray-300 py-1.5 px-3 text-center">
-                    <input type="number" value="${physVal}" onchange="updateBwicsCount('${escapeHtml(sk.sku)}', this.value)" placeholder="____" class="w-20 px-2 py-1 border border-gray-300 rounded text-center mono font-bold" />
+                  <td class="border border-gray-300 py-2 px-3 text-center">
+                    <input type="number" value="${escapeHtml(physVal)}" onchange="updateBwicsRowCount('${escapeHtml(sk.sku)}', this.value)" class="w-20 px-2 py-1 border border-gray-300 rounded text-center mono font-bold no-print" />
+                    <span class="hidden print:inline mono font-bold">${escapeHtml(physVal)}</span>
                   </td>
-                  <td class="border border-gray-300 py-2 px-3 text-center mono font-extrabold ${variance !== '' && variance !== 0 ? 'text-rose-600' : 'text-emerald-700'}">${variance}</td>
+                  <td class="border border-gray-300 py-2 px-3 text-center mono font-bold ${variance !== '' && variance !== 0 ? 'text-rose-600' : 'text-emerald-700'}">${variance}</td>
                   <td class="border border-gray-300 py-2 px-3"></td>
                 </tr>
               `;
             }).join('')}
           </tbody>
         </table>
-
-        <div class="grid grid-cols-3 gap-6 pt-10 text-xs text-center">
-          <div><div class="border-t border-gray-700 pt-1 font-bold">Counted By (Solarista / Custodian)</div></div>
-          <div><div class="border-t border-gray-700 pt-1 font-bold">Verified By (Hub Manager)</div></div>
-          <div><div class="border-t border-gray-700 pt-1 font-bold">Audited By (Regional / Area Logtech)</div></div>
+        <div style="display:flex;justify-content:space-between;margin-top:42px;font-size:11px;text-align:center;">
+          <div style="width:30%;border-top:1px solid #333;padding-top:4px;">Counted By: ${escapeHtml(getActiveStaff()?.name || 'Warehouse Custodian')}</div>
+          <div style="width:30%;border-top:1px solid #333;padding-top:4px;">Checked By (Hub Manager)</div>
+          <div style="width:30%;border-top:1px solid #333;padding-top:4px;">Verified By (Logtech Admin)</div>
         </div>
       `;
     }
 
-    function updateBwicsCount(skuCode, val) {
+    function updateBwicsRowCount(sku, val) {
       const hub = getActiveHub();
       if (!hub.bwicsCounts) hub.bwicsCounts = {};
-      if (val === '') delete hub.bwicsCounts[skuCode];
-      else hub.bwicsCounts[skuCode] = Number(val);
+      hub.bwicsCounts[sku] = val;
       saveState();
       renderWarehouseCountSheet();
       renderLogtechKpiTab();
     }
 
+    function triggerUniversalPrint(htmlContent, fallbackPdfFn) {
+      const sheet = document.getElementById('directOfficialPrintSheet');
+      if (sheet && htmlContent) {
+        sheet.innerHTML = htmlContent;
+        document.body.classList.add('printing-official-doc');
+      }
+
+      const cleanup = () => {
+        document.body.classList.remove('printing-official-doc');
+        window.removeEventListener('afterprint', cleanup);
+      };
+      window.addEventListener('afterprint', cleanup);
+
+      // 1. Try standalone print tab/window with crisp print CSS (no oversized SVG logos)
+      let popupWorked = false;
+      try {
+        const pw = window.open('', '_blank', 'width=920,height=720');
+        if (pw && pw.document) {
+          pw.document.open();
+          pw.document.write(`<!DOCTYPE html><html><head><title>HYBRID Print Form</title><style>
+            @page { size: auto; margin: 12mm; }
+            * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+            body { font-family: Arial, Helvetica, sans-serif; margin: 0; padding: 14px; background: #fff; color: #111; font-size: 12px; }
+            svg { width: 24px !important; height: 24px !important; max-width: 24px !important; max-height: 24px !important; display: inline-block; vertical-align: middle; }
+            table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+            th, td { border: 1px solid #888; padding: 6px 8px; font-size: 11.5px; }
+            th { background: #1F2937 !important; color: #fff !important; text-transform: uppercase; font-size: 10.5px; }
+            .mono { font-family: 'Courier New', monospace; }
+            .font-bold, .font-extrabold, .font-black { font-weight: 700; }
+            .text-center { text-align: center; }
+            .text-right { text-align: right; }
+            .text-left { text-align: left; }
+            @media print { .no-print { display: none !important; } body { padding: 0; } }
+          </style></head><body><div class="no-print" style="background:#18222F;color:#fff;padding:10px 16px;margin-bottom:14px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;"><span style="font-weight:bold;font-size:13px;">HYBRID SOCIAL SOLUTIONS INC. — Print Ready</span><button onclick="window.print()" style="background:#F58220;color:#fff;border:none;padding:7px 14px;border-radius:6px;font-weight:bold;cursor:pointer;">🖨️ Print Now</button></div>${htmlContent || document.getElementById('whCountPrintableArea')?.innerHTML || ''}<script>setTimeout(function(){window.focus();window.print();},250);<\/script></body></html>`);
+          pw.document.close();
+          popupWorked = true;
+          cleanup();
+        }
+      } catch (e) {}
+
+      // 2. Direct window.print() fallback
+      if (!popupWorked) {
+        setTimeout(() => {
+          try {
+            window.focus();
+            window.print();
+          } catch (err) {}
+          setTimeout(cleanup, 1200);
+        }, 120);
+      }
+
+      // 3. Notify user if inside a restricted sandbox iframe (like preview mode)
+      if (window.self !== window.top) {
+        showToast('💡 Tip: Kapag naka-Preview box, gamitin ang red "Download PDF" button o buksan sa GitHub link para mag-direct print.', 'warning');
+      }
+    }
+
     function printWarehouseCountSheet() {
-      window.print();
+      const area = document.getElementById('whCountPrintableArea');
+      if (!area) return;
+      // Clone printable HTML and replace input boxes with their typed values so print output is crisp
+      const clone = area.cloneNode(true);
+      clone.querySelectorAll('input').forEach(inp => {
+        const span = document.createElement('span');
+        span.style.fontFamily = 'monospace';
+        span.style.fontWeight = 'bold';
+        span.textContent = inp.value !== '' ? inp.value : '______';
+        inp.replaceWith(span);
+      });
+      triggerUniversalPrint(clone.innerHTML, downloadWarehouseCountPdf);
     }
 
     function downloadWarehouseCountPdf() {
@@ -3585,7 +4091,7 @@
         return [sk.sku, sk.name, String(sysQty), String(physVal), variance];
       });
       generateStyledFormPdfAndDownload({
-        formTitle: 'OFFICIAL DOCUMENT: BWICS PHYSICAL INVENTORY COUNT SHEET',
+        formTitle: 'OFFICIAL DOCUMENT: BWICS BRANCH WEEKLY INVENTORY COUNT SHEET',
         docNum: `BWICS-${hub.id}-${todayIso()}`,
         docDate: nowStamp(),
         routeText: `Hub: ${hub.id} (${hub.regionGroup || 'SOLZ-A'}) | Warehouse: ${targetWh} (Qty per SKU Only)`,
@@ -3731,8 +4237,8 @@
       const idx = (hub.documentArchive || []).findIndex(d => d.docNumber === docRef);
       if (idx >= 0) return openArchivedOfficialForm(idx);
       openOfficialDocPreview({
-        formType: docRef.startsWith('ICF') ? 'ICF' : docRef.startsWith('CST') ? 'CST' : docRef.startsWith('ISRIF') ? 'ISRIF' : docRef.startsWith('IWTF') ? 'IWTF' : 'RR',
-        formCode: docRef.startsWith('ICF') ? 'FRM-ICF-009' : docRef.startsWith('CST') ? 'FRM-SHOG-CST-002' : docRef.startsWith('ISRIF') ? 'FRM-ISRIF-008' : docRef.startsWith('IWTF') ? 'FRM-IWTF-006' : 'FRM-RR-014',
+        formType: docRef.startsWith('SRS') ? 'SRS' : docRef.startsWith('ICF') ? 'ICF' : docRef.startsWith('CST') ? 'CST' : docRef.startsWith('ISRIF') ? 'ISRIF' : docRef.startsWith('IWTF') ? 'IWTF' : 'RR',
+        formCode: docRef.startsWith('SRS') ? 'FRM-SRS-010' : docRef.startsWith('ICF') ? 'FRM-ICF-009' : docRef.startsWith('CST') ? 'FRM-SHOG-CST-002' : docRef.startsWith('ISRIF') ? 'FRM-ISRIF-008' : docRef.startsWith('IWTF') ? 'FRM-IWTF-006' : 'FRM-RR-014',
         docNumber: docRef,
         timestamp: nowStamp(),
         routeSummary: `WH-${hub.id}`,
@@ -3748,46 +4254,51 @@
       if (d) openOfficialDocPreview(d);
     }
 
+    function buildOfficialFormInnerHtml(doc) {
+      const rowsHtml = (doc.rows || []).map((r, i) => `
+        <tr>
+          <td style="border:1px solid #999;padding:6px;text-align:center;">${i + 1}</td>
+          <td style="border:1px solid #999;padding:6px;font-family:monospace;font-weight:bold;">${escapeHtml(r.sku)}</td>
+          <td style="border:1px solid #999;padding:6px;font-family:monospace;">${escapeHtml(r.serial)}</td>
+          <td style="border:1px solid #999;padding:6px;">${escapeHtml(r.fromWh)} -> ${escapeHtml(r.toWh)}</td>
+        </tr>
+      `).join('') || `<tr><td colspan="4" style="border:1px solid #999;padding:8px;">${escapeHtml(doc.itemsSummary)}</td></tr>`;
+
+      return `
+        <div style="font-family:Arial,sans-serif;padding:24px;color:#111;background:#FFF;">
+          <div style="border-bottom:4px solid #F58220;padding-bottom:12px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div style="font-size:18px;font-weight:900;color:#1F2937;"><span style="color:#F58220;">HYBRID</span> SOCIAL SOLUTIONS INC.</div>
+              <div style="font-size:13px;font-weight:bold;color:#D96B0E;">OFFICIAL DOCUMENT: ${escapeHtml(doc.formCode)}</div>
+            </div>
+            <div style="text-align:right;font-family:monospace;font-size:12px;">
+              <div><strong>DOC #:</strong> ${escapeHtml(doc.docNumber)}</div>
+              <div><strong>DATE:</strong> ${escapeHtml(doc.timestamp)}</div>
+            </div>
+          </div>
+          <div style="margin-bottom:14px;font-size:12px;"><strong>Route / Details:</strong> ${escapeHtml(doc.routeSummary)}</div>
+          <table style="width:100%;border-collapse:collapse;font-size:12px;">
+            <thead><tr style="background:#1F2937;color:#FFF;"><th style="border:1px solid #999;padding:6px;">#</th><th style="border:1px solid #999;padding:6px;">SKU</th><th style="border:1px solid #999;padding:6px;">Serial Number</th><th style="border:1px solid #999;padding:6px;">Movement Route</th></tr></thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+          <div style="display:flex;justify-content:space-between;margin-top:48px;font-size:12px;text-align:center;">
+            <div style="width:30%;border-top:1px solid #333;padding-top:4px;">Prepared By: ${escapeHtml(doc.preparedBy)}</div>
+            <div style="width:30%;border-top:1px solid #333;padding-top:4px;">Checked By (Hub Manager)</div>
+            <div style="width:30%;border-top:1px solid #333;padding-top:4px;">Approved By (Logtech Admin)</div>
+          </div>
+        </div>
+      `;
+    }
+
     function openOfficialDocPreview(doc) {
       currentOfficialDocData = doc;
       const modal = document.getElementById('officialDocModal');
       const title = document.getElementById('officialDocModalTitle');
       const iframe = document.getElementById('officialPrintIframe');
       if (title) title.textContent = `${doc.formCode} — ${doc.docNumber}`;
+      const innerBody = buildOfficialFormInnerHtml(doc);
       if (iframe) {
-        const rowsHtml = (doc.rows || []).map((r, i) => `
-          <tr>
-            <td style="border:1px solid #999;padding:6px;text-align:center;">${i + 1}</td>
-            <td style="border:1px solid #999;padding:6px;font-family:monospace;font-weight:bold;">${escapeHtml(r.sku)}</td>
-            <td style="border:1px solid #999;padding:6px;font-family:monospace;">${escapeHtml(r.serial)}</td>
-            <td style="border:1px solid #999;padding:6px;">${escapeHtml(r.fromWh)} -> ${escapeHtml(r.toWh)}</td>
-          </tr>
-        `).join('') || `<tr><td colspan="4" style="border:1px solid #999;padding:8px;">${escapeHtml(doc.itemsSummary)}</td></tr>`;
-
-        iframe.srcdoc = `
-          <!DOCTYPE html><html><body style="font-family:Arial,sans-serif;padding:24px;color:#111;">
-            <div style="border-bottom:4px solid #F58220;padding-bottom:12px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;">
-              <div>
-                <div style="font-size:18px;font-weight:900;color:#1F2937;"><span style="color:#F58220;">HYBRID</span> SOCIAL SOLUTIONS INC.</div>
-                <div style="font-size:13px;font-weight:bold;color:#D96B0E;">OFFICIAL DOCUMENT: ${escapeHtml(doc.formCode)}</div>
-              </div>
-              <div style="text-align:right;font-family:monospace;font-size:12px;">
-                <div><strong>DOC #:</strong> ${escapeHtml(doc.docNumber)}</div>
-                <div><strong>DATE:</strong> ${escapeHtml(doc.timestamp)}</div>
-              </div>
-            </div>
-            <div style="margin-bottom:14px;font-size:12px;"><strong>Route / Details:</strong> ${escapeHtml(doc.routeSummary)}</div>
-            <table style="width:100%;border-collapse:collapse;font-size:12px;">
-              <thead><tr style="background:#1F2937;color:#FFF;"><th style="border:1px solid #999;padding:6px;">#</th><th style="border:1px solid #999;padding:6px;">SKU</th><th style="border:1px solid #999;padding:6px;">Serial Number</th><th style="border:1px solid #999;padding:6px;">Movement Route</th></tr></thead>
-              <tbody>${rowsHtml}</tbody>
-            </table>
-            <div style="display:flex;justify-content:space-between;margin-top:48px;font-size:12px;text-align:center;">
-              <div style="width:30%;border-top:1px solid #333;padding-top:4px;">Prepared By: ${escapeHtml(doc.preparedBy)}</div>
-              <div style="width:30%;border-top:1px solid #333;padding-top:4px;">Checked By (Hub Manager)</div>
-              <div style="width:30%;border-top:1px solid #333;padding-top:4px;">Approved By (Logtech Admin)</div>
-            </div>
-          </body></html>
-        `;
+        iframe.srcdoc = `<!DOCTYPE html><html><body style="margin:0;background:#FFF;">${innerBody}</body></html>`;
       }
       if (modal) modal.classList.remove('hidden');
     }
@@ -3797,33 +4308,9 @@
     }
 
     function printOfficialIframe() {
-      const iframe = document.getElementById('officialPrintIframe');
-      const htmlContent = iframe?.srcdoc || '';
-      if (!htmlContent) return showToast('No form loaded to print.', 'warning');
-
-      // Primary: Open a clean standalone print window so PWA & mobile browsers never block iframe.print()
-      const printWin = window.open('', '_blank', 'width=900,height=700');
-      if (printWin) {
-        printWin.document.open();
-        printWin.document.write(
-          htmlContent.replace(
-            '</body>',
-            '<script>window.onload=function(){setTimeout(function(){window.focus();window.print();},200);};<\/script></body>'
-          )
-        );
-        printWin.document.close();
-        return;
-      }
-
-      // Fallback if popups are blocked: focus iframe directly and print
-      try {
-        if (iframe && iframe.contentWindow) {
-          iframe.contentWindow.focus();
-          iframe.contentWindow.print();
-        }
-      } catch (err) {
-        showToast('Please allow pop-ups or use Save / Download PDF (.pdf).', 'warning');
-      }
+      const doc = currentOfficialDocData;
+      if (!doc) return showToast('No form loaded to print.', 'warning');
+      triggerUniversalPrint(buildOfficialFormInnerHtml(doc), downloadOfficialDocAsPdf);
     }
 
     function generateStyledFormPdfAndDownload({ formTitle, docNum, docDate, routeText, columns, rows, preparedBy, fileName }) {
@@ -3851,7 +4338,6 @@
         if (ops.length > 0) pages.push(ops.join('\n'));
         ops = [];
 
-        // Brand Logo Header matching Print Preview exactly
         ops.push('0.961 0.510 0.125 rg 36 774 6 24 re f');
         ops.push('0.961 0.510 0.125 rg 42 784 4 4 re f');
         ops.push('0.388 0.392 0.400 rg 50 774 6 24 re f');
@@ -3861,18 +4347,14 @@
         ops.push('0.12 0.16 0.22 rg BT /F2 13 Tf 122 782 Td (SOCIAL SOLUTIONS INC.) Tj ET');
         ops.push(`0.851 0.420 0.055 rg BT /F2 9.5 Tf 36 762 Td (${esc(formTitle)}) Tj ET`);
 
-        // Right-aligned DOC # & DATE
         ops.push(`0.12 0.16 0.22 rg BT /F2 9 Tf 410 785 Td (DOC #: ${esc(docNum)}) Tj ET`);
         ops.push(`0.25 0.28 0.34 rg BT /F1 8.5 Tf 410 772 Td (DATE: ${esc(docDate || nowStamp())}) Tj ET`);
 
-        // Thick Orange Divider Line
         ops.push('0.961 0.510 0.125 rg 36 749 523 3.5 re f');
 
-        // Route / Details line
         ops.push(`0.12 0.15 0.20 rg BT /F2 9 Tf 36 732 Td (Route / Details: ) Tj ET`);
         ops.push(`0.18 0.21 0.26 rg BT /F1 9 Tf 112 732 Td (${esc(routeText)}) Tj ET`);
 
-        // Dark Slate Table Header Row (#1F2937)
         const thTop = 716;
         const thBot = thTop - headerHeight;
         ops.push(`0.122 0.161 0.216 rg ${tableLeft} ${thBot} ${tableWidth} ${headerHeight} re f`);
@@ -3903,7 +4385,6 @@
         const rTop = y;
         const rBot = rTop - rowHeight;
 
-        // White row cell background & full grid borders matching HTML print table
         ops.push(`1 1 1 rg ${tableLeft} ${rBot} ${tableWidth} ${rowHeight} re f`);
         ops.push(`0.55 0.58 0.62 RG 0.6 w ${tableLeft} ${rBot} ${tableWidth} ${rowHeight} re S`);
 
@@ -3928,7 +4409,6 @@
         y = rBot;
       });
 
-      // 3-Column Signature Footer matching Print Preview exact layout
       const sigLineY = Math.max(66, y - 46);
       const sigTextY = sigLineY - 12;
       const sigCols = [
@@ -4313,7 +4793,6 @@
       item.name = newName;
       item.unitPrice = newPrice;
 
-      // Cascade updated SKU code to existing serials, logs, and pending sales orders across all hubs
       if (oldSku !== newCode) {
         Object.values(appState.hubs || {}).forEach(h => {
           (h.serials || []).forEach(s => { if (s.sku === oldSku) s.sku = newCode; });
@@ -4329,6 +4808,20 @@
       saveState();
       renderAllViews();
       showToast(`Updated ${newCode} — ₱${newPrice.toLocaleString()}!`);
+    }
+
+    function addNewMfiPartner() {
+      const hub = getActiveHub();
+      const inp = document.getElementById('newMfiPartnerInput');
+      const val = (inp?.value || '').trim().toUpperCase();
+      if (!val) return showToast('Enter MFI Partner Name.', 'error');
+      if (!hub.mfiPartners) hub.mfiPartners = [...DEFAULT_MFI_PARTNERS];
+      if (!hub.mfiPartners.includes(val)) hub.mfiPartners.push(val);
+      inp.value = '';
+      saveState();
+      renderHubsConfigTab();
+      renderAllViews();
+      showToast(`Added MFI Partner: ${val}`);
     }
 
     function removeMfiPartner(idx) {
@@ -5063,6 +5556,7 @@
         h.bwicsCounts = {};
         h.rrCounter = 1;
         h.icfCounter = 1;
+        h.srsCounter = 1;
       });
       saveState();
       closeFreshStartModal();
@@ -5098,8 +5592,8 @@
       hubops: 'LogTech Hub Receiving (RR #) & Inter-Region IWTF',
       matrix: 'Warehouse Inventory Matrix (By SKU & Serial)',
       serials: 'Serialized Unit Master Registry',
-      stockout: 'Stock Outbound (DR / Sales, ISRIF & IWTF)',
-      salesdo: 'Sales & D.O. / NOA Validation Queue (24-Hr SLA)',
+      stockout: 'Stock Outbound (DR / Sales, ISRIF & Sales Return SRS)',
+      salesdo: 'Sales, D.O. / NOA Validation & Client Cancellation Returns',
       solarista: 'Solarista Performance & Monthly Quota Scorecard',
       logtechkpi: 'Logtech Performance KPI Scorecard (1–5 Rating)',
       whcount: 'BWICS Physical Warehouse Count Sheet (Qty Only)',
@@ -5224,16 +5718,26 @@
       addLine('2. LogTech Hub Ops: Stock IN (Hub RR #) sa Main Hub (WH1) at Two-Step Inter-Region IWTF.');
       addLine('3. Warehouse Matrix: Remaining units & serial numbers per SKU and per Warehouse (1-tap copy).');
       addLine('4. Serial Master: Master registry ng bawat serial number, location, status, at CSV export.');
-      addLine('5. Stock Out (3-Type): DR / Sales Delivery, ISRIF (Transfer / Marketing Donation / Demo), at IWTF.');
+      addLine('5. Stock Out (3-Type): DR / Sales Delivery, ISRIF (Transfer / Marketing Donation / Demo), at Sales Return (SRS).');
       addLine('6. Solarista Audit: Manual Target (T) input, Actual Delivered (A), Pending NOA, at Medals.');
       addLine('7. Scans & Reports: Immutable audit log, reprint forms, at Logtech Serial Correction (ICF #).');
       addLine('8. Master Setup: Region -> Hub -> Warehouse setup, SKUs, Google Sheets Sync URL, at Security PIN.');
       y -= 8;
       addLine('4-TIER ROLE WORKFLOWS & LOGTECH KPI (1 TO 5 RATING):', true);
-      addLine('* Solarista (Tier 4): Encode DR/Sales, ISRIF, 2-Yr Warranty CST, BWICS Count, at sariling Target (T).');
+      addLine('* Solarista (Tier 4): Encode DR/Sales, Sales Return (SRS #), ISRIF, 2-Yr Warranty CST, at sariling Target (T).');
       addLine('* Hub Manager (Tier 3): Validate D.O./NOA uploads at mag-encode ng monthly Target (T) ng team.');
       addLine('* Regional & Area Logtech (Tier 1 & 2): Hub RR # Receiving, IWTF Confirmation, Recondition & ICF #.');
       addLine('* Logtech KPI (1-5): 50% Inventory Accuracy (0 variance + On-Time = 5) + 50% D.O. Validation <= 24h.');
+      y -= 8;
+      addLine('OFFICIAL FORM ABBREVIATIONS & DOCUMENT CODES GUIDE:', true);
+      addLine('* RR # (FRM-RR-014): Receiving Report - Hub-first stock receiving sa WAREHOUSE1 (HUB).');
+      addLine('* ISRIF (FRM-ISRIF-008): Internal Stock Requisition & Issuance Form (Transfer / Donation / Demo).');
+      addLine('* IWTF (FRM-IWTF-006): Inter-Warehouse Transfer Form (Two-Step Inter-Region Hub Transfer).');
+      addLine('* SRS (FRM-SRS-010): Sales Return / Pull-Out Slip (Client Cancelled DR/Sales Return to Stock).');
+      addLine('* CST (FRM-SHOG-CST-002): Customer Service Ticket (2-Year Warranty Replacement or Repair).');
+      addLine('* ICF # (FRM-ICF-009): Inventory Correction Form (Admin PIN serial/SKU adjustment).');
+      addLine('* BWICS: Branch Weekly Inventory Count Sheet (Qty per SKU Physical Count Sheet).');
+      addLine('* S.O. / DR / D.O. / NOA / MFI: Sales Order, Delivery Receipt, Delivery Order, Notice of Approval, MFI.');
 
       pages.push(ops.join('\n'));
       let pdf = '%PDF-1.4\n';
