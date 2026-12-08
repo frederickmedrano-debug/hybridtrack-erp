@@ -4439,12 +4439,23 @@
 
       const rowsHtml = (doc.rows || []).map((r, i) => `
         <tr>
-          <td style="border:1px solid #999;padding:6px;text-align:center;">${i + 1}</td>
+          <td style="border:1px solid #999;padding:6px;text-align:center;font-weight:bold;">1</td>
           <td style="border:1px solid #999;padding:6px;font-family:monospace;font-weight:bold;">${escapeHtml(r.sku)}</td>
           <td style="border:1px solid #999;padding:6px;font-family:monospace;">${escapeHtml(r.serial)}</td>
-          <td style="border:1px solid #999;padding:6px;">${escapeHtml(r.fromWh)} -> ${escapeHtml(r.toWh)}</td>
+          <td style="border:1px solid #999;padding:6px;">${escapeHtml(r.fromWh)}</td>
+          <td style="border:1px solid #999;padding:6px;">${escapeHtml(r.toWh)}</td>
         </tr>
-      `).join('') || `<tr><td colspan="4" style="border:1px solid #999;padding:8px;">${escapeHtml(doc.itemsSummary)}</td></tr>`;
+      `).join('') || `<tr><td colspan="5" style="border:1px solid #999;padding:8px;">${escapeHtml(doc.itemsSummary)}</td></tr>`;
+
+      const totalQtyCount = Array.isArray(doc.rows) ? doc.rows.length : 0;
+      const totalFooterHtml = totalQtyCount > 0 ? `
+        <tfoot>
+          <tr style="background:#F3F4F6;font-weight:bold;">
+            <td style="border:1px solid #999;padding:6px;text-align:center;">${totalQtyCount}</td>
+            <td colspan="4" style="border:1px solid #999;padding:6px;">TOTAL QUANTITY TRANSFERRED / ISSUED: ${totalQtyCount} UNIT(S)</td>
+          </tr>
+        </tfoot>
+      ` : '';
 
       const showClientStub = doc.formType === 'SRS' || doc.formType === 'ISRIF';
       const clientStubHtml = showClientStub ? `
@@ -4484,8 +4495,9 @@
           </div>
           <div style="margin-bottom:12px;font-size:11.5px;"><strong>Route / Details:</strong> ${escapeHtml(doc.routeSummary)}</div>
           <table style="width:100%;border-collapse:collapse;font-size:11.5px;">
-            <thead><tr style="background:#1F2937;color:#FFF;"><th style="border:1px solid #999;padding:6px;">#</th><th style="border:1px solid #999;padding:6px;">SKU</th><th style="border:1px solid #999;padding:6px;">Serial Number</th><th style="border:1px solid #999;padding:6px;">Movement Route</th></tr></thead>
+            <thead><tr style="background:#1F2937;color:#FFF;"><th style="border:1px solid #999;padding:6px;width:48px;text-align:center;">QTY</th><th style="border:1px solid #999;padding:6px;">SKU CODE</th><th style="border:1px solid #999;padding:6px;">SERIAL NUMBER</th><th style="border:1px solid #999;padding:6px;">FROM</th><th style="border:1px solid #999;padding:6px;">TO</th></tr></thead>
             <tbody>${rowsHtml}</tbody>
+            ${totalFooterHtml}
           </table>
           <div style="display:flex;justify-content:space-between;margin-top:38px;font-size:11px;text-align:center;">
             <div style="width:30%;border-top:1px solid #333;padding-top:4px;">Prepared By: ${escapeHtml(doc.preparedBy)}</div>
@@ -4744,14 +4756,15 @@
       }
 
       const columns = [
-        { label: '#', w: 32, align: 'center', mono: false },
-        { label: 'SKU', w: 128, align: 'left', mono: true },
-        { label: 'Serial Number', w: 145, align: 'left', mono: true },
-        { label: 'Movement Route', w: 218, align: 'left', mono: false }
+        { label: 'QTY', w: 36, align: 'center', mono: true },
+        { label: 'SKU CODE', w: 105, align: 'left', mono: true },
+        { label: 'SERIAL NUMBER', w: 132, align: 'left', mono: true },
+        { label: 'FROM', w: 125, align: 'left', mono: false },
+        { label: 'TO', w: 125, align: 'left', mono: false }
       ];
       const tableRows = (Array.isArray(doc.rows) && doc.rows.length > 0)
-        ? doc.rows.map((r, idx) => [String(idx + 1), r.sku || '', r.serial || '', `${r.fromWh || ''} -> ${r.toWh || ''}`])
-        : [['1', '-', doc.itemsSummary || '', doc.routeSummary || '']];
+        ? doc.rows.map(r => ['1', r.sku || '', r.serial || '', r.fromWh || '', r.toWh || ''])
+        : [['1', '-', doc.itemsSummary || '', doc.routeSummary || '', '-']];
 
       const stubLines = (doc.formType === 'SRS' || doc.formType === 'ISRIF')
         ? [
