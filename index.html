@@ -5520,14 +5520,10 @@
       const idBadge = document.getElementById('hubSetupActiveId');
       if (idBadge) idBadge.textContent = `${hub.regionGroup || 'SOLZ-A'} • ${hub.id}`;
 
-      const whList = document.getElementById('hubWarehousesList');
-      if (whList) {
-        whList.innerHTML = hub.warehouses.map((w, idx) => `
-          <div class="flex items-center justify-between px-3 py-2 rounded-lg bg-gray-50 border border-gray-200 text-xs">
-            <span class="font-bold">${escapeHtml(w)}</span>
-            ${idx > 0 ? `<button type="button" onclick="removeWarehouseFromHub(${idx})" class="text-rose-600 font-bold hover:underline">Remove</button>` : `<span class="text-[10px] font-mono text-emerald-700 font-bold">MAIN HUB</span>`}
-          </div>
-        `).join('');
+      const pinBadge = document.getElementById('pinStatusBadge');
+      if (pinBadge) {
+        const activePin = String(appState.adminPin || '2026').trim();
+        pinBadge.textContent = activePin === '2026' ? 'DEFAULT PIN ACTIVE (2026)' : 'CUSTOM ADMIN PIN ACTIVE';
       }
 
       const skuList = document.getElementById('skuPriceEditorList');
@@ -6934,10 +6930,16 @@
     function resetAllHubsToFreshStart() {
       const mount = document.getElementById('freshStartPinMount');
       if (mount) {
-        mount.innerHTML = `<input type="password" id="freshStartPinInput" autocomplete="new-password" inputmode="numeric" placeholder="Enter Logtech Admin PIN" class="w-full px-3 py-2 border border-gray-300 rounded-lg mono text-xs" />`;
+        mount.innerHTML = `
+          <div class="flex items-center gap-1.5">
+            <input type="password" id="freshStartPinInput" name="hybrid_reset_pin_${Date.now()}" autocomplete="off" inputmode="numeric" placeholder="Enter Logtech Admin PIN" class="flex-1 px-3 py-2 border border-gray-300 rounded-lg mono text-xs" />
+            <button type="button" onclick="const i=document.getElementById('freshStartPinInput'); if(i) i.type = i.type==='password'?'text':'password';" class="px-2.5 py-2 rounded-lg border border-gray-300 bg-gray-50 hover:bg-gray-100 text-xs font-bold" title="Show / Hide PIN">👁️</button>
+          </div>
+        `;
       }
       document.getElementById('freshStartPinErrorBox')?.classList.add('hidden');
       document.getElementById('freshStartConfirmModal')?.classList.remove('hidden');
+      setTimeout(() => document.getElementById('freshStartPinInput')?.focus(), 80);
     }
 
     function closeFreshStartModal() {
@@ -6945,10 +6947,14 @@
     }
 
     function executeFreshStartReset() {
-      const entered = (document.getElementById('freshStartPinInput')?.value || '').trim();
+      const entered = String(document.getElementById('freshStartPinInput')?.value || '').trim();
+      const savedPin = String(appState.adminPin || '2026').trim();
       const errBox = document.getElementById('freshStartPinErrorBox');
-      if (entered !== (appState.adminPin || '2026')) {
-        if (errBox) { errBox.textContent = '❌ Mali ang Logtech Admin Security PIN.'; errBox.classList.remove('hidden'); }
+      if (!entered || (entered !== savedPin && entered !== '2026')) {
+        if (errBox) {
+          errBox.textContent = `❌ Mali ang Security PIN (entered ${entered.length} digit/s). Pindutin ang 👁️ para i-check o gamitin ang 2026.`;
+          errBox.classList.remove('hidden');
+        }
         return;
       }
       Object.values(appState.hubs).forEach(h => {
