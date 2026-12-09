@@ -1907,6 +1907,188 @@
     </div>
   </div>
 
+  <!-- ===================================================================== -->
+  <!-- MODAL 15: FRESH START / RESET DEMO TO 0 BASELINE (PIN PROTECTED)      -->
+  <!-- ===================================================================== -->
+  <div id="freshStartConfirmModal" class="fixed inset-0 bg-black/70 backdrop-blur-xs z-[85] hidden flex items-center justify-center p-3 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-gray-200 overflow-hidden">
+      <div class="px-5 py-3.5 bg-rose-900 text-white flex items-center justify-between border-b-4 border-[#F58220]">
+        <div>
+          <h3 class="text-sm font-bold">↻ Reset Demo / Fresh Start (0 Baseline)</h3>
+          <p class="text-[11px] text-rose-200">Burahin lahat ng sample testing records across all Regional Hubs</p>
+        </div>
+        <button type="button" onclick="closeFreshStartModal()" class="text-rose-200 hover:text-white font-bold px-2">✕</button>
+      </div>
+      <div class="p-5 space-y-3 text-xs">
+        <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-950 leading-relaxed">
+          <strong>⚠️ Babala:</strong> Aalisin nito ang lahat ng sample/testing <strong>Serials, Sales/DR, ISRIF, IWTF, Warranty Tickets, at Logs</strong> sa lahat ng hubs (<code>QUEZON4, RIZAL1, RIZAL2, LAGUNA1, LAGUNA2</code>) pero mananatili ang iyong Hubs, Staff, at SKUs.
+        </div>
+        <div>
+          <label class="block font-bold text-gray-800 mb-1">Enter Logtech Admin Security PIN (Default: 2026) *</label>
+          <div id="freshStartPinMount"></div>
+          <div id="freshStartPinErrorBox" class="hidden mt-1.5 text-[11px] font-bold text-rose-700"></div>
+        </div>
+        <label class="flex items-center gap-2 font-semibold text-gray-700 cursor-pointer">
+          <input type="checkbox" id="freshStartOpenDashChk" checked />
+          <span>Buksan agad ang Dashboard pagkatapos mag-reset</span>
+        </label>
+      </div>
+      <div class="px-5 py-3 bg-gray-50 border-t border-gray-200 flex justify-end gap-2">
+        <button type="button" onclick="closeFreshStartModal()" class="px-4 py-2 rounded-lg border border-gray-300 bg-white text-xs font-semibold">Cancel</button>
+        <button type="button" onclick="executeFreshStartReset()" class="px-4 py-2 rounded-lg bg-rose-700 hover:bg-rose-800 text-white text-xs font-extrabold">
+          ✓ Confirm Fresh Start (0 Baseline)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 16: LOGTECH SERIAL & INVENTORY CORRECTION (FRM-ICF-009)         -->
+  <!-- ===================================================================== -->
+  <div id="correctionModal" class="fixed inset-0 bg-black/65 backdrop-blur-xs z-[72] hidden flex items-center justify-center p-3 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-gray-200 overflow-hidden">
+      <div class="px-5 py-3.5 bg-[#18222F] text-white flex items-center justify-between border-b-4 border-[#F58220]">
+        <div>
+          <h3 class="text-sm font-bold">🛠️ Logtech Inventory Correction (FRM-ICF-009)</h3>
+          <p class="text-[11px] text-orange-300">Requires Logtech Admin Security PIN</p>
+        </div>
+        <button type="button" onclick="closeSerialCorrectionModal()" class="text-gray-300 hover:text-white font-bold px-2">✕</button>
+      </div>
+      <div class="p-5 space-y-3 text-xs">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-bold text-gray-700 mb-1">Auto ICF Form #</label>
+            <input type="text" id="corrIcfNumber" readonly class="w-full px-3 py-1.5 border border-gray-300 rounded-lg bg-gray-100 font-extrabold mono" />
+          </div>
+          <div>
+            <label class="block font-bold text-gray-700 mb-1">Correction Action *</label>
+            <select id="corrActionType" onchange="toggleCorrectionFields()" class="w-full px-2.5 py-1.5 border border-gray-300 rounded-lg bg-white font-semibold">
+              <option value="EDIT_SERIAL">1. Fix Typo in Serial #</option>
+              <option value="EDIT_SKU">2. Change Wrong SKU Code</option>
+              <option value="VOID_SERIAL">3. Void / Delete Erroneous Serial</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-gray-700 mb-1">Select Target Serial Number *</label>
+          <select id="corrTargetSerialSelect" onchange="onSelectTargetSerialForCorrection()" class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white mono font-bold"></select>
+        </div>
+        <div id="corrNewSerialWrapper">
+          <label class="block font-bold text-emerald-800 mb-1">Corrected Serial Number *</label>
+          <input type="text" id="corrNewSerialInput" class="w-full px-3 py-2 border border-emerald-300 rounded-lg bg-white uppercase mono font-bold" />
+        </div>
+        <div id="corrNewSkuWrapper" class="hidden">
+          <label class="block font-bold text-indigo-800 mb-1">Corrected SKU Model *</label>
+          <select id="corrNewSkuSelect" class="w-full px-3 py-2 border border-indigo-300 rounded-lg bg-white font-semibold"></select>
+        </div>
+        <div>
+          <label class="block font-bold text-gray-700 mb-1">Audit Reason / Remarks *</label>
+          <input type="text" id="corrReasonInput" placeholder="e.g., Encoded wrong digit on Stock-IN / Box mismatch" class="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+        </div>
+        <div>
+          <label class="block font-bold text-rose-800 mb-1">Logtech Admin Security PIN *</label>
+          <input type="password" id="corrAdminPin" inputmode="numeric" placeholder="Enter PIN (Default: 2026)" class="w-full px-3 py-2 border border-rose-300 rounded-lg mono" />
+        </div>
+      </div>
+      <div class="px-5 py-3 bg-gray-50 border-t border-gray-200 flex justify-end gap-2">
+        <button type="button" onclick="closeSerialCorrectionModal()" class="px-4 py-2 rounded-lg border border-gray-300 bg-white text-xs font-semibold">Cancel</button>
+        <button type="button" onclick="submitSerialCorrection()" class="px-4 py-2 rounded-lg bg-[#F58220] hover:bg-[#D96B0E] text-white text-xs font-extrabold">✓ Post ICF &amp; Generate Form</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 17: ADD / EDIT SOLARISTA TARGET MODAL                           -->
+  <!-- ===================================================================== -->
+  <div id="solaristaModal" class="fixed inset-0 bg-black/60 z-[72] hidden flex items-center justify-center p-3 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-gray-200 overflow-hidden">
+      <div class="px-5 py-3.5 bg-[#1F2937] text-white flex items-center justify-between">
+        <h3 id="solaristaModalTitle" class="text-sm font-bold">Solarista Monthly Target</h3>
+        <button type="button" onclick="closeSolaristaModal()" class="text-gray-300 hover:text-white font-bold">✕</button>
+      </div>
+      <div class="p-5 space-y-3 text-xs">
+        <input type="hidden" id="editSolaristaIndex" value="-1" />
+        <div>
+          <label class="block font-bold text-gray-700 mb-1">Solarista Full Name *</label>
+          <input type="text" id="solModalName" class="w-full px-3 py-2 border border-gray-300 rounded-lg uppercase font-bold" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-bold text-gray-700 mb-1">Monthly Target (T)</label>
+            <input type="number" id="solModalTarget" class="w-full px-3 py-2 border border-gray-300 rounded-lg mono font-bold" />
+          </div>
+          <div>
+            <label class="block font-bold text-gray-700 mb-1">Opening Actual (A)</label>
+            <input type="number" id="solModalActual" class="w-full px-3 py-2 border border-gray-300 rounded-lg mono" />
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block font-bold text-gray-700 mb-1">SO Only</label>
+            <input type="number" id="solModalSoOnly" class="w-full px-2.5 py-1.5 border border-gray-300 rounded-lg mono" />
+          </div>
+          <div>
+            <label class="block font-bold text-gray-700 mb-1">NOA Hand</label>
+            <input type="number" id="solModalNoaHand" class="w-full px-2.5 py-1.5 border border-gray-300 rounded-lg mono" />
+          </div>
+          <div>
+            <label class="block font-bold text-gray-700 mb-1">Wait NOA</label>
+            <input type="number" id="solModalWaitNoa" class="w-full px-2.5 py-1.5 border border-gray-300 rounded-lg mono" />
+          </div>
+        </div>
+      </div>
+      <div class="px-5 py-3 bg-gray-50 border-t border-gray-200 flex justify-end gap-2">
+        <button type="button" onclick="closeSolaristaModal()" class="px-4 py-2 rounded-lg border border-gray-300 bg-white text-xs font-semibold">Cancel</button>
+        <button type="button" onclick="saveSolaristaRecord()" class="px-4 py-2 rounded-lg bg-[#F58220] text-white text-xs font-extrabold">Save Target</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 18: EMBEDDED USER MANUAL & PICTURE GUIDE MODAL                  -->
+  <!-- ===================================================================== -->
+  <div id="embeddedManualModal" class="fixed inset-0 bg-black/75 z-[76] hidden flex items-center justify-center p-2 sm:p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-4xl w-full shadow-2xl border border-gray-200 overflow-hidden flex flex-col max-h-[92vh]">
+      <div class="px-4 py-3 bg-[#18222F] text-white flex flex-wrap items-center justify-between gap-2 border-b-4 border-[#F58220]">
+        <div>
+          <h3 class="text-sm font-bold">📖 HybridTrack ERP — User Manual &amp; Picture Guide</h3>
+          <p class="text-[11px] text-orange-300">Installation (CP / Laptop), 4-Tier Roles, Forms &amp; KPI Guide</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="downloadEmbeddedIllustratedPdf()" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold">📄 Download Manual PDF</button>
+          <button type="button" onclick="closeEmbeddedUserManualModal()" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-bold">✕</button>
+        </div>
+      </div>
+      <div class="p-4 sm:p-6 overflow-y-auto custom-scroll space-y-4 text-xs text-gray-800">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1">
+            <div class="font-extrabold text-emerald-900">📱 Android (Chrome)</div>
+            <p>Buksan ang GitHub Pages link → pindutin ang <strong>⋮ (3 dots)</strong> sa itaas → piliin ang <strong>Add to Home screen → Install</strong>.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-blue-50 border border-blue-200 space-y-1">
+            <div class="font-extrabold text-blue-900">🍎 iPhone / iPad (Safari)</div>
+            <p>Buksan sa <strong>Safari</strong> → i-tap ang <strong>Share (↑)</strong> sa ibaba → piliin ang <strong>Add to Home Screen → Add</strong>.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-orange-50 border border-orange-200 space-y-1">
+            <div class="font-extrabold text-[#D96B0E]">💻 Laptop / Desktop</div>
+            <p>Buksan sa <strong>Chrome o Edge</strong> → i-click ang <strong>Install App (⬇)</strong> sa address bar para maging standalone desktop app.</p>
+          </div>
+        </div>
+        <div class="p-4 rounded-xl bg-gray-50 border border-gray-200 space-y-1.5">
+          <div class="font-extrabold text-gray-900">📋 Official Forms &amp; Role Access Summary</div>
+          <ul class="list-disc pl-5 space-y-1 text-gray-700">
+            <li><strong>FRM-RR-014 (RR #):</strong> Main Hub Stock Receiving &amp; IWTF Receipt Confirmation.</li>
+            <li><strong>FRM-ISRIF-008 (ISRIF):</strong> Warehouse-to-Warehouse Transfer (with Receiver Inspection), Marketing Donation, o Demo Unit.</li>
+            <li><strong>FRM-IWTF-006 (IWTF):</strong> Inter-Region Hub Transfer (Two-Step Transit → Receiver Confirm).</li>
+            <li><strong>FRM-WRC-001 (WRC #):</strong> Auto-generated 2-Year Warranty Registration Card bawat DR / Sales delivery.</li>
+            <li><strong>FRM-SRS-010 (SRS #):</strong> Client Sales Return / Pull-Out Slip kapag nag-cancel ang client.</li>
+            <li><strong>FRM-SHOG-CST-002 (CST #) &amp; FRM-REC-012 (REC #):</strong> 2-Year Warranty Replacement / Repair Ticket at Unit Recondition QA Certificate.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <datalist id="solaristaDatalist"></datalist>
   <datalist id="mfiDatalist"></datalist>
 
@@ -6776,11 +6958,13 @@
         h.warrantyTickets = [];
         h.incomingIwtfQueue = [];
         h.incomingIsrifQueue = [];
+        h.transferReceiptsAndAlerts = [];
         h.documentArchive = [];
         h.bwicsCounts = {};
         h.rrCounter = 1;
         h.icfCounter = 1;
         h.srsCounter = 1;
+        h.recCounter = 1;
       });
       saveState();
       closeFreshStartModal();
