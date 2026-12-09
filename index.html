@@ -2569,97 +2569,60 @@
       if (!box) return;
       const ch = document.getElementById('chatChannelSelect')?.value || 'ALL_LUZON';
       const hub = getActiveHub();
+      const staff = getActiveStaff();
+      const isAdmin = isLogtechAdmin();
       const msgs = (appState.teamChatMessages || []).filter(m => ch === 'ALL_LUZON' || m.hubId === hub.id);
 
       box.innerHTML = msgs.length === 0
         ? `<div class="text-center text-gray-400 text-xs py-8">No messages in this channel yet.</div>`
-        : msgs.map(m => `
-          <div class="p-3 rounded-xl bg-white border border-gray-200 shadow-2xs space-y-1">
-            <div class="flex items-center justify-between gap-2 text-[10px]">
-              <span class="font-extrabold text-gray-900">${escapeHtml(m.senderName)} <span class="text-[#D96B0E] font-mono">[${escapeHtml(m.hubId || 'HUB')}]</span></span>
-              <span class="font-mono text-gray-400">${escapeHtml(m.timestamp)}</span>
+        : msgs.map(m => {
+          const isOwnMsg = staff && (
+            (m.senderEmail && staff.email && m.senderEmail.toLowerCase() === staff.email.toLowerCase()) ||
+            (m.senderName && staff.name && m.senderName.toLowerCase() === staff.name.toLowerCase())
+          );
+          const canDelete = isAdmin || isOwnMsg;
+          return `
+            <div class="p-3 rounded-xl bg-white border border-gray-200 shadow-2xs space-y-1">
+              <div class="flex items-center justify-between gap-2 text-[10px]">
+                <span class="font-extrabold text-gray-900 truncate">${escapeHtml(m.senderName)} <span class="text-[#D96B0E] font-mono">[${escapeHtml(m.hubId || 'HUB')}]</span></span>
+                <div class="flex items-center gap-1.5 flex-shrink-0">
+                  <span class="font-mono text-gray-400">${escapeHtml(m.timestamp)}</span>
+                  ${canDelete ? `<button type="button" onclick="deleteSingleChatMessage('${escapeHtml(m.id)}')" title="Delete Message" class="px-1.5 py-0.5 rounded bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white font-bold transition">🗑️</button>` : ''}
+                </div>
+              </div>
+              <div class="text-xs text-gray-800 leading-relaxed break-words">${escapeHtml(m.text)}</div>
             </div>
-            <div class="text-xs text-gray-800 leading-relaxed">${escapeHtml(m.text)}</div>
-          </div>
-        `).join('');
+          `;
+        }).join('');
       box.scrollTop = box.scrollHeight;
     }
 
-    function pushMessageToFirebaseRtdb(msgObj) {
-      const fbBase = getFirebaseRtdbBaseUrl();
-      if (!fbBase || !msgObj || !msgObj.id) return;
-      fetch(`${fbBase}/teamChatMessages/${encodeURIComponent(msgObj.id)}.json`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(msgObj)
-      }).then(() => {
-        const st = document.getElementById('chatCloudSyncStatus');
-        if (st) st.textContent = 'Firebase Live ✓';
-      }).catch(() => {});
-    }
-
-    function sendTeamChatMessage() {
-      const inp = document.getElementById('teamChatInput');
-      const text = (inp?.value || '').trim();
-      if (!text) return;
-      const staff = getActiveStaff();
-      const hub = getActiveHub();
-      const ch = document.getElementById('chatChannelSelect')?.value || 'ALL_LUZON';
-      const tag = document.getElementById('chatTagSelect')?.value || 'GENERAL';
-
-      const msgObj = {
-        id: 'MSG-' + Date.now() + '-' + Math.floor(Math.random() * 999),
-        timestamp: nowStamp(),
-        channel: ch,
-        hubId: hub.id,
-        tag,
-        senderName: staff?.name || 'Staff',
-        senderEmail: staff?.email || '',
-        text
-      };
-      appState.teamChatMessages.push(msgObj);
-      inp.value = '';
-      saveState();
-      renderTeamChatMessages();
-
-      // 1. Primary Instant Sync: Firebase Realtime Database (100% Mobile & Desktop CORS-safe)
-      pushMessageToFirebaseRtdb(msgObj);
-
-      // 2. Secondary Mirror: Google Sheets Apps Script (if configured)
-      const url = getActiveChatSyncUrl();
-      if (url) {
-        try {
-          fetch(url, {
-            method: 'POST',
-            mode: 'no-cors',
-            redirect: 'follow',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'POST_CHAT', message: msgObj })
-          }).catch(() => {});
-        } catch (e) {}
-      }
-    }
-
-    function clearTeamChatHistory() {
-      if (!isLogtechAdmin()) return showToast('Only Logtech Admin can clear chat history.', 'error');
-      openConfirmModal('Clear Team Chat History', 'Clear all Team Chat messages across Firebase Cloud & this device?', () => {
-        appState.teamChatMessages = [];
+    function deleteSingleChatMessage(msgId) {
+      if (!msgId) return;
+      openConfirmModal('Delete Chat Message', 'Burahin ang mensaheng ito sa Team Chat (CP at Laptop)?', () => {
+        appState.teamChatMessages = (appState.teamChatMessages || []).filter(m => m.id !== msgId);
+        if (!Array.isArray(appState.deletedChatIds)) appState.deletedChatIds = [];
+        if (!appState.deletedChatIds.includes(msgId)) appState.deletedChatIds.push(msgId);
         saveState();
         renderTeamChatMessages();
+
         const fbBase = getFirebaseRtdbBaseUrl();
         if (fbBase) {
-          fetch(`${fbBase}/teamChatMessages.json`, { method: 'DELETE' }).catch(() => {});
+          fetch(`${fbBase}/teamChatMessages/${encodeURIComponent(msgId)}.json`, {
+            method: 'DELETE'
+          }).catch(() => {});
         }
-        showToast('Team Chat history cleared.');
+        showToast('Message deleted!');
       });
     }
 
     function mergeIncomingChatMessages(cloudMessages) {
       if (!Array.isArray(cloudMessages)) return false;
+      const deletedSet = new Set(appState.deletedChatIds || []);
       const existingIds = new Set((appState.teamChatMessages || []).map(m => m.id));
       let added = 0;
       cloudMessages.forEach(m => {
-        if (m && m.id && m.text && !existingIds.has(m.id)) {
+        if (m && m.id && m.text && !deletedSet.has(m.id) && !existingIds.has(m.id)) {
           appState.teamChatMessages.push(m);
           existingIds.add(m.id);
           added++;
