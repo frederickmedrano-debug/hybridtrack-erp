@@ -2094,6 +2094,7 @@
 
   <script>
     const STORAGE_KEY = 'HYBRID_SOCIAL_SOLUTIONS_MULTI_HUB_V21';
+    const DEFAULT_FIREBASE_RTDB_URL = 'https://hybridtrack-chat-default-rtdb.asia-southeast1.firebasedatabase.app';
     const DEFAULT_CLOUD_SYNC_URL = 'https://script.google.com/macros/s/AKfycbxAdI8M8cWTaCwSj2lbEND3DC9Cc5Sig-32fAbXVhEFf-jqXsePMY2sPv1Be3Umn454/exec';
     const LEGACY_BLOCKED_SYNC_URL = 'https://script.google.com/macros/s/AKfycbx2ClPBmoAL0Hxofmd3RIZpFKUfKjC9AK9P3sOwIjAsHi_wIgR6vEmLJLO2lLrw4CIe/exec';
 
@@ -2531,6 +2532,10 @@
       return (hub?.syncUrl || DEFAULT_CLOUD_SYNC_URL || '').trim();
     }
 
+    function getFirebaseRtdbBaseUrl() {
+      return DEFAULT_FIREBASE_RTDB_URL.replace(/\/+$/, '');
+    }
+
     function openTeamChatDrawer() {
       const drawer = document.getElementById('teamChatDrawer');
       const overlay = document.getElementById('teamChatOverlay');
@@ -2544,6 +2549,154 @@
       overlay.classList.remove('hidden');
       renderTeamChatMessages();
       refreshTeamChatFromCloud(false);
+    }
+
+    function closeTeamChatDrawer() {
+      document.getElementById('teamChatDrawer')?.classList.add('translate-x-full');
+      document.getElementById('teamChatOverlay')?.classList.add('hidden');
+    }
+
+    function insertQuickChatTemplate(txt) {
+      const inp = document.getElementById('teamChatInput');
+      if (inp) {
+        inp.value = txt;
+        inp.focus();
+      }
+    }
+
+    function renderTeamChatMessages() {
+      const box = document.getElementById('teamChatMessagesBox');
+      if (!box) return;
+      const ch = document.getElementById('chatChannelSelect')?.value || 'ALL_LUZON';
+      const hub = getActiveHub();
+      const msgs = (appState.teamChatMessages || []).filter(m => ch === 'ALL_LUZON' || m.hubId === hub.id);
+
+      box.innerHTML = msgs.length === 0
+        ? `<div class="text-center text-gray-400 text-xs py-8">No messages in this channel yet.</div>`
+        : msgs.map(m => `
+          <div class="p-3 rounded-xl bg-white border border-gray-200 shadow-2xs space-y-1">
+            <div class="flex items-center justify-between gap-2 text-[10px]">
+              <span class="font-extrabold text-gray-900">${escapeHtml(m.senderName)} <span class="text-[#D96B0E] font-mono">[${escapeHtml(m.hubId || 'HUB')}]</span></span>
+              <span class="font-mono text-gray-400">${escapeHtml(m.timestamp)}</span>
+            </div>
+            <div class="text-xs text-gray-800 leading-relaxed">${escapeHtml(m.text)}</div>
+          </div>
+        `).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function pushMessageToFirebaseRtdb(msgObj) {
+      const fbBase = getFirebaseRtdbBaseUrl();
+      if (!fbBase || !msgObj || !msgObj.id) return;
+      fetch(`${fbBase}/teamChatMessages/${encodeURIComponent(msgObj.id)}.json`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(msgObj)
+      }).then(() => {
+        const st = document.getElementById('chatCloudSyncStatus');
+        if (st) st.textContent = 'Firebase Live ✓';
+      }).catch(() => {});
+    }
+
+    function sendTeamChatMessage() {
+      const inp = document.getElementById('teamChatInput');
+      const text = (inp?.value || '').trim();
+      if (!text) return;
+      const staff = getActiveStaff();
+      const hub = getActiveHub();
+      const ch = document.getElementById('chatChannelSelect')?.value || 'ALL_LUZON';
+      const tag = document.getElementById('chatTagSelect')?.value || 'GENERAL';
+
+      const msgObj = {
+        id: 'MSG-' + Date.now() + '-' + Math.floor(Math.random() * 999),
+        timestamp: nowStamp(),
+        channel: ch,
+        hubId: hub.id,
+        tag,
+        senderName: staff?.name || 'Staff',
+        senderEmail: staff?.email || '',
+        text
+      };
+      appState.teamChatMessages.push(msgObj);
+      inp.value = '';
+      saveState();
+      renderTeamChatMessages();
+
+      // 1. Primary Instant Sync: Firebase Realtime Database (100% Mobile & Desktop CORS-safe)
+      pushMessageToFirebaseRtdb(msgObj);
+
+      // 2. Secondary Mirror: Google Sheets Apps Script (if configured)
+      const url = getActiveChatSyncUrl();
+      if (url) {
+        try {
+          fetch(url, {
+            method: 'POST',
+            mode: 'no-cors',
+            redirect: 'follow',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'POST_CHAT', message: msgObj })
+          }).catch(() => {});
+        } catch (e) {}
+      }
+    }
+
+    function clearTeamChatHistory() {
+      if (!isLogtechAdmin()) return showToast('Only Logtech Admin can clear chat history.', 'error');
+      openConfirmModal('Clear Team Chat History', 'Clear all Team Chat messages across Firebase Cloud & this device?', () => {
+        appState.teamChatMessages = [];
+        saveState();
+        renderTeamChatMessages();
+        const fbBase = getFirebaseRtdbBaseUrl();
+        if (fbBase) {
+          fetch(`${fbBase}/teamChatMessages.json`, { method: 'DELETE' }).catch(() => {});
+        }
+        showToast('Team Chat history cleared.');
+      });
+    }
+
+    function mergeIncomingChatMessages(cloudMessages) {
+      if (!Array.isArray(cloudMessages)) return false;
+      const existingIds = new Set((appState.teamChatMessages || []).map(m => m.id));
+      let added = 0;
+      cloudMessages.forEach(m => {
+        if (m && m.id && m.text && !existingIds.has(m.id)) {
+          appState.teamChatMessages.push(m);
+          existingIds.add(m.id);
+          added++;
+        }
+      });
+      if (added > 0) {
+        appState.teamChatMessages.sort((a, b) => String(a.id).localeCompare(String(b.id)));
+        saveState();
+        renderTeamChatMessages();
+      }
+      return true;
+    }
+
+    async function refreshTeamChatFromCloud(notifyUser = false) {
+      const fbBase = getFirebaseRtdbBaseUrl();
+      const st = document.getElementById('chatCloudSyncStatus');
+      if (st && notifyUser) st.textContent = 'Syncing Firebase...';
+
+      if (fbBase) {
+        try {
+          const res = await fetch(`${fbBase}/teamChatMessages.json?t=${Date.now()}`, {
+            method: 'GET',
+            cache: 'no-store'
+          });
+          if (res.ok) {
+            const rawObj = await res.json();
+            const list = rawObj && typeof rawObj === 'object' ? Object.values(rawObj) : [];
+            mergeIncomingChatMessages(list);
+            if (st) st.textContent = `Firebase Live ✓ (${(appState.teamChatMessages || []).length} msgs)`;
+            if (notifyUser) showToast(`Firebase Live Synced ✓ (${(appState.teamChatMessages || []).length} messages)`);
+            return;
+          }
+        } catch (err) {}
+      }
+
+      if (st) st.textContent = 'Offline • Tap ↻ Sync';
+      if (notifyUser) showToast('Could not reach Firebase — check mobile data / Wi-Fi.', 'warning');
     }
 
     function closeTeamChatDrawer() {
@@ -6648,6 +6801,31 @@
     }
 
     function pushTransferQueueToCloud(actionType, entry) {
+      const fbBase = getFirebaseRtdbBaseUrl();
+      if (fbBase && entry) {
+        if (actionType === 'ISRIF_PUSH' && entry.id) {
+          fetch(`${fbBase}/transfers/incomingIsrif/${encodeURIComponent(entry.id)}.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(entry)
+          }).catch(() => {});
+        } else if (actionType === 'IWTF_PUSH' && entry.id) {
+          fetch(`${fbBase}/transfers/incomingIwtf/${encodeURIComponent(entry.id)}.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(entry)
+          }).catch(() => {});
+        } else if (actionType === 'ISRIF_ACK' && entry.id) {
+          fetch(`${fbBase}/transfers/incomingIsrif/${encodeURIComponent(entry.id)}.json`, {
+            method: 'DELETE'
+          }).catch(() => {});
+        } else if (actionType === 'IWTF_ACK' && entry.id) {
+          fetch(`${fbBase}/transfers/incomingIwtf/${encodeURIComponent(entry.id)}.json`, {
+            method: 'DELETE'
+          }).catch(() => {});
+        }
+      }
+
       const url = getActiveChatSyncUrl();
       if (!url || !entry) return;
       try {
@@ -6689,6 +6867,23 @@
     }
 
     async function refreshTransfersFromCloud(notifyUser = false) {
+      const fbBase = getFirebaseRtdbBaseUrl();
+      if (fbBase) {
+        try {
+          const res = await fetch(`${fbBase}/transfers.json?t=${Date.now()}`, { method: 'GET', cache: 'no-store' });
+          if (res.ok) {
+            const txObj = await res.json();
+            if (txObj && typeof txObj === 'object') {
+              const incomingIsrif = txObj.incomingIsrif ? Object.values(txObj.incomingIsrif) : [];
+              const incomingIwtf = txObj.incomingIwtf ? Object.values(txObj.incomingIwtf) : [];
+              mergeCloudTransferQueues({ incomingIsrif, incomingIwtf });
+            }
+            if (notifyUser) showToast('Firebase Live Synced: Team Chat & Transfers ✓');
+            return;
+          }
+        } catch (e) {}
+      }
+
       const url = getActiveChatSyncUrl();
       if (!url) return;
       try {
@@ -7251,12 +7446,16 @@
       renderAllViews();
       updateLiveHeaderClock();
       setInterval(updateLiveHeaderClock, 1000);
+      refreshTeamChatFromCloud(false);
       refreshTransfersFromCloud(false);
-      setInterval(() => refreshTransfersFromCloud(false), 15000);
+      setInterval(() => {
+        refreshTeamChatFromCloud(false);
+        refreshTransfersFromCloud(false);
+      }, 4000);
     }
 
     if (document.readyState === 'loading') {
-      window.addEventListener('DOMContentLoaded', initHybridTrackApp);
+      document.addEventListener('DOMContentLoaded', initHybridTrackApp);
     } else {
       initHybridTrackApp();
     }
