@@ -637,48 +637,18 @@
             </table>
           </div>
         </div>
-      </section>
 
-      <!-- =================================================================== -->
-      <!-- TAB 4: SERIAL MASTER                                                -->
-      <!-- =================================================================== -->
-      <section id="view-serials" class="view-section hidden space-y-4">
-        <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-2xs flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 class="text-base font-bold text-gray-900">Serialized Unit Master Registry</h2>
-            <p class="text-xs text-gray-500">100% unique serial tracking per warehouse and lifecycle status.</p>
+        <!-- SEPARATE IMPERFECT / QA CATEGORY MATRIX -->
+        <div class="bg-white rounded-xl border-2 border-amber-300 shadow-2xs overflow-hidden">
+          <div class="px-4 py-2.5 bg-amber-900 text-white text-xs font-extrabold flex items-center justify-between">
+            <span>⚠️ CATEGORY 3: IMPERFECT / QA STOCK (ISRIF RECLASSIFIED — SEPARATE FROM GOOD &amp; RECONDITION)</span>
+            <span id="matrixImperfectCategoryBadge" class="font-mono text-[11px] bg-amber-700 px-2 py-0.5 rounded">0 units</span>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <select id="serialStatusFilter" onchange="renderSerialRegistry()" class="px-3 py-1.5 border border-gray-300 rounded-lg text-xs bg-white font-semibold">
-              <option value="ALL">All Statuses</option>
-              <option value="IN_STOCK">IN_STOCK (GOOD / BRAND-NEW)</option>
-              <option value="RECONDITIONED">RECONDITIONED (ACTIVE STOCK)</option>
-              <option value="SOLD">SOLD / DELIVERED</option>
-              <option value="DEFECTIVE">DEFECTIVE (QUARANTINED)</option>
-              <option value="TRANSFERRED_OUT">TRANSFERRED_OUT</option>
-            </select>
-            <input type="text" id="serialSearchInput" onkeyup="renderSerialRegistry()" placeholder="Search Serial / SKU / WH..." class="px-3 py-1.5 border border-gray-300 rounded-lg text-xs w-48" />
-            <button type="button" onclick="exportSerialsCSV()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">⬇ Export CSV</button>
-            <button type="button" onclick="downloadSerialMasterPdf()" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">📄 Download PDF</button>
-            <button type="button" onclick="printSerialMasterRegistry()" class="px-3 py-1.5 rounded-lg bg-[#1F2937] hover:bg-black text-white text-xs font-bold">🖨️ Print</button>
-          </div>
-        </div>
-
-        <div class="bg-white rounded-xl border border-gray-200 shadow-2xs overflow-hidden">
-          <div class="overflow-x-auto max-h-[600px] custom-scroll">
+          <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
-              <thead class="sticky top-0 bg-[#1F2937] text-white text-[11px] uppercase">
-                <tr>
-                  <th class="py-2.5 px-3">Serial Number</th>
-                  <th class="py-2.5 px-3">SKU</th>
-                  <th class="py-2.5 px-3">Product Name</th>
-                  <th class="py-2.5 px-3">Warehouse</th>
-                  <th class="py-2.5 px-3">Status</th>
-                  <th class="py-2.5 px-3">Latest Doc Ref</th>
-                  <th class="py-2.5 px-3">Updated At</th>
-                </tr>
-              </thead>
-              <tbody id="serialRegistryBody" class="divide-y divide-gray-100"></tbody>
+              <thead id="matrixImperfectTableHead" class="bg-[#1F2937] text-white text-[11px] uppercase"></thead>
+              <tbody id="matrixImperfectTableBody" class="divide-y divide-gray-100"></tbody>
+              <tfoot id="matrixImperfectTableFoot" class="bg-amber-50/80 font-extrabold border-t-2 border-amber-300"></tfoot>
             </table>
           </div>
         </div>
@@ -731,16 +701,16 @@
             <p class="text-xs text-gray-500">Validate signed DR / NOA uploads or process a documented <strong>Sales Return / Pull-Out Slip (FRM-SRS-010)</strong> when a client cancels and returns a unit.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="openSalesReturnModal()" class="px-3.5 py-1.5 rounded-lg bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold">
-              ↩️ Encode Sales Return / Cancel
-            </button>
-            <select id="doStatusFilter" onchange="renderSalesDoTab()" class="px-3 py-1.5 border border-gray-300 rounded-lg text-xs bg-white font-semibold">
-              <option value="ALL">All Sales / D.O. Records</option>
-              <option value="PENDING">Pending D.O. / NOA Validation</option>
-              <option value="COMPLETE">Validated Complete Actual (A)</option>
-              <option value="CANCELLED">Cancelled / Returned to Stock</option>
+            <select id="serialStatusFilter" onchange="renderSerialRegistry()" class="px-3 py-1.5 border border-gray-300 rounded-lg text-xs bg-white font-semibold">
+              <option value="ALL">All Statuses</option>
+              <option value="IN_STOCK">IN_STOCK (GOOD / BRAND-NEW)</option>
+              <option value="RECONDITIONED">RECONDITIONED (ACTIVE STOCK)</option>
+              <option value="IMPERFECT_QA">IMPERFECT / QA (ISRIF RECLASS)</option>
+              <option value="SOLD">SOLD / DELIVERED</option>
+              <option value="DEFECTIVE">DEFECTIVE (WARRANTY QUARANTINE)</option>
+              <option value="TRANSFERRED_OUT">TRANSFERRED_OUT</option>
             </select>
-          </div>
+            <input type="text" id="serialSearchInput" onkeyup="renderSerialRegistry()" placeholder="Search Serial / SKU / WH..." class="px-3 py-1.5 border border-gray-300 rounded-lg text-xs w-48" />
         </div>
 
         <div id="salesDoSummaryCards" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
@@ -1355,11 +1325,12 @@
               <select id="modalIsrifSourceWh" onchange="onModalSourceWarehouseChange()" class="w-full px-2.5 py-2 border border-gray-300 rounded-lg bg-white font-semibold"></select>
             </div>
             <div>
-              <label class="block font-bold text-gray-800 mb-1">ISRIF Purpose *</label>
+              <label class="block font-bold text-gray-800 mb-1">ISRIF Purpose (4 Transactions) *</label>
               <select id="modalIsrifPurpose" onchange="toggleIsrifPurposeUI()" class="w-full px-2.5 py-2 border border-gray-300 rounded-lg bg-white font-semibold">
                 <option value="TRANSFER">1. Warehouse-to-Warehouse Transfer (Two-Step Confirm)</option>
-                <option value="DONATION">2. Marketing Donation (Partner Gift / Raffle)</option>
-                <option value="DEMO">3. Demo Unit Request</option>
+                <option value="DONATION">2. Marketing Donation / Raffle (Partner Gift / Promo)</option>
+                <option value="DEMO">3. Demo Unit Issuance (Field Demo / Display Unit)</option>
+                <option value="RECLASS_IMPERFECT">4. Inventory Adjustment / Reclass (Good → Imperfect / QA)</option>
               </select>
             </div>
           </div>
@@ -1367,6 +1338,11 @@
           <div id="isrifDestWrapper">
             <label class="block font-bold text-gray-700 mb-1">Destination Warehouse (Same Region) *</label>
             <select id="modalIsrifDestWh" onchange="autoFillIsrifRequestingSolarista()" class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white font-semibold"></select>
+          </div>
+
+          <div id="isrifReclassReasonWrapper" class="hidden">
+            <label class="block font-bold text-amber-900 mb-1">Imperfect / QA Reclassification Remarks (e.g., Dented Box, Scratch, QA Sample) *</label>
+            <input type="text" id="modalIsrifReclassRemarks" placeholder="e.g., Damaged outer box / Scratched casing / QA inspection pull-out..." class="w-full px-3 py-2 border border-amber-300 rounded-lg bg-white" />
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -2682,6 +2658,7 @@
       const visWh = getVisibleWarehousesForActiveStaff(hub);
       const isGoodActive = (s) => s.status === 'IN_STOCK' && !(s.serial || '').toUpperCase().startsWith('RECOND-');
       const isRecondActive = (s) => s.status === 'RECONDITIONED' || (s.status === 'IN_STOCK' && (s.serial || '').toUpperCase().startsWith('RECOND-'));
+      const isImperfectActive = (s) => s.status === 'IMPERFECT_QA';
 
       const inStock = showAllRegion
         ? scopeHubs.flatMap(h => (h.serials || []).filter(isGoodActive))
@@ -2689,6 +2666,9 @@
       const recondStock = showAllRegion
         ? scopeHubs.flatMap(h => (h.serials || []).filter(isRecondActive))
         : (hub.serials || []).filter(s => isRecondActive(s) && visWh.includes(s.warehouse));
+      const imperfectStock = showAllRegion
+        ? scopeHubs.flatMap(h => (h.serials || []).filter(isImperfectActive))
+        : (hub.serials || []).filter(s => isImperfectActive(s) && visWh.includes(s.warehouse));
       const sold = scopeHubs.flatMap(h => (h.serials || []).filter(s => s.status === 'SOLD'));
       const defective = scopeHubs.flatMap(h => (h.serials || []).filter(s => s.status === 'DEFECTIVE'));
       const incomingCount = scopeHubs.reduce((acc, h) => acc + (h.incomingIwtfQueue || []).reduce((a2, q) => a2 + (q.items || []).length, 0), 0);
@@ -2930,12 +2910,13 @@
         const cards = [
           { label: 'Good In-Stock Units', val: inStock.length, sub: showAllRegion ? `${regionHubs.length} Hubs (${regionGroup})` : `${visWh.length} Covered WH`, color: 'border-emerald-500 text-emerald-700' },
           { label: 'Recondition Category', val: recondStock.length, sub: 'Separate QA Stock', color: 'border-teal-500 text-teal-700' },
+          { label: 'Imperfect / QA Category', val: imperfectStock.length, sub: 'ISRIF Reclassified', color: 'border-amber-500 text-amber-700' },
           { label: 'Incoming IWTF Transit', val: incomingCount, sub: `${pendingShipmentCount} Pending Shipments`, color: 'border-purple-500 text-purple-700' },
           { label: 'Sold / Delivered Units', val: sold.length, sub: showAllRegion ? 'Region Cumulative Outbound' : 'Cumulative Hub Outbound', color: 'border-[#F58220] text-[#D96B0E]' },
-          { label: 'Pending D.O. / NOA', val: pendingDo, sub: '24-Hr SLA Monitored', color: 'border-amber-500 text-amber-700' },
-          { label: 'Quarantined Defective', val: defective.length, sub: 'Awaiting Recondition', color: 'border-rose-500 text-rose-700' }
+          { label: 'Pending D.O. / NOA', val: pendingDo, sub: '24-Hr SLA Monitored', color: 'border-indigo-500 text-indigo-700' },
+          { label: 'Quarantined Defective', val: defective.length, sub: 'Warranty Returns', color: 'border-rose-500 text-rose-700' }
         ];
-        kpiGrid.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3';
+        kpiGrid.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 gap-3';
         kpiGrid.innerHTML = cards.map(c => `
           <div class="bg-white rounded-xl border border-gray-200 border-l-4 ${c.color} p-4 shadow-2xs">
             <div class="text-[11px] font-bold text-gray-500 uppercase">${c.label}</div>
@@ -3254,12 +3235,16 @@
       if (thead) thead.innerHTML = headerHtml;
       const rThead = document.getElementById('matrixRecondTableHead');
       if (rThead) rThead.innerHTML = headerHtml;
+      const impThead = document.getElementById('matrixImperfectTableHead');
+      if (impThead) impThead.innerHTML = headerHtml;
 
       const isGoodUnit = (s) => s.status === 'IN_STOCK' && !(s.serial || '').toUpperCase().startsWith('RECOND-');
       const isRecondUnit = (s) => s.status === 'RECONDITIONED' || (s.status === 'IN_STOCK' && (s.serial || '').toUpperCase().startsWith('RECOND-'));
+      const isImperfectUnit = (s) => s.status === 'IMPERFECT_QA';
 
       const inStock = (hub.serials || []).filter(isGoodUnit);
       const recondUnits = (hub.serials || []).filter(isRecondUnit);
+      const imperfectUnits = (hub.serials || []).filter(isImperfectUnit);
 
       // 1. GOOD / BRAND-NEW MATRIX
       const colTotals = activeCols.map(() => 0);
@@ -3371,6 +3356,63 @@
           </tr>
         `;
       }
+
+      // 3. SEPARATE IMPERFECT / QA CATEGORY MATRIX
+      const impColTotals = activeCols.map(() => 0);
+      let impGrandTotal = 0;
+      const impBody = document.getElementById('matrixImperfectTableBody');
+      if (impBody) {
+        const impSkus = (appState.skuMaster || []).filter(sk => {
+          const hasAny = imperfectUnits.some(s => s.sku === sk.sku && activeCols.includes(s.warehouse));
+          if (!hasAny) return false;
+          if (!q) return true;
+          const matchingSerial = imperfectUnits.some(s => s.sku === sk.sku && activeCols.includes(s.warehouse) && s.serial.toUpperCase().includes(q));
+          return sk.sku.toUpperCase().includes(q) || sk.name.toUpperCase().includes(q) || matchingSerial || 'IMPERFECT'.includes(q) || 'QA'.includes(q);
+        });
+
+        impBody.innerHTML = impSkus.length === 0
+          ? `<tr><td colspan="${activeCols.length + 4}" class="py-5 text-center text-gray-400">Wala pang units sa [IMPERFECT / QA] category.</td></tr>`
+          : impSkus.map(sk => {
+            let rowSum = 0;
+            const cells = activeCols.map((w, idx) => {
+              const cnt = imperfectUnits.filter(s => s.sku === sk.sku && s.warehouse === w).length;
+              rowSum += cnt;
+              impColTotals[idx] += cnt;
+              return `<td class="py-2 px-3 text-center mono font-bold ${cnt > 0 ? 'text-amber-700' : 'text-gray-300'}">${cnt}</td>`;
+            }).join('');
+            impGrandTotal += rowSum;
+
+            const remSerials = imperfectUnits.filter(s => s.sku === sk.sku && activeCols.includes(s.warehouse));
+            const chips = remSerials.map(s =>
+              `<button type="button" onclick="copyTextQuick('${escapeHtml(s.serial)}')" class="px-1.5 py-0.5 rounded bg-amber-50 hover:bg-amber-700 hover:text-white border border-amber-300 text-amber-900 font-mono text-[10px] font-bold mr-1 mb-1">⚠️ ${escapeHtml(s.serial)}</button>`
+            ).join('');
+
+            return `
+              <tr class="bg-amber-50/20">
+                <td class="py-2 px-3 mono font-bold text-amber-900">${escapeHtml(sk.sku)} <span class="px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 text-[9px]">IMPERFECT / QA</span></td>
+                <td class="py-2 px-3 text-gray-800 font-medium">${escapeHtml(sk.name)} — <strong class="text-amber-800">[IMPERFECT / QA UNIT]</strong></td>
+                ${cells}
+                <td class="py-2 px-3 text-right mono font-black text-amber-900">${rowSum}</td>
+                <td class="py-2 px-3">${chips}</td>
+              </tr>
+            `;
+          }).join('');
+      }
+
+      const impBadge = document.getElementById('matrixImperfectCategoryBadge');
+      if (impBadge) impBadge.textContent = `${impGrandTotal} imperfect / QA unit(s)`;
+
+      const impFoot = document.getElementById('matrixImperfectTableFoot');
+      if (impFoot) {
+        impFoot.innerHTML = `
+          <tr>
+            <td colspan="2" class="py-2.5 px-3 text-amber-950">TOTAL [IMPERFECT / QA] CATEGORY UNITS</td>
+            ${impColTotals.map(c => `<td class="py-2.5 px-3 text-center mono text-amber-900">${c}</td>`).join('')}
+            <td class="py-2.5 px-3 text-right mono text-amber-800">${impGrandTotal}</td>
+            <td></td>
+          </tr>
+        `;
+      }
     }
 
     function copyTextQuick(txt) {
@@ -3388,7 +3430,8 @@
         const isRecond = s.status === 'RECONDITIONED' || (s.status === 'IN_STOCK' && (s.serial || '').toUpperCase().startsWith('RECOND-'));
         if (stFilter === 'IN_STOCK' && (s.status !== 'IN_STOCK' || isRecond)) return false;
         else if (stFilter === 'RECONDITIONED' && !isRecond) return false;
-        else if (stFilter !== 'ALL' && stFilter !== 'IN_STOCK' && stFilter !== 'RECONDITIONED' && s.status !== stFilter) return false;
+        else if (stFilter === 'IMPERFECT_QA' && s.status !== 'IMPERFECT_QA') return false;
+        else if (stFilter !== 'ALL' && stFilter !== 'IN_STOCK' && stFilter !== 'RECONDITIONED' && stFilter !== 'IMPERFECT_QA' && s.status !== stFilter) return false;
         if (q && !s.serial.toUpperCase().includes(q) && !s.sku.toUpperCase().includes(q) && !s.warehouse.toUpperCase().includes(q)) return false;
         return true;
       });
@@ -3403,7 +3446,9 @@
         : list.map(s => {
           const info = getSkuInfo(s.sku);
           const isRecond = s.status === 'RECONDITIONED' || (s.status === 'IN_STOCK' && (s.serial || '').toUpperCase().startsWith('RECOND-'));
+          const isImperfect = s.status === 'IMPERFECT_QA';
           const badge = isRecond ? 'bg-teal-100 text-teal-900'
+            : isImperfect ? 'bg-amber-100 text-amber-900'
             : s.status === 'IN_STOCK' ? 'bg-emerald-100 text-emerald-800'
             : s.status === 'SOLD' ? 'bg-orange-100 text-[#D96B0E]'
             : s.status === 'DEFECTIVE' ? 'bg-rose-100 text-rose-800'
@@ -3413,9 +3458,9 @@
             <tr>
               <td class="py-2 px-3 mono font-bold text-gray-900">${escapeHtml(s.serial)}</td>
               <td class="py-2 px-3 mono font-semibold">${escapeHtml(s.sku)}</td>
-              <td class="py-2 px-3 text-gray-600">${escapeHtml(info.name)}${isRecond ? ' <span class="text-teal-700 font-bold">[RECONDITION]</span>' : ''}</td>
+              <td class="py-2 px-3 text-gray-600">${escapeHtml(info.name)}${isRecond ? ' <span class="text-teal-700 font-bold">[RECONDITION]</span>' : ''}${isImperfect ? ' <span class="text-amber-700 font-bold">[IMPERFECT / QA]</span>' : ''}</td>
               <td class="py-2 px-3 font-semibold">${escapeHtml(s.warehouse)}</td>
-              <td class="py-2 px-3"><span class="px-2 py-0.5 rounded font-bold text-[10px] ${badge}">${isRecond ? 'RECONDITIONED' : escapeHtml(s.status)}</span></td>
+              <td class="py-2 px-3"><span class="px-2 py-0.5 rounded font-bold text-[10px] ${badge}">${isRecond ? 'RECONDITIONED' : isImperfect ? 'IMPERFECT / QA' : escapeHtml(s.status)}</span></td>
               <td class="py-2 px-3 mono text-gray-700">${escapeHtml(s.lastDocRef || '')}</td>
               <td class="py-2 px-3 mono text-[11px] text-gray-500">${escapeHtml(s.updatedAt || '')}</td>
             </tr>
@@ -3951,13 +3996,34 @@
     }
 
     function computeHubLogtechKpi(hub) {
-      const inStock = (hub.serials || []).filter(s => s.status === 'IN_STOCK');
+      const isGoodActive = (s) => s.status === 'IN_STOCK' && !(s.serial || '').toUpperCase().startsWith('RECOND-');
+      const isRecondActive = (s) => s.status === 'RECONDITIONED' || (s.status === 'IN_STOCK' && (s.serial || '').toUpperCase().startsWith('RECOND-'));
+      const isImperfectActive = (s) => s.status === 'IMPERFECT_QA';
+
+      const inStock = (hub.serials || []).filter(isGoodActive);
+      const recondStock = (hub.serials || []).filter(isRecondActive);
+      const imperfectStock = (hub.serials || []).filter(isImperfectActive);
+
       let totalVariance = 0;
       (appState.skuMaster || []).forEach(sk => {
         const sysQty = inStock.filter(s => s.sku === sk.sku).length;
         const physRaw = hub.bwicsCounts ? hub.bwicsCounts[sk.sku] : undefined;
         if (physRaw !== undefined && physRaw !== '') {
           totalVariance += Math.abs(Number(physRaw) - sysQty);
+        }
+
+        const rKey = `RECOND_${sk.sku}`;
+        const rSysQty = recondStock.filter(s => s.sku === sk.sku).length;
+        const rPhysRaw = hub.bwicsCounts ? hub.bwicsCounts[rKey] : undefined;
+        if (rPhysRaw !== undefined && rPhysRaw !== '') {
+          totalVariance += Math.abs(Number(rPhysRaw) - rSysQty);
+        }
+
+        const iKey = `IMPERFECT_${sk.sku}`;
+        const iSysQty = imperfectStock.filter(s => s.sku === sk.sku).length;
+        const iPhysRaw = hub.bwicsCounts ? hub.bwicsCounts[iKey] : undefined;
+        if (iPhysRaw !== undefined && iPhysRaw !== '') {
+          totalVariance += Math.abs(Number(iPhysRaw) - iSysQty);
         }
       });
 
@@ -4151,8 +4217,10 @@
       const targetWh = sel?.value || 'ALL_HUB_WH';
       const isGoodActive = (s) => s.status === 'IN_STOCK' && !(s.serial || '').toUpperCase().startsWith('RECOND-');
       const isRecondActive = (s) => s.status === 'RECONDITIONED' || (s.status === 'IN_STOCK' && (s.serial || '').toUpperCase().startsWith('RECOND-'));
+      const isImperfectActive = (s) => s.status === 'IMPERFECT_QA';
       const inStock = (hub.serials || []).filter(s => isGoodActive(s) && (targetWh === 'ALL_HUB_WH' ? visWh.includes(s.warehouse) : s.warehouse === targetWh));
       const recondStock = (hub.serials || []).filter(s => isRecondActive(s) && (targetWh === 'ALL_HUB_WH' ? visWh.includes(s.warehouse) : s.warehouse === targetWh));
+      const imperfectStock = (hub.serials || []).filter(s => isImperfectActive(s) && (targetWh === 'ALL_HUB_WH' ? visWh.includes(s.warehouse) : s.warehouse === targetWh));
       const recondRowsHtml = (appState.skuMaster || []).filter(sk => recondStock.some(s => s.sku === sk.sku)).map(sk => {
         const rKey = `RECOND_${sk.sku}`;
         const sysQty = recondStock.filter(s => s.sku === sk.sku).length;
@@ -4169,6 +4237,26 @@
             </td>
             <td class="border border-gray-300 py-2 px-3 text-center mono font-bold ${variance !== '' && variance !== 0 ? 'text-rose-600' : 'text-emerald-700'}">${variance}</td>
             <td class="border border-gray-300 py-2 px-3 text-[11px] text-teal-800">Reconditioned Stock</td>
+          </tr>
+        `;
+      }).join('');
+
+      const imperfectRowsHtml = (appState.skuMaster || []).filter(sk => imperfectStock.some(s => s.sku === sk.sku)).map(sk => {
+        const iKey = `IMPERFECT_${sk.sku}`;
+        const sysQty = imperfectStock.filter(s => s.sku === sk.sku).length;
+        const physVal = hub.bwicsCounts && hub.bwicsCounts[iKey] !== undefined ? hub.bwicsCounts[iKey] : '';
+        const variance = physVal !== '' ? Number(physVal) - sysQty : '';
+        return `
+          <tr class="bg-amber-50/40">
+            <td class="border border-gray-300 py-2 px-3 mono font-bold text-amber-900">${escapeHtml(sk.sku)} [IMPERFECT/QA]</td>
+            <td class="border border-gray-300 py-2 px-3 font-semibold text-amber-900">${escapeHtml(sk.name)} — [IMPERFECT / QA CATEGORY]</td>
+            <td class="border border-gray-300 py-2 px-3 text-center mono font-bold text-amber-900">${sysQty}</td>
+            <td class="border border-gray-300 py-2 px-3 text-center">
+              <input type="number" value="${escapeHtml(physVal)}" onchange="updateBwicsRowCount('${escapeHtml(iKey)}', this.value)" class="w-20 px-2 py-1 border border-amber-400 rounded text-center mono font-bold no-print" />
+              <span class="hidden print:inline mono font-bold">${escapeHtml(physVal)}</span>
+            </td>
+            <td class="border border-gray-300 py-2 px-3 text-center mono font-bold ${variance !== '' && variance !== 0 ? 'text-rose-600' : 'text-emerald-700'}">${variance}</td>
+            <td class="border border-gray-300 py-2 px-3 text-[11px] text-amber-800">Imperfect / QA Stock</td>
           </tr>
         `;
       }).join('');
@@ -4218,6 +4306,7 @@
               `;
             }).join('')}
             ${recondRowsHtml ? `<tr><td colspan="6" class="border border-gray-300 py-1.5 px-3 bg-teal-900 text-white font-extrabold text-[11px]">♻️ RECONDITIONED UNITS CATEGORY (SEPARATE FROM GOOD STOCK)</td></tr>${recondRowsHtml}` : ''}
+            ${imperfectRowsHtml ? `<tr><td colspan="6" class="border border-gray-300 py-1.5 px-3 bg-amber-900 text-white font-extrabold text-[11px]">⚠️ IMPERFECT / QA UNITS CATEGORY (ISRIF RECLASSIFIED)</td></tr>${imperfectRowsHtml}` : ''}
           </tbody>
         </table>
         <div style="display:flex;justify-content:space-between;margin-top:42px;font-size:11px;text-align:center;">
@@ -4309,31 +4398,64 @@
       const hub = getActiveHub();
       const visWh = getVisibleWarehousesForActiveStaff(hub);
       const targetWh = document.getElementById('whCountSelect')?.value || 'ALL_HUB_WH';
-      const inStock = (hub.serials || []).filter(s => s.status === 'IN_STOCK' && (targetWh === 'ALL_HUB_WH' ? visWh.includes(s.warehouse) : s.warehouse === targetWh));
+      const inTargetWh = (s) => (targetWh === 'ALL_HUB_WH' ? visWh.includes(s.warehouse) : s.warehouse === targetWh);
+
+      const isGoodActive = (s) => s.status === 'IN_STOCK' && !(s.serial || '').toUpperCase().startsWith('RECOND-');
+      const isRecondActive = (s) => s.status === 'RECONDITIONED' || (s.status === 'IN_STOCK' && (s.serial || '').toUpperCase().startsWith('RECOND-'));
+      const isImperfectActive = (s) => s.status === 'IMPERFECT_QA';
+
+      const inStock = (hub.serials || []).filter(s => isGoodActive(s) && inTargetWh(s));
+      const recondStock = (hub.serials || []).filter(s => isRecondActive(s) && inTargetWh(s));
+      const imperfectStock = (hub.serials || []).filter(s => isImperfectActive(s) && inTargetWh(s));
+
       const columns = [
-        { label: 'SKU CODE', w: 105, align: 'left' },
-        { label: 'ITEM DESCRIPTION', w: 205, align: 'left' },
-        { label: 'SYS QTY', w: 55, align: 'center' },
-        { label: 'ACTUAL COUNT', w: 78, align: 'center' },
-        { label: 'VARIANCE', w: 80, align: 'center' }
+        { label: 'SKU CODE', w: 118, align: 'left', mono: true },
+        { label: 'ITEM DESCRIPTION / CATEGORY', w: 192, align: 'left', mono: false },
+        { label: 'SYS QTY', w: 55, align: 'center', mono: true },
+        { label: 'ACTUAL COUNT', w: 78, align: 'center', mono: true },
+        { label: 'VARIANCE', w: 80, align: 'center', mono: true }
       ];
+
       const tableRows = (appState.skuMaster || []).map(sk => {
         const sysQty = inStock.filter(s => s.sku === sk.sku).length;
         const physVal = hub.bwicsCounts && hub.bwicsCounts[sk.sku] !== undefined ? hub.bwicsCounts[sk.sku] : '';
         const variance = physVal !== '' ? String(Number(physVal) - sysQty) : '';
-        return [sk.sku, sk.name, String(sysQty), String(physVal), variance];
+        return [sk.sku, `${sk.name} [GOOD]`, String(sysQty), String(physVal), variance];
       });
+
+      // Include Reconditioned Category rows in PDF
+      (appState.skuMaster || []).forEach(sk => {
+        const sysQty = recondStock.filter(s => s.sku === sk.sku).length;
+        if (sysQty > 0) {
+          const rKey = `RECOND_${sk.sku}`;
+          const physVal = hub.bwicsCounts && hub.bwicsCounts[rKey] !== undefined ? hub.bwicsCounts[rKey] : '';
+          const variance = physVal !== '' ? String(Number(physVal) - sysQty) : '';
+          tableRows.push([`${sk.sku} [RECOND]`, `${sk.name} — [RECONDITION CATEGORY]`, String(sysQty), String(physVal), variance]);
+        }
+      });
+
+      // Include Imperfect / QA Category rows in PDF
+      (appState.skuMaster || []).forEach(sk => {
+        const sysQty = imperfectStock.filter(s => s.sku === sk.sku).length;
+        if (sysQty > 0) {
+          const iKey = `IMPERFECT_${sk.sku}`;
+          const physVal = hub.bwicsCounts && hub.bwicsCounts[iKey] !== undefined ? hub.bwicsCounts[iKey] : '';
+          const variance = physVal !== '' ? String(Number(physVal) - sysQty) : '';
+          tableRows.push([`${sk.sku} [IMPERFECT/QA]`, `${sk.name} — [IMPERFECT / QA CATEGORY]`, String(sysQty), String(physVal), variance]);
+        }
+      });
+
       generateStyledFormPdfAndDownload({
-        formTitle: 'OFFICIAL DOCUMENT: BWICS BRANCH WEEKLY INVENTORY COUNT SHEET',
+        formTitle: 'OFFICIAL DOCUMENT: BWICS / HICS INVENTORY COUNT SHEET',
         docNum: `BWICS-${hub.id}-${todayIso()}`,
         docDate: nowStamp(),
-        routeText: `Hub: ${hub.id} (${hub.regionGroup || 'SOLZ-A'}) | Warehouse: ${targetWh} (Qty per SKU Only)`,
+        routeText: `Hub: ${hub.id} (${hub.regionGroup || 'SOLZ-A'}) | Warehouse: ${targetWh} (Good, Recondition & Imperfect/QA Included)`,
         columns,
         rows: tableRows,
         preparedBy: getActiveStaff()?.name || 'Warehouse Custodian',
-        fileName: `HybridTrack_BWICS_Count_Sheet_${hub.id}_${todayIso()}.pdf`
+        fileName: `HybridTrack_BWICS_HICS_Count_Sheet_${hub.id}_${todayIso()}.pdf`
       });
-      showToast(`Downloaded BWICS Count Sheet PDF (${hub.id})!`);
+      showToast(`Downloaded BWICS / HICS Count Sheet PDF (with Imperfect/QA & Recondition)!`);
     }
 
     // =========================================================================
@@ -5472,6 +5594,19 @@
       const idBadge = document.getElementById('hubSetupActiveId');
       if (idBadge) idBadge.textContent = `${hub.regionGroup || 'SOLZ-A'} • ${hub.id}`;
 
+      const whListBox = document.getElementById('hubWarehousesList');
+      if (whListBox) {
+        const list = hub.warehouses || [];
+        whListBox.innerHTML = list.length === 0
+          ? `<div class="text-xs text-gray-400 py-3 text-center">No warehouses configured in ${escapeHtml(hub.id)}.</div>`
+          : list.map((w, idx) => `
+            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-gray-50 border border-gray-200 text-xs">
+              <span class="font-bold text-gray-900">${escapeHtml(w)}</span>
+              <button type="button" onclick="removeWarehouseFromHub(${idx})" class="text-rose-600 hover:text-rose-800 font-bold">Remove</button>
+            </div>
+          `).join('');
+      }
+
       const pinBadge = document.getElementById('pinStatusBadge');
       if (pinBadge) {
         const activePin = String(appState.adminPin || '2026').trim();
@@ -5824,7 +5959,7 @@
       } else if (t === 'ISRIF') {
         document.getElementById('isrifFields')?.classList.remove('hidden');
         multiSec?.classList.remove('hidden');
-        if (banner) banner.innerHTML = '<strong>ISRIF FORM (FRM-ISRIF-008):</strong> Warehouse-to-Warehouse Transfer (Two-Step Receiver Confirm), Marketing Donation, or Demo Unit Request.';
+        if (banner) banner.innerHTML = '<strong>ISRIF FORM (FRM-ISRIF-008 — 4 Purposes):</strong> (1) Warehouse-to-Warehouse Transfer, (2) Marketing Donation / Raffle, (3) Demo Unit Issuance, or (4) Inventory Adjustment / Reclass (Good → Imperfect / QA).';
         toggleIsrifPurposeUI();
       } else if (t === 'IWTF') {
         document.getElementById('iwtfFields')?.classList.remove('hidden');
@@ -5841,7 +5976,9 @@
     function toggleIsrifPurposeUI() {
       const p = document.getElementById('modalIsrifPurpose')?.value || 'TRANSFER';
       const wrap = document.getElementById('isrifDestWrapper');
+      const reclassWrap = document.getElementById('isrifReclassReasonWrapper');
       if (wrap) wrap.classList.toggle('hidden', p !== 'TRANSFER');
+      if (reclassWrap) reclassWrap.classList.toggle('hidden', p !== 'RECLASS_IMPERFECT');
       if (p === 'TRANSFER') autoFillIsrifRequestingSolarista();
     }
 
@@ -6231,6 +6368,7 @@
         const wh = document.getElementById('modalIsrifSourceWh').value;
         const purpose = document.getElementById('modalIsrifPurpose').value;
         const destWh = document.getElementById('modalIsrifDestWh').value;
+        const reclassRemarks = (document.getElementById('modalIsrifReclassRemarks')?.value || '').trim();
         docNumber = (document.getElementById('modalIsrifNumber').value || `ISRIF-${Date.now()}`).trim().toUpperCase();
         const sol = (document.getElementById('modalIsrifSolarista').value || staffName).trim().toUpperCase();
         formType = 'ISRIF';
@@ -6238,6 +6376,9 @@
 
         if (purpose === 'TRANSFER' && wh === destWh) {
           return showToast('Source Warehouse and Destination Warehouse cannot be the same.', 'error');
+        }
+        if (purpose === 'RECLASS_IMPERFECT' && !reclassRemarks) {
+          return showToast('Enter Imperfect / QA Reclassification Remarks.', 'error');
         }
 
         for (const item of lineItems) {
@@ -6250,11 +6391,21 @@
           if (purpose === 'TRANSFER') {
             found.status = 'IN_TRANSIT';
             found.warehouse = `IN-TRANSIT -> ${destWh}`;
+          } else if (purpose === 'RECLASS_IMPERFECT') {
+            found.status = 'IMPERFECT_QA';
+            found.warehouse = wh;
           } else {
             found.status = 'SOLD';
           }
           found.lastDocRef = docNumber;
           found.updatedAt = nowStamp();
+
+          let destLabel = `${purpose} (${sol})`;
+          if (purpose === 'TRANSFER') destLabel = `${destWh} (PENDING RECEIVER CONFIRMATION)`;
+          else if (purpose === 'DONATION') destLabel = `MARKETING DONATION / RAFFLE (${sol})`;
+          else if (purpose === 'DEMO') destLabel = `DEMO UNIT ISSUANCE (${sol})`;
+          else if (purpose === 'RECLASS_IMPERFECT') destLabel = `${wh} [IMPERFECT / QA CATEGORY — ${reclassRemarks}]`;
+
           const le = {
             timestamp: nowStamp(),
             type: 'ISRIF',
@@ -6262,11 +6413,30 @@
             sku: item.sku,
             serial: item.serial,
             fromWh: wh,
-            toWh: purpose === 'TRANSFER' ? `${destWh} (PENDING RECEIVER CONFIRMATION)` : `${purpose} (${sol})`,
+            toWh: destLabel,
             user: staffName
           };
           hub.logs.unshift(le);
           createdLogs.push(le);
+
+          if (purpose === 'RECLASS_IMPERFECT') {
+            hub.warrantyTickets.unshift({
+              cstNumber: docNumber,
+              ticketMode: 'REPLACEMENT',
+              concernDate: todayIso(),
+              purchaseDate: todayIso(),
+              clientName: 'INTERNAL QA / IMPERFECT RECLASS',
+              clientPhone: '',
+              mfiPartner: 'INTERNAL QA',
+              solarista: sol,
+              sku: item.sku,
+              defectiveSerial: item.serial,
+              replacementSerial: 'N/A (ISRIF RECLASS)',
+              sparePartUsed: '',
+              defectReason: `ISRIF Reclass (Good -> Imperfect/QA): ${reclassRemarks}`,
+              status: 'QUARANTINED'
+            });
+          }
         });
 
         if (purpose === 'TRANSFER') {
