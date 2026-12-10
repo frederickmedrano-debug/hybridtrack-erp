@@ -2305,6 +2305,16 @@
         if (!Array.isArray(appState.teamChatMessages)) appState.teamChatMessages = [];
         Object.values(appState.hubs).forEach(h => {
           if (!h.regionGroup) h.regionGroup = 'SOLZ-A';
+          const mainWh = (h.warehouses && h.warehouses[0]) ? h.warehouses[0] : 'WAREHOUSE1 (HUB)';
+          if (Array.isArray(h.serials) && h.warehouses && h.warehouses.length > 0) {
+            h.serials.forEach(s => {
+              const curWh = String(s.warehouse || '').trim();
+              s.warehouse = curWh;
+              if ((s.status === 'IN_STOCK' || s.status === 'RECONDITIONED' || s.status === 'IMPERFECT_QA') && !h.warehouses.includes(curWh)) {
+                s.warehouse = mainWh;
+              }
+            });
+          }
           const curUrl = (h.syncUrl || '').trim();
           if (!curUrl || curUrl === LEGACY_BLOCKED_SYNC_URL) {
             h.syncUrl = DEFAULT_CLOUD_SYNC_URL;
@@ -3175,12 +3185,12 @@
               ${hub.incomingIwtfQueue.map(q => `
                 <div class="bg-white p-3 rounded-lg border border-purple-200 flex flex-wrap items-center justify-between gap-2 text-xs">
                   <div>
-                    <span class="font-mono font-extrabold text-purple-900">${escapeHtml(q.iwtfNumber)}</span>
-                    <span class="text-gray-600"> • From <strong>${escapeHtml(q.fromHub)}</strong> (${escapeHtml(q.fromWh)}) • <strong>${(q.items || []).length} unit(s)</strong></span>
-                  </div>
-                  <button type="button" onclick="openIncomingIwtfModal('${q.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs">
-                    Inspect &amp; Confirm Receipt
-                  </button>
+            <label class="block font-bold text-emerald-900 mb-1">Receiving Main Hub Warehouse *</label>
+            <select id="modalMainHubLocked" class="w-full px-3 py-2 border border-emerald-300 rounded-lg bg-white font-bold text-emerald-950"></select>
+          </div>
+        </div>
+
+        <!-- TYPE 2: DR / SALES FIELDS -->
                 </div>
               `).join('')}
             </div>
@@ -5921,9 +5931,14 @@
       const roleLower = (staff?.role || '').toLowerCase();
       const isSolaristaUser = roleLower.includes('solarista');
       const visWh = getVisibleWarehousesForActiveStaff(hub);
+      const mainHubWh = (hub.warehouses && hub.warehouses[0]) ? hub.warehouses[0] : 'WAREHOUSE1 (HUB)';
       document.getElementById('modalTxType').value = defaultType;
       document.getElementById('modalAutoRrNumber').value = `RR-${hub.id}-${String(hub.rrCounter || 1).padStart(4, '0')}`;
-      document.getElementById('modalMainHubLocked').value = 'WAREHOUSE1 (HUB)';
+      const mainHubSel = document.getElementById('modalMainHubLocked');
+      if (mainHubSel) {
+        const allHubWh = (hub.warehouses && hub.warehouses.length > 0) ? hub.warehouses : [mainHubWh];
+        mainHubSel.innerHTML = allHubWh.map((w, idx) => `<option value="${escapeHtml(w)}" ${idx === 0 ? 'selected' : ''}>${escapeHtml(w)}${idx === 0 ? ' (Main Hub)' : ''}</option>`).join('');
+      }
 
       const whOpts = visWh.map(w => `<option value="${escapeHtml(w)}">${escapeHtml(w)}</option>`).join('');
       ['modalSalesSourceWh', 'modalIsrifSourceWh', 'modalIwtfSourceWh', 'modalWarrantyWh'].forEach(id => {
@@ -6132,8 +6147,9 @@
         return;
       }
       const hub = getActiveHub();
+      const mainHubWh = (hub.warehouses && hub.warehouses[0]) ? hub.warehouses[0] : 'WAREHOUSE1 (HUB)';
       const whId = t === 'SALES' ? 'modalSalesSourceWh' : t === 'ISRIF' ? 'modalIsrifSourceWh' : t === 'IWTF' ? 'modalIwtfSourceWh' : '';
-      const activeWh = whId ? document.getElementById(whId)?.value : 'WAREHOUSE1 (HUB)';
+      const activeWh = whId ? document.getElementById(whId)?.value : mainHubWh;
 
       document.querySelectorAll('.tx-line-row').forEach(row => {
         const sku = row.querySelector('.tx-line-sku')?.value;
@@ -6320,13 +6336,15 @@
 
       if (t === 'IN') {
         docNumber = document.getElementById('modalAutoRrNumber').value;
+        const selectedInWh = document.getElementById('modalMainHubLocked')?.value;
+        const mainHubWh = selectedInWh || ((hub.warehouses && hub.warehouses[0]) ? hub.warehouses[0] : 'WAREHOUSE1 (HUB)');
         const allExisting = Object.values(appState.hubs).flatMap(h => h.serials || []).map(s => s.serial.toUpperCase());
         for (const item of lineItems) {
           if (allExisting.includes(item.serial)) return showToast(`Duplicate serial blocked: ${item.serial}`, 'error');
         }
         lineItems.forEach(item => {
-          hub.serials.push({ serial: item.serial, sku: item.sku, warehouse: 'WAREHOUSE1 (HUB)', status: 'IN_STOCK', lastDocRef: docNumber, updatedAt: nowStamp() });
-          const le = { timestamp: nowStamp(), type: 'IN', docRef: docNumber, sku: item.sku, serial: item.serial, fromWh: document.getElementById('modalStockInRef').value || 'SUPPLIER', toWh: 'WAREHOUSE1 (HUB)', user: staffName };
+          hub.serials.push({ serial: item.serial, sku: item.sku, warehouse: mainHubWh, status: 'IN_STOCK', lastDocRef: docNumber, updatedAt: nowStamp() });
+          const le = { timestamp: nowStamp(), type: 'IN', docRef: docNumber, sku: item.sku, serial: item.serial, fromWh: document.getElementById('modalStockInRef').value || 'SUPPLIER', toWh: mainHubWh, user: staffName };
           hub.logs.unshift(le);
           createdLogs.push(le);
         });
