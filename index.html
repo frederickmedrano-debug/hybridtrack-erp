@@ -1261,8 +1261,8 @@
             </div>
           </div>
           <div>
-            <label class="block font-bold text-emerald-900 mb-1">Receiving Main Hub Warehouse (Locked)</label>
-            <input type="text" id="modalMainHubLocked" readonly class="w-full px-3 py-2 border border-emerald-300 rounded-lg bg-emerald-100/70 font-bold text-emerald-950" />
+            <label class="block font-bold text-emerald-900 mb-1">Receiving Main Hub Warehouse (Locked to Hub WAREHOUSE1)</label>
+            <input type="text" id="modalMainHubLocked" readonly class="w-full px-3 py-2 border border-emerald-300 rounded-lg bg-emerald-100/80 font-extrabold text-emerald-950" />
           </div>
         </div>
 
@@ -2161,28 +2161,28 @@
     function buildInitialSeedState() {
       const hubs = {
         QUEZON4: createBlankHub('QUEZON4', 'QUEZON 4 (INFANTA / POLILIO / REAL)', 'SOLZ-A', [
-          'WAREHOUSE1 (HUB)',
+          'WAREHOUSE1 (INFANTA)',
           'WAREHOUSE2 (INFANTA - RODELIO)',
           'WAREHOUSE3 (REAL - MARICEL)',
           'WAREHOUSE4 (POLILIO - JENECA)'
         ]),
-        RIZAL1: createBlankHub('RIZAL1', 'RIZAL 1 (ANTIPOLO / CAINTA / TAYTAY)', 'SOLZ-A', [
-          'WAREHOUSE1 (HUB)',
+        RIZAL1: createBlankHub('RIZAL1', 'RIZAL 1 (TERESA / ANTIPOLO / CAINTA)', 'SOLZ-A', [
+          'WAREHOUSE1 (TERESA)',
           'WAREHOUSE2 (ANTIPOLO)',
           'WAREHOUSE3 (CAINTA)'
         ]),
-        RIZAL2: createBlankHub('RIZAL2', 'RIZAL 2 (BINANGONAN / TANAY / MORONG)', 'SOLZ-A', [
-          'WAREHOUSE1 (HUB)',
+        RIZAL2: createBlankHub('RIZAL2', 'RIZAL 2 (ANGONO / BINANGONAN / TANAY)', 'SOLZ-A', [
+          'WAREHOUSE1 (ANGONO)',
           'WAREHOUSE2 (TANAY)',
           'WAREHOUSE3 (BINANGONAN)'
         ]),
-        LAGUNA1: createBlankHub('LAGUNA1', 'LAGUNA 1 (SAN PEDRO / BINAN / STA ROSA)', 'SOLZ-A', [
-          'WAREHOUSE1 (HUB)',
+        LAGUNA1: createBlankHub('LAGUNA1', 'LAGUNA 1 (SANTA CRUZ / SAN PEDRO / BINAN)', 'SOLZ-A', [
+          'WAREHOUSE1 (SANTA CRUZ)',
           'WAREHOUSE2 (STA ROSA)',
           'WAREHOUSE3 (BINAN)'
         ]),
-        LAGUNA2: createBlankHub('LAGUNA2', 'LAGUNA 2 (CALAMBA / SAN PABLO / STA CRUZ)', 'SOLZ-A', [
-          'WAREHOUSE1 (HUB)',
+        LAGUNA2: createBlankHub('LAGUNA2', 'LAGUNA 2 (SINILOAN / CALAMBA / SAN PABLO)', 'SOLZ-A', [
+          'WAREHOUSE1 (SINILOAN)',
           'WAREHOUSE2 (CALAMBA)',
           'WAREHOUSE3 (STA CRUZ)'
         ])
@@ -2198,13 +2198,13 @@
       ];
 
       const seedUnits = [
-        { serial: 'HSS-30W-2026-00101', sku: 'SHS-30W-PRO', wh: 'WAREHOUSE1 (HUB)', status: 'IN_STOCK', ref: 'RR-QUEZON4-0001' },
-        { serial: 'HSS-30W-2026-00102', sku: 'SHS-30W-PRO', wh: 'WAREHOUSE1 (HUB)', status: 'IN_STOCK', ref: 'RR-QUEZON4-0001' },
+        { serial: 'HSS-30W-2026-00101', sku: 'SHS-30W-PRO', wh: 'WAREHOUSE1 (INFANTA)', status: 'IN_STOCK', ref: 'RR-QUEZON4-0001' },
+        { serial: 'HSS-30W-2026-00102', sku: 'SHS-30W-PRO', wh: 'WAREHOUSE1 (INFANTA)', status: 'IN_STOCK', ref: 'RR-QUEZON4-0001' },
         { serial: 'HSS-30W-2026-00103', sku: 'SHS-30W-PRO', wh: 'WAREHOUSE4 (POLILIO - JENECA)', status: 'IN_STOCK', ref: 'ISRIF-2026-001' },
-        { serial: 'HSS-50W-2026-00201', sku: 'SHS-50W-MAX', wh: 'WAREHOUSE1 (HUB)', status: 'IN_STOCK', ref: 'RR-QUEZON4-0002' },
+        { serial: 'HSS-50W-2026-00201', sku: 'SHS-50W-MAX', wh: 'WAREHOUSE1 (INFANTA)', status: 'IN_STOCK', ref: 'RR-QUEZON4-0002' },
         { serial: 'HSS-50W-2026-00202', sku: 'SHS-50W-MAX', wh: 'WAREHOUSE2 (INFANTA - RODELIO)', status: 'IN_STOCK', ref: 'ISRIF-2026-002' },
         { serial: 'HSS-80W-2026-00301', sku: 'SHS-80W-ULTRA', wh: 'WAREHOUSE3 (REAL - MARICEL)', status: 'IN_STOCK', ref: 'ISRIF-2026-003' },
-        { serial: 'HSS-FAN-2026-00401', sku: 'SOLAR-FAN-16', wh: 'WAREHOUSE1 (HUB)', status: 'IN_STOCK', ref: 'RR-QUEZON4-0003' },
+        { serial: 'HSS-FAN-2026-00401', sku: 'SOLAR-FAN-16', wh: 'WAREHOUSE1 (INFANTA)', status: 'IN_STOCK', ref: 'RR-QUEZON4-0003' },
         { serial: 'HSS-30W-2026-00099', sku: 'SHS-30W-PRO', wh: 'WAREHOUSE4 (POLILIO - JENECA)', status: 'SOLD', ref: 'SO-2026-101 / DR-801' }
       ];
 
@@ -2220,7 +2220,7 @@
       });
 
       q4.logs.push(
-        { timestamp: nowStamp(), type: 'IN', docRef: 'RR-QUEZON4-0001', sku: 'SHS-30W-PRO', serial: 'HSS-30W-2026-00101', fromWh: 'HEAD OFFICE', toWh: 'WAREHOUSE1 (HUB)', user: 'Frederick Medrano' },
+        { timestamp: nowStamp(), type: 'IN', docRef: 'RR-QUEZON4-0001', sku: 'SHS-30W-PRO', serial: 'HSS-30W-2026-00101', fromWh: 'HEAD OFFICE', toWh: 'WAREHOUSE1 (INFANTA)', user: 'Frederick Medrano' },
         { timestamp: nowStamp(), type: 'SALES', docRef: 'SO-2026-101 / DR-801', sku: 'SHS-30W-PRO', serial: 'HSS-30W-2026-00099', fromWh: 'WAREHOUSE4 (POLILIO - JENECA)', toWh: 'JENECA ANDREI FERNANDEZ (CARD MRI)', user: 'JENECA ANDREI FERNANDEZ' }
       );
 
@@ -2341,6 +2341,23 @@
 
     function getActiveHub() {
       return appState.hubs[appState.activeHubId] || Object.values(appState.hubs)[0];
+    }
+
+    function getMainHubWarehouse(hub) {
+      const h = hub || getActiveHub();
+      const list = (h && Array.isArray(h.warehouses)) ? h.warehouses : [];
+      if (list.length === 0) {
+        const defaults = {
+          QUEZON4: 'WAREHOUSE1 (INFANTA)',
+          RIZAL1: 'WAREHOUSE1 (TERESA)',
+          RIZAL2: 'WAREHOUSE1 (ANGONO)',
+          LAGUNA1: 'WAREHOUSE1 (SANTA CRUZ)',
+          LAGUNA2: 'WAREHOUSE1 (SINILOAN)'
+        };
+        return defaults[h?.id] || 'WAREHOUSE1 (HUB)';
+      }
+      const wh1 = list.find(w => /^WAREHOUSE\s*1\b/i.test(w) || /\(HUB\)/i.test(w) || /^WH-[A-Z0-9]+1\b/i.test(w));
+      return wh1 || list[0];
     }
 
     function getActiveStaff() {
@@ -5931,13 +5948,12 @@
       const roleLower = (staff?.role || '').toLowerCase();
       const isSolaristaUser = roleLower.includes('solarista');
       const visWh = getVisibleWarehousesForActiveStaff(hub);
-      const mainHubWh = (hub.warehouses && hub.warehouses[0]) ? hub.warehouses[0] : 'WAREHOUSE1 (HUB)';
+      const mainHubWh = getMainHubWarehouse(hub);
       document.getElementById('modalTxType').value = defaultType;
       document.getElementById('modalAutoRrNumber').value = `RR-${hub.id}-${String(hub.rrCounter || 1).padStart(4, '0')}`;
-      const mainHubSel = document.getElementById('modalMainHubLocked');
-      if (mainHubSel) {
-        const allHubWh = (hub.warehouses && hub.warehouses.length > 0) ? hub.warehouses : [mainHubWh];
-        mainHubSel.innerHTML = allHubWh.map((w, idx) => `<option value="${escapeHtml(w)}" ${idx === 0 ? 'selected' : ''}>${escapeHtml(w)}${idx === 0 ? ' (Main Hub)' : ''}</option>`).join('');
+      const mainHubInp = document.getElementById('modalMainHubLocked');
+      if (mainHubInp) {
+        mainHubInp.value = mainHubWh;
       }
 
       const whOpts = visWh.map(w => `<option value="${escapeHtml(w)}">${escapeHtml(w)}</option>`).join('');
@@ -6021,7 +6037,8 @@
       if (t === 'IN') {
         document.getElementById('stockInFields')?.classList.remove('hidden');
         multiSec?.classList.remove('hidden');
-        if (banner) banner.innerHTML = '<strong>HUB RECEIVING (FRM-RR-014):</strong> Locks stock into Main Hub (WAREHOUSE1) and blocks duplicate serial numbers.';
+        const mainWhName = getMainHubWarehouse(getActiveHub());
+        if (banner) banner.innerHTML = `<strong>HEAD OFFICE RECEIVING (FRM-RR-014):</strong> Lahat ng incoming stocks mula sa Head Office ay awtomatikong papasok muna sa <strong>${escapeHtml(mainWhName)}</strong> at naka-block ang duplicate serials.`;
       } else if (t === 'SALES') {
         document.getElementById('salesFields')?.classList.remove('hidden');
         multiSec?.classList.remove('hidden');
@@ -6147,7 +6164,7 @@
         return;
       }
       const hub = getActiveHub();
-      const mainHubWh = (hub.warehouses && hub.warehouses[0]) ? hub.warehouses[0] : 'WAREHOUSE1 (HUB)';
+      const mainHubWh = getMainHubWarehouse(hub);
       const whId = t === 'SALES' ? 'modalSalesSourceWh' : t === 'ISRIF' ? 'modalIsrifSourceWh' : t === 'IWTF' ? 'modalIwtfSourceWh' : '';
       const activeWh = whId ? document.getElementById(whId)?.value : mainHubWh;
 
@@ -6336,15 +6353,14 @@
 
       if (t === 'IN') {
         docNumber = document.getElementById('modalAutoRrNumber').value;
-        const selectedInWh = document.getElementById('modalMainHubLocked')?.value;
-        const mainHubWh = selectedInWh || ((hub.warehouses && hub.warehouses[0]) ? hub.warehouses[0] : 'WAREHOUSE1 (HUB)');
+        const mainHubWh = getMainHubWarehouse(hub);
         const allExisting = Object.values(appState.hubs).flatMap(h => h.serials || []).map(s => s.serial.toUpperCase());
         for (const item of lineItems) {
           if (allExisting.includes(item.serial)) return showToast(`Duplicate serial blocked: ${item.serial}`, 'error');
         }
         lineItems.forEach(item => {
           hub.serials.push({ serial: item.serial, sku: item.sku, warehouse: mainHubWh, status: 'IN_STOCK', lastDocRef: docNumber, updatedAt: nowStamp() });
-          const le = { timestamp: nowStamp(), type: 'IN', docRef: docNumber, sku: item.sku, serial: item.serial, fromWh: document.getElementById('modalStockInRef').value || 'SUPPLIER', toWh: mainHubWh, user: staffName };
+          const le = { timestamp: nowStamp(), type: 'IN', docRef: docNumber, sku: item.sku, serial: item.serial, fromWh: document.getElementById('modalStockInRef').value || 'HEAD OFFICE', toWh: mainHubWh, user: staffName };
           hub.logs.unshift(le);
           createdLogs.push(le);
         });
