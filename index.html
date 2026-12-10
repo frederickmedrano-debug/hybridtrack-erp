@@ -649,12 +649,60 @@
               <thead id="matrixImperfectTableHead" class="bg-[#1F2937] text-white text-[11px] uppercase"></thead>
               <tbody id="matrixImperfectTableBody" class="divide-y divide-gray-100"></tbody>
               <tfoot id="matrixImperfectTableFoot" class="bg-amber-50/80 font-extrabold border-t-2 border-amber-300"></tfoot>
-            </table>
-          </div>
-        </div>
-      </section>
+        </table>
+      </div>
+    </div>
+  </section>
 
-      <!-- =================================================================== -->
+  <!-- =================================================================== -->
+  <!-- TAB 4: SERIAL MASTER (SERIALIZED UNIT MASTER REGISTRY)              -->
+  <!-- =================================================================== -->
+  <section id="view-serials" class="view-section hidden space-y-4">
+    <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-2xs flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-base font-bold text-gray-900">Serialized Unit Master Registry</h2>
+        <p class="text-xs text-gray-500">Complete traceability of every individual Serial Number, current warehouse location, status, and latest document reference.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <select id="serialStatusFilter" onchange="renderSerialRegistry()" class="px-3 py-1.5 border border-gray-300 rounded-lg text-xs bg-white font-semibold">
+          <option value="ALL">All Statuses</option>
+          <option value="IN_STOCK">IN_STOCK (GOOD / BRAND-NEW)</option>
+          <option value="RECONDITIONED">RECONDITIONED (ACTIVE STOCK)</option>
+          <option value="IMPERFECT_QA">IMPERFECT / QA (ISRIF RECLASS)</option>
+          <option value="SOLD">SOLD / DELIVERED</option>
+          <option value="DEFECTIVE">DEFECTIVE (WARRANTY QUARANTINE)</option>
+          <option value="TRANSFERRED_OUT">TRANSFERRED_OUT</option>
+        </select>
+        <input type="text" id="serialSearchInput" onkeyup="renderSerialRegistry()" placeholder="Search Serial / SKU / WH..." class="px-3 py-1.5 border border-gray-300 rounded-lg text-xs w-48" />
+        <button type="button" onclick="exportSerialsCSV()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">⬇ Export CSV</button>
+        <button type="button" onclick="downloadSerialMasterPdf()" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">📄 PDF</button>
+        <button type="button" onclick="printSerialMasterRegistry()" class="px-3 py-1.5 rounded-lg bg-[#1F2937] hover:bg-black text-white text-xs font-bold">🖨️ Print</button>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-xl border border-gray-200 shadow-2xs overflow-hidden">
+      <div class="overflow-x-auto max-h-[620px] custom-scroll">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead class="sticky top-0 bg-[#1F2937] text-white text-[11px] uppercase">
+            <tr>
+              <th class="py-2.5 px-3">Serial Number</th>
+              <th class="py-2.5 px-3">SKU</th>
+              <th class="py-2.5 px-3">Product Description</th>
+              <th class="py-2.5 px-3">Current Warehouse</th>
+              <th class="py-2.5 px-3">Status</th>
+              <th class="py-2.5 px-3">Latest Doc Ref</th>
+              <th class="py-2.5 px-3">Updated At</th>
+            </tr>
+          </thead>
+          <tbody id="serialRegistryBody" class="divide-y divide-gray-100"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================================================================== -->
+  <!-- TAB 5: STOCK OUT (3-TYPE) & CLIENT SALES RETURN                     -->
+  <!-- =================================================================== -->
       <!-- TAB 5: STOCK OUT (3-TYPE) & CLIENT SALES RETURN                     -->
       <!-- =================================================================== -->
       <section id="view-stockout" class="view-section hidden space-y-5">
