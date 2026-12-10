@@ -2573,6 +2573,61 @@
       box.scrollTop = box.scrollHeight;
     }
 
+    function sendTeamChatMessage() {
+      const inp = document.getElementById('teamChatInput');
+      const text = (inp?.value || '').trim();
+      if (!text) return;
+      const staff = getActiveStaff();
+      const hub = getActiveHub();
+      const ch = document.getElementById('chatChannelSelect')?.value || 'ALL_LUZON';
+      const tag = document.getElementById('chatTagSelect')?.value || 'GENERAL';
+
+      const msgObj = {
+        id: 'MSG-' + Date.now() + '-' + Math.floor(Math.random() * 999),
+        timestamp: nowStamp(),
+        channel: ch,
+        hubId: hub.id,
+        tag,
+        senderName: staff?.name || 'Staff',
+        senderEmail: staff?.email || '',
+        text
+      };
+
+      if (!Array.isArray(appState.teamChatMessages)) appState.teamChatMessages = [];
+      appState.teamChatMessages.push(msgObj);
+      inp.value = '';
+      saveState();
+      renderTeamChatMessages();
+
+      const fbBase = getFirebaseRtdbBaseUrl();
+      if (fbBase) {
+        fetch(`${fbBase}/teamChatMessages/${encodeURIComponent(msgObj.id)}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(msgObj)
+        }).then(() => {
+          const st = document.getElementById('chatCloudSyncStatus');
+          if (st) st.textContent = `Firebase Live ✓ (${(appState.teamChatMessages || []).length} msgs)`;
+        }).catch(() => {});
+      }
+    }
+
+    function clearTeamChatHistory() {
+      if (!isLogtechAdmin()) return showToast('Only Logtech Admin can clear chat history.', 'error');
+      openConfirmModal('Clear Team Chat History', 'Burahin lahat ng Team Chat messages sa CP, Laptop, at Firebase?', () => {
+        appState.teamChatMessages = [];
+        appState.deletedChatIds = [];
+        saveState();
+        renderTeamChatMessages();
+
+        const fbBase = getFirebaseRtdbBaseUrl();
+        if (fbBase) {
+          fetch(`${fbBase}/teamChatMessages.json`, { method: 'DELETE' }).catch(() => {});
+        }
+        showToast('Team Chat history cleared!');
+      });
+    }
+
     function deleteSingleChatMessage(msgId) {
       if (!msgId) return;
       openConfirmModal('Delete Chat Message', 'Burahin ang mensaheng ito sa Team Chat (CP at Laptop)?', () => {
