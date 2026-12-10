@@ -1945,7 +1945,11 @@
       </div>
       <div class="p-5 space-y-3 text-xs">
         <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-950 leading-relaxed">
-          <strong>⚠️ Babala:</strong> Aalisin nito ang lahat ng sample/testing <strong>Serials, Sales/DR, ISRIF, IWTF, Warranty Tickets, at Logs</strong> sa lahat ng hubs (<code>QUEZON4, RIZAL1, RIZAL2, LAGUNA1, LAGUNA2</code>) pero mananatili ang iyong Hubs, Staff, at SKUs.
+          <strong>⚠️ Babala:</strong> Aalisin nito ang lahat ng sample/testing <strong>Serials, Sales/DR, ISRIF, IWTF, Warranty Tickets, at Logs</strong> sa napiling scope (mananatili ang iyong Hubs, Warehouses, Staff, at SKUs).
+        </div>
+        <div>
+          <label class="block font-bold text-gray-800 mb-1">Reset Scope (Piliin kung alin ang ibabalik sa 0 Baseline) *</label>
+          <select id="freshStartScopeSelect" class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white font-bold text-gray-900"></select>
         </div>
         <div>
           <label class="block font-bold text-gray-800 mb-1">Enter Logtech Admin Security PIN (Default: 2026) *</label>
@@ -7229,6 +7233,13 @@
     }
 
     function resetAllHubsToFreshStart() {
+      const hub = getActiveHub();
+      const isReg = (getActiveStaff()?.role || '').toLowerCase().includes('regional logtech');
+      const scopeSel = document.getElementById('freshStartScopeSelect');
+      if (scopeSel) {
+        scopeSel.innerHTML = `<option value="ACTIVE_HUB_ONLY">Active Hub Only (${escapeHtml(hub.id)}) — Hindi maaapektuhan ang ibang Hub/Region</option>` +
+          (isReg ? `<option value="ALL_HUBS">ALL Hubs &amp; Regions (Full Regional Reset)</option>` : '');
+      }
       const mount = document.getElementById('freshStartPinMount');
       if (mount) {
         mount.innerHTML = `
@@ -7258,7 +7269,9 @@
         }
         return;
       }
-      Object.values(appState.hubs).forEach(h => {
+      const scope = document.getElementById('freshStartScopeSelect')?.value || 'ACTIVE_HUB_ONLY';
+      const targetHubs = scope === 'ALL_HUBS' ? Object.values(appState.hubs) : [getActiveHub()];
+      targetHubs.forEach(h => {
         h.serials = [];
         h.logs = [];
         h.salesOrders = [];
@@ -7277,7 +7290,9 @@
       closeFreshStartModal();
       if (document.getElementById('freshStartOpenDashChk')?.checked) openAppModule('dashboard');
       else renderAllViews();
-      showToast('All Regional Hubs reset to 0 baseline (Fresh Start)!');
+      showToast(scope === 'ALL_HUBS'
+        ? 'All Regional Hubs reset to 0 baseline (Fresh Start)!'
+        : `Active Hub (${getActiveHub().id}) reset to 0 baseline — ibang hubs intact!`);
     }
 
     // =========================================================================
