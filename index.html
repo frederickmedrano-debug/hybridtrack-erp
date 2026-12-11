@@ -2314,7 +2314,7 @@
         medalRules: { platinum: 60, gold: 45, silver: 34, bronze: 25 },
         hubs,
         staffMembers: [
-          { name: 'Frederick Medrano', email: 'frederick.medrano@hybridsolutions.asia', role: 'Regional Logtech', regionGroup: 'SOLZ-A', hubId: 'QUEZON4', warehouse: 'ALL WAREHOUSES', managedWarehouses: [], status: 'ACTIVE' },
+          { name: 'Frederick Medrano', email: 'frederick.medrano@hybridsolutions.asia', role: 'Regional Logtech', regionGroup: 'SOLZ-A', hubId: 'SOLZ-A', warehouse: 'ALL HUBS IN SOLZ-A', managedWarehouses: [], status: 'ACTIVE' },
           { name: 'Ma. Joan Garillo', email: 'joan.garillo@hybridsolutions.asia', role: 'Area Logtech', regionGroup: 'SOLZ-A', hubId: 'QUEZON4', warehouse: 'ALL WAREHOUSES', managedWarehouses: [], status: 'ACTIVE' },
           { name: 'Charmaine Espejo', email: 'charmaine.espejo@hybridsolutions.asia', role: 'Area Logtech', regionGroup: 'SOLZ-A', hubId: 'RIZAL1', warehouse: 'ALL WAREHOUSES', managedWarehouses: [], status: 'ACTIVE' },
           { name: 'Jessica Pardales', email: 'jessica.pardales@hybridsolutions.asia', role: 'Area Logtech', regionGroup: 'SOLZ-A', hubId: 'RIZAL2', warehouse: 'ALL WAREHOUSES', managedWarehouses: [], status: 'ACTIVE' },
@@ -2511,13 +2511,17 @@
       if (staffSel) {
         staffSel.innerHTML = (appState.staffMembers || []).map((st, idx) => {
           if (st.status !== 'ACTIVE') return '';
-          return `<option value="${idx}" ${idx === appState.activeStaffIndex ? 'selected' : ''}>${escapeHtml(st.name)} (${escapeHtml(st.role)} • ${escapeHtml(st.hubId)})</option>`;
+          const isReg = (st.role || '').toLowerCase().includes('regional logtech');
+          const scopeLabel = isReg ? `${st.regionGroup || 'SOLZ-A'} (ALL HUBS)` : st.hubId;
+          return `<option value="${idx}" ${idx === appState.activeStaffIndex ? 'selected' : ''}>${escapeHtml(st.name)} (${escapeHtml(st.role)} • ${escapeHtml(scopeLabel)})</option>`;
         }).join('');
       }
 
       const hub = getActiveHub();
       if (roleBadge && staff) {
-        roleBadge.textContent = `Role: ${staff.role} (${hub.regionGroup || 'SOLZ-A'} • ${hub.id})`;
+        roleBadge.textContent = isRegLogtech
+          ? `Role: ${staff.role} (${hub.regionGroup || 'SOLZ-A'} • ALL HUBS)`
+          : `Role: ${staff.role} (${hub.regionGroup || 'SOLZ-A'} • ${hub.id})`;
       }
 
       if (scopeBanner && staff) {
@@ -2596,8 +2600,9 @@
       const overlay = document.getElementById('teamChatOverlay');
       if (!drawer || !overlay) return;
       const staff = getActiveStaff();
+      const isReg = (staff?.role || '').toLowerCase().includes('regional logtech');
       const lbl = document.getElementById('chatCurrentSenderLabel');
-      if (lbl && staff) lbl.textContent = `Posting as: ${staff.name} (${staff.role} • ${getActiveHub().id})`;
+      if (lbl && staff) lbl.textContent = `Posting as: ${staff.name} (${staff.role} • ${isReg ? (staff.regionGroup || 'SOLZ-A') : getActiveHub().id})`;
       const clrBtn = document.getElementById('clearChatHistoryBtn');
       if (clrBtn) clrBtn.classList.toggle('hidden', !isLogtechAdmin());
       drawer.classList.remove('translate-x-full');
@@ -2658,6 +2663,7 @@
       if (!text) return;
       const staff = getActiveStaff();
       const hub = getActiveHub();
+      const isReg = (staff?.role || '').toLowerCase().includes('regional logtech');
       const ch = document.getElementById('chatChannelSelect')?.value || 'ALL_LUZON';
       const tag = document.getElementById('chatTagSelect')?.value || 'GENERAL';
 
@@ -2665,7 +2671,7 @@
         id: 'MSG-' + Date.now() + '-' + Math.floor(Math.random() * 999),
         timestamp: nowStamp(),
         channel: ch,
-        hubId: hub.id,
+        hubId: isReg ? (staff?.regionGroup || hub.regionGroup || 'SOLZ-A') : hub.id,
         tag,
         senderName: staff?.name || 'Staff',
         senderEmail: staff?.email || '',
@@ -5526,13 +5532,16 @@
       tbody.innerHTML = list.map(s => {
         const isActive = s.status === 'ACTIVE';
         const isPrimaryAdmin = s._idx === 0;
+        const isRegRow = (s.role || '').toLowerCase().includes('regional logtech');
+        const hubScopeText = isRegRow ? `${escapeHtml(s.regionGroup || 'SOLZ-A')} (ALL HUBS)` : `${escapeHtml(s.regionGroup || 'SOLZ-A')} • ${escapeHtml(s.hubId)}`;
+        const whScopeText = isRegRow ? 'ALL HUBS & WAREHOUSES IN REGION' : escapeHtml(s.warehouse);
         return `
           <tr class="${!isActive ? 'bg-rose-50/60 text-gray-500' : ''}">
             <td class="py-2.5 px-3 font-extrabold ${isActive ? 'text-gray-900' : 'line-through text-rose-800'}">${escapeHtml(s.name)}</td>
             <td class="py-2.5 px-3 mono text-[11px] text-gray-600">${escapeHtml(s.email)}</td>
             <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded bg-orange-100 text-[#D96B0E] font-bold text-[10px]">${escapeHtml(s.role)}</span></td>
-            <td class="py-2.5 px-3 font-mono font-bold text-indigo-800">${escapeHtml(s.regionGroup || 'SOLZ-A')} • ${escapeHtml(s.hubId)}</td>
-            <td class="py-2.5 px-3 text-[11px] font-semibold">${isActive ? escapeHtml(s.warehouse) : '<span class="text-rose-700 font-bold">LOCKED OUT (Warehouse Released)</span>'}</td>
+            <td class="py-2.5 px-3 font-mono font-bold text-indigo-800">${hubScopeText}</td>
+            <td class="py-2.5 px-3 text-[11px] font-semibold">${isActive ? whScopeText : '<span class="text-rose-700 font-bold">LOCKED OUT (Warehouse Released)</span>'}</td>
             <td class="py-2.5 px-3">
               <span class="px-2 py-0.5 rounded font-bold text-[10px] ${isActive ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
                 ${isActive ? 'ACTIVE' : '⛔ RESIGNED / REVOKED'}
@@ -5965,10 +5974,29 @@
         try {
           const parsed = JSON.parse(reader.result);
           if (parsed && parsed.hubs) {
+            const currentStaff = getActiveStaff();
+            const currentEmail = (currentStaff?.email || '').toLowerCase();
+            const currentName = (currentStaff?.name || '').toLowerCase();
             appState = parsed;
+            if (Array.isArray(appState.staffMembers) && (currentEmail || currentName)) {
+              const matchedIdx = appState.staffMembers.findIndex(s =>
+                s.status === 'ACTIVE' && (
+                  (currentEmail && (s.email || '').toLowerCase() === currentEmail) ||
+                  (currentName && (s.name || '').toLowerCase() === currentName)
+                )
+              );
+              if (matchedIdx >= 0) {
+                appState.activeStaffIndex = matchedIdx;
+                const matchedSt = appState.staffMembers[matchedIdx];
+                if (matchedSt.hubId && appState.hubs[matchedSt.hubId]) {
+                  appState.activeHubId = matchedSt.hubId;
+                  appState.activeRegionGroup = appState.hubs[matchedSt.hubId].regionGroup || 'SOLZ-A';
+                }
+              }
+            }
             saveState();
             renderAllViews();
-            showToast('Restored Full JSON Backup!');
+            showToast(`Restored JSON Backup! Active login preserved (${getActiveStaff()?.name || 'Staff'}).`);
           }
         } catch (err) {
           showToast('Invalid JSON backup file.', 'error');
@@ -7488,12 +7516,13 @@
       if (dlbl) dlbl.textContent = `WH-${hub.id}`;
 
       if (staff) {
+        const isReg = (staff.role || '').toLowerCase().includes('regional logtech');
         const av = document.getElementById('headerUserAvatar');
         if (av) av.textContent = staff.name.split(/\s+/).map(x => x[0]).join('').slice(0, 2).toUpperCase();
         const un = document.getElementById('headerUserName');
         if (un) un.textContent = staff.name;
         const rb = document.getElementById('headerUserRoleBadge');
-        if (rb) rb.textContent = `${hub.id} • ${staff.role}`;
+        if (rb) rb.textContent = isReg ? `${staff.regionGroup || 'SOLZ-A'} • ${staff.role}` : `${hub.id} • ${staff.role}`;
       }
 
       const mfiDl = document.getElementById('mfiDatalist');
