@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-title" content="HybridTrack" />
   <link id="appFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='24' fill='%23FFFFFF'/%3E%3Cpath d='M18 14 H44 V50 H62 V66 H44 V106 H18 Z' fill='%23F58220'/%3E%3Cpath d='M102 14 H76 V50 H58 V66 H76 V106 H102 Z' fill='%23636466'/%3E%3C/svg%3E" />
   <link id="appAppleIcon" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='24' fill='%23FFFFFF'/%3E%3Cpath d='M18 14 H44 V50 H62 V66 H44 V106 H18 Z' fill='%23F58220'/%3E%3Cpath d='M102 14 H76 V50 H58 V66 H76 V106 H102 Z' fill='%23636466'/%3E%3C/svg%3E" />
-  <link id="pwaManifestLink" rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22HybridTrack%20ERP%20-%20Regional%20Hub%20%26%20Serial%20Control%22%2C%22short_name%22%3A%22HybridTrack%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%2318222F%22%2C%22theme_color%22%3A%22%23F58220%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2520viewBox%3D%270%25200%2520512%2520512%27%253E%253Crect%2520width%3D%27512%27%2520height%3D%27512%27%2520rx%3D%2796%27%2520fill%3D%27%2523FFFFFF%27%2F%253E%253Cpath%2520d%3D%27M76%252060%2520H188%2520V214%2520H264%2520V282%2520H188%2520V452%2520H76%2520Z%27%2520fill%3D%27%2523F58220%27%2F%253E%253Cpath%2520d%3D%27M436%252060%2520H324%2520V214%2520H248%2520V282%2520H324%2520V452%2520H436%2520Z%27%2520fill%3D%27%2523636466%27%2F%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%20maskable%22%7D%5D%7D" />
+  <link id="pwaManifestLink" rel="manifest" href="./manifest.json" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -7588,6 +7588,12 @@
       document.addEventListener('DOMContentLoaded', initHybridTrackApp);
     } else {
       initHybridTrackApp();
+    }
+
+    if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
     }
   </script>
 </body>
