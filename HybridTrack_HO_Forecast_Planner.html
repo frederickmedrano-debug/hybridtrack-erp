@@ -1272,6 +1272,83 @@
 
       document.querySelectorAll('.wb-tab').forEach(btn => {
         const active = btn.getAttribute('data-sheet') === sheetId;
+        btn.className = active
+          ? 'wb-tab px-4 py-2 rounded-xl font-extrabold bg-[#F58220] text-white transition'
+          : 'wb-tab px-4 py-2 rounded-xl font-bold text-gray-600 hover:bg-gray-100 transition';
+      });
+
+      if (sheetId === 'srf1') {
+        applyMobileSrfScale();
+      }
+    }
+
+    function saveCurrentSrfToLog() {
+      const docNo = getSrfDocNo();
+      const hubId = document.getElementById('hubSelect')?.value || wbState.hubId || 'RIZAL1';
+      const items = getActiveHubItems().filter(it => computeRowForecast(it).requestedUnits > 0);
+      if (items.length === 0) {
+        return alertBoxToast('⚠️ Walang SKU na may Requested Units (> 0) para i-save sa SRF Log.');
+      }
+
+      let totalCartons = 0;
+      let totalUnits = 0;
+      const summaryParts = [];
+      items.forEach(it => {
+        const c = computeRowForecast(it);
+        totalCartons += c.wholeCartons;
+        totalUnits += c.requestedUnits;
+        summaryParts.push(`${it.sku}: ${c.wholeCartons} ctn (${c.requestedUnits} pcs)`);
+      });
+
+      const entry = {
+        docNo,
+        hubId,
+        year: document.getElementById('srfYearInput')?.value || '2026',
+        series: document.getElementById('srfSeriesInput')?.value || '054',
+        dateRequested: document.getElementById('srfDateRequested')?.value || formatLongDate(new Date()),
+        addressee: document.getElementById('srfAddressee')?.value || '',
+        totalCartons,
+        totalUnits,
+        summary: summaryParts.join(', '),
+        itemsSnapshot: JSON.parse(JSON.stringify(getActiveHubItems()))
+      };
+
+      if (!Array.isArray(wbState.srfLogs)) wbState.srfLogs = [];
+      const existingIdx = wbState.srfLogs.findIndex(l => l.docNo === docNo);
+      if (existingIdx >= 0) {
+        wbState.srfLogs[existingIdx] = entry;
+      } else {
+        wbState.srfLogs.unshift(entry);
+      }
+
+      const nextSeries = (parseInt(entry.series, 10) || 1) + 1;
+      document.getElementById('srfSeriesInput').value = String(nextSeries).padStart(3, '0');
+      updateSrfDocNoDisplay();
+      saveWorkbookState();
+      recomputeAllSheets();
+      alertBoxToast(`✓ Saved ${docNo} to SRF Log & advanced Series # to ${String(nextSeries).padStart(3, '0')}!`);
+    }
+
+    function loadSrfFromLog(idx) {
+      const entry = (wbState.srfLogs || [])[idx];
+      if (!entry) return;
+      if (entry.hubId && HUB_PRESETS[entry.hubId]) {
+        document.getElementById('hubSelect').value = entry.hubId;
+        onSelectHubPreset(entry.hubId);
+      }
+      document.getElementById('srfYearInput').value = entry.year || '2026';
+      document.getElementById('srfSeriesInput').value = entry.series || '054';
+      document.getElementById('srfDateRequested').value = entry.dateRequested || '';
+      if (Array.isArray(entry.itemsSnapshot)) {
+        wbState.hubItemsMap[entry.hubId] = JSON.parse(JSON.stringify(entry.itemsSnapshot));
+        getActiveHubItems();
+      }
+      updateSrfDocNoDisplay();
+      recomputeAllSheets();
+      switchWorkbookTab('srf1');
+      alertBoxToast(`Loaded ${entry.docNo} into SRF-1!`);
+    }
+
     function extractBaseSkuCode(rawVal) {
       let s = String(rawVal || '').trim().toUpperCase();
       if (!s) return '';
