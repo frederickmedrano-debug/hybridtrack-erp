@@ -629,21 +629,273 @@
       }
     };
 
+    const SKU_CATALOG = [
+      { sku: '[SKHS431]', name: 'SKH+PRO', unitsPerCarton: 5 },
+      { sku: '[SKLPR12]', name: 'SKBOOM2', unitsPerCarton: 10 },
+      { sku: '[SHS-30W-PRO]', name: 'Solar Home System 30W Pro', unitsPerCarton: 5 },
+      { sku: '[SHS-50W-MAX]', name: 'Solar Home System 50W Max', unitsPerCarton: 4 },
+      { sku: '[SHS-80W-ULTRA]', name: 'Solar Home System 80W Ultra', unitsPerCarton: 2 },
+      { sku: '[SOLAR-FAN-16]', name: '16" Rechargeable Solar Stand Fan', unitsPerCarton: 4 },
+      { sku: '[SOLAR-TV-24]', name: '24" HD DC Solar LED Television', unitsPerCarton: 2 },
+      { sku: '[SOLAR-LANTERN]', name: 'Portable Solar Study Lantern', unitsPerCarton: 20 }
+    ];
+
+    const DEFAULT_ITEMS = [
+      { sku: '[SKHS431]', name: 'SKH+PRO', unitsPerCarton: 5, targetMemo: 25, soldToDate: 0, wh1: 0, wh2: 0, wh3: 0, wh4: 0, incomingTransit: 0, approvedUnits: '', issuedUnits: '' },
+      { sku: '[SKLPR12]', name: 'SKBOOM2', unitsPerCarton: 10, targetMemo: 40, soldToDate: 0, wh1: 0, wh2: 0, wh3: 0, wh4: 0, incomingTransit: 0, approvedUnits: '', issuedUnits: '' }
+    ];
+
+    let wbState = {
+      hubId: 'RIZAL1',
+      activeTab: 'srf',
+      shipmentMode: 'LAND',
+      hubItemsMap: {},
+      items: JSON.parse(JSON.stringify(DEFAULT_ITEMS)),
+      otherItems: [
+        { desc: '', req: '', app: '', iss: '', remarks: '' },
+        { desc: '', req: '', app: '', iss: '', remarks: '' },
+        { desc: '', req: '', app: '', iss: '', remarks: '' },
+        { desc: '', req: '', app: '', iss: '', remarks: '' }
+      ],
+      srfLogs: []
+    };
+
+    function alertBoxToast(msg) {
+      let box = document.getElementById('srfToastBanner');
+      if (!box) {
+        box = document.createElement('div');
+        box.id = 'srfToastBanner';
+        box.className = 'fixed bottom-4 right-4 z-50 bg-[#18222F] text-white border-l-4 border-[#F58220] px-4 py-2.5 rounded-xl shadow-xl text-xs font-bold max-w-sm transition-opacity duration-300 no-print';
+        document.body.appendChild(box);
+      }
+      box.textContent = msg;
+      box.style.opacity = '1';
+      clearTimeout(box._t);
+      box._t = setTimeout(() => { box.style.opacity = '0'; }, 3500);
+    }
+
+    function getActiveHubItems() {
+      const hId = document.getElementById('hubSelect')?.value || wbState.hubId || 'RIZAL1';
+      wbState.hubId = hId;
+      if (!wbState.hubItemsMap) wbState.hubItemsMap = {};
+      if (!Array.isArray(wbState.hubItemsMap[hId]) || wbState.hubItemsMap[hId].length === 0) {
+        wbState.hubItemsMap[hId] = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+      }
+      wbState.items = wbState.hubItemsMap[hId];
+      return wbState.items;
+    }
+
+    function saveWorkbookState() {
+      try {
+        const hId = wbState.hubId || 'RIZAL1';
+        if (!wbState.hubItemsMap) wbState.hubItemsMap = {};
+        wbState.hubItemsMap[hId] = wbState.items;
+        localStorage.setItem(WORKBOOK_STORAGE_KEY, JSON.stringify(wbState));
+      } catch (e) {}
+    }
+
+    function applyHubPresetToInputs(hubId) {
+      const p = HUB_PRESETS[hubId] || HUB_PRESETS.RIZAL1;
+      const cleanDept = p.deptCode.replace(/^WH-/, '');
+      const reqEl = document.getElementById('reqDeptCodeText');
+      if (reqEl) reqEl.textContent = cleanDept;
+      if (document.getElementById('issuingWhCodeInput')) document.getElementById('issuingWhCodeInput').value = p.issuingWh;
+      if (document.getElementById('addresseeInput')) document.getElementById('addresseeInput').value = p.addressee;
+      if (document.getElementById('contactNumberInput')) document.getElementById('contactNumberInput').value = p.contact;
+      if (document.getElementById('emailAddressInput')) document.getElementById('emailAddressInput').value = p.email;
+      if (document.getElementById('deliveryAddressInput')) document.getElementById('deliveryAddressInput').value = p.address;
+      if (document.getElementById('deliveryCityInput')) document.getElementById('deliveryCityInput').value = p.city;
+      if (document.getElementById('deliveryStateInput')) document.getElementById('deliveryStateInput').value = p.state;
+      if (document.getElementById('deliveryPcodeInput')) document.getElementById('deliveryPcodeInput').value = p.pcode;
+      if (document.getElementById('sigPreparedByInput')) document.getElementById('sigPreparedByInput').value = p.preparedBy;
+      if (document.getElementById('sigReviewedByInput')) document.getElementById('sigReviewedByInput').value = p.reviewedBy;
+      if (document.getElementById('sigApprovedByInput')) document.getElementById('sigApprovedByInput').value = p.approvedBy;
+    }
+
+    function getSrfDocNo() {
+      const hubId = document.getElementById('hubSelect')?.value || wbState.hubId || 'RIZAL1';
+      const p = HUB_PRESETS[hubId] || HUB_PRESETS.RIZAL1;
+      const yearStr = (document.getElementById('srfYearInput')?.value || String(new Date().getFullYear())).trim();
+      const seriesStr = (document.getElementById('srfSeriesInput')?.value || '054').trim().toUpperCase();
+      return `SRF-${p.deptCode}-${yearStr}-${seriesStr}`;
+    }
+
+    function computeRowForecast(it) {
+      const packSize = Math.max(1, Number(it.unitsPerCarton || 1));
+      const memo = Math.max(0, Number(it.targetMemo || 0));
+      const soldToDate = Math.max(0, Number(it.soldToDate || 0));
+      const remainingTarget = Math.max(0, memo - soldToDate);
+      const soh = Number(it.wh1 || 0) + Number(it.wh2 || 0) + Number(it.wh3 || 0) + Number(it.wh4 || 0);
+      const incoming = Math.max(0, Number(it.incomingTransit || 0));
+
+      const covDays = Math.max(1, Number(document.getElementById('coverageDaysSelect')?.value || 7));
+      const bufPct = Math.max(0, Number(document.getElementById('bufferPctSelect')?.value || 20));
+
+      const weeklyRate = Number((memo / 4.33).toFixed(1));
+      const weeksCover = weeklyRate > 0 ? Number(((soh + incoming) / weeklyRate).toFixed(1)) : 99;
+
+      const periodDemand = Math.ceil((memo / 30) * covDays * (1 + bufPct / 100));
+      const effectiveTarget = Math.min(remainingTarget > 0 ? remainingTarget : periodDemand, periodDemand);
+      const netShortage = Math.max(0, effectiveTarget - (soh + incoming));
+      const finalCartons = netShortage > 0 ? Math.ceil(netShortage / packSize) : 0;
+      const requestedUnits = finalCartons * packSize;
+
+      return {
+        packSize,
+        memo,
+        soldToDate,
+        remainingTarget,
+        soh,
+        incoming,
+        weeklyRate,
+        weeksCover,
+        netShortage,
+        finalCartons,
+        requestedUnits
+      };
+    }
+
+    function renderSrfTable() {
+      const tbody = document.getElementById('srfItemsTableBody');
+      if (tbody) {
+        const items = getActiveHubItems();
+        const minRows = Math.max(10, items.length);
+        let html = '';
+        for (let i = 0; i < minRows; i++) {
+          const it = items[i];
+          if (it) {
+            const c = computeRowForecast(it);
+            const rem = c.requestedUnits > 0
+              ? `${c.finalCartons} Carton(s) × ${c.packSize} pcs/ctn = ${c.requestedUnits} pcs (RemTgt: ${c.remainingTarget} | SOH: ${c.soh})`
+              : `0 Carton (SOH: ${c.soh} sufficient)`;
+            html += `
+              <tr>
+                <td class="bg-cream text-center font-bold mono">${it.sku}</td>
+                <td class="bg-cream text-center font-bold">${it.name}</td>
+                <td class="text-center font-extrabold mono">${c.requestedUnits || ''}</td>
+                <td class="bg-mint text-center font-bold mono"><input type="text" value="${it.approvedUnits || ''}" onchange="updateItemField(${i}, 'approvedUnits', this.value)" class="srf-input text-center mono" /></td>
+                <td class="text-center font-bold mono"><input type="text" value="${it.issuedUnits || ''}" onchange="updateItemField(${i}, 'issuedUnits', this.value)" class="srf-input text-center mono" /></td>
+                <td class="text-[10.5px] text-gray-700">${rem}</td>
+              </tr>
+            `;
+          } else {
+            html += `
+              <tr>
+                <td class="bg-cream h-6">&nbsp;</td>
+                <td class="bg-cream">&nbsp;</td>
+                <td>&nbsp;</td>
+                <td class="bg-mint">&nbsp;</td>
+                <td>&nbsp;</td>
+                <td>&nbsp;</td>
+              </tr>
+            `;
+          }
+        }
+        tbody.innerHTML = html;
+      }
+
+      const otherBody = document.getElementById('srfOtherItemsBody');
+      if (otherBody) {
+        if (!Array.isArray(wbState.otherItems)) {
+          wbState.otherItems = [
+            { desc: '', req: '', app: '', iss: '', remarks: '' },
+            { desc: '', req: '', app: '', iss: '', remarks: '' },
+            { desc: '', req: '', app: '', iss: '', remarks: '' },
+            { desc: '', req: '', app: '', iss: '', remarks: '' }
+          ];
+        }
+        otherBody.innerHTML = wbState.otherItems.map((o, idx) => `
+          <tr>
+            <td colspan="2" class="bg-cream h-6"><input type="text" value="${o.desc || ''}" onchange="wbState.otherItems[${idx}].desc=this.value; saveWorkbookState();" class="srf-input" /></td>
+            <td class="text-center mono"><input type="text" value="${o.req || ''}" onchange="wbState.otherItems[${idx}].req=this.value; saveWorkbookState();" class="srf-input text-center mono" /></td>
+            <td class="bg-mint text-center mono"><input type="text" value="${o.app || ''}" onchange="wbState.otherItems[${idx}].app=this.value; saveWorkbookState();" class="srf-input text-center mono" /></td>
+            <td class="text-center mono"><input type="text" value="${o.iss || ''}" onchange="wbState.otherItems[${idx}].iss=this.value; saveWorkbookState();" class="srf-input text-center mono" /></td>
+            <td><input type="text" value="${o.remarks || ''}" onchange="wbState.otherItems[${idx}].remarks=this.value; saveWorkbookState();" class="srf-input font-normal" /></td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    function updateItemField(idx, field, val) {
+      const items = getActiveHubItems();
+      if (!items[idx]) return;
+      if (['unitsPerCarton', 'targetMemo', 'soldToDate', 'wh1', 'wh2', 'wh3', 'wh4', 'incomingTransit'].includes(field)) {
+        items[idx][field] = Math.max(0, Number(val || 0));
+      } else {
+        items[idx][field] = val;
+      }
+      saveWorkbookState();
+      recomputeAllSheets();
+    }
+
+    function updateDirectRemainingSoh(idx, val) {
+      const items = getActiveHubItems();
+      if (!items[idx]) return;
+      items[idx].wh1 = Math.max(0, Number(val || 0));
+      items[idx].wh2 = 0;
+      items[idx].wh3 = 0;
+      items[idx].wh4 = 0;
+      saveWorkbookState();
+      recomputeAllSheets();
+    }
+
+    function onSelectSrfSkuDropdown(idx, skuCode) {
+      const items = getActiveHubItems();
+      if (!items[idx]) return;
+      const cat = SKU_CATALOG.find(c => c.sku === skuCode);
+      items[idx].sku = skuCode;
+      if (cat) {
+        items[idx].name = cat.name;
+        items[idx].unitsPerCarton = cat.unitsPerCarton;
+      }
+      saveWorkbookState();
+      recomputeAllSheets();
+    }
+
+    function addNewSkuRowToWorkbook() {
+      const items = getActiveHubItems();
+      const nextCat = SKU_CATALOG.find(c => !items.some(it => it.sku === c.sku)) || SKU_CATALOG[0];
+      items.push({
+        sku: nextCat.sku,
+        name: nextCat.name,
+        unitsPerCarton: nextCat.unitsPerCarton,
+        targetMemo: nextCat.unitsPerCarton * 4,
+        soldToDate: 0,
+        wh1: 0, wh2: 0, wh3: 0, wh4: 0, incomingTransit: 0,
+        approvedUnits: '', issuedUnits: ''
+      });
+      saveWorkbookState();
+      recomputeAllSheets();
+      alertBoxToast(`+ Added ${nextCat.sku} (${nextCat.name}) row!`);
+    }
+
+    function removeSkuRowFromWorkbook(idx) {
+      const items = getActiveHubItems();
+      if (items.length <= 1) return alertBoxToast('At least 1 SKU row is required.');
+      items.splice(idx, 1);
+      saveWorkbookState();
+      recomputeAllSheets();
+    }
+
     function syncFromHybridTrackLocalStorage(notify = false) {
       try {
         const raw = localStorage.getItem('HYBRID_SOCIAL_SOLUTIONS_MULTI_HUB_V21');
         const badge = document.getElementById('liveErpSyncBadge');
         if (!raw) {
           if (badge) {
-            badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span><span>ERP Standby (Open in Same Browser)</span>`;
+            badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span><span>ERP Standby (No Local Data Yet)</span>`;
+          }
+          if (notify) {
+            alertBoxToast('⚠️ Walang nahanap na HybridTrack ERP data sa browser na ito. Buksan muna ang index.html at mag-encode ng stock.');
           }
           return;
         }
         const mainApp = JSON.parse(raw);
+        const erpSkuMaster = Array.isArray(mainApp.skuMaster) ? mainApp.skuMaster : [];
         const allHubIds = Object.keys(HUB_PRESETS);
         let syncedHubCount = 0;
 
-        // Sync ALL hubs independently so switching hubs shows instant live Sold & Remaining SOH per hub
+        // Sync ALL hubs independently using exact SKU codes + SKU Master from HybridTrack ERP
         allHubIds.forEach(hId => {
           const erpHub = mainApp?.hubs?.[hId];
           if (!erpHub) return;
@@ -656,15 +908,53 @@
 
           const whList = erpHub.warehouses || [];
           const hubRows = wbState.hubItemsMap[hId];
+
+          // Automatically include any SKUs from HybridTrack ERP that have SOH or Sales in this Hub
+          const activeErpSkus = new Set([
+            ...erpSkuMaster.map(m => String(m.sku || '').trim().toUpperCase()),
+            ...(erpHub.serials || []).map(s => String(s.sku || '').trim().toUpperCase())
+          ].filter(Boolean));
+
+          activeErpSkus.forEach(erpSkuCode => {
+            const hasUnits = (erpHub.serials || []).some(s =>
+              String(s.sku || '').trim().toUpperCase() === erpSkuCode &&
+              (s.status === 'IN_STOCK' || s.status === 'RECONDITIONED' || s.status === 'SOLD')
+            );
+            const alreadyInRows = hubRows.some(r =>
+              r.sku.replace(/[\[\]]/g, '').toUpperCase() === erpSkuCode ||
+              r.name.toUpperCase() === erpSkuCode
+            );
+            if (hasUnits && !alreadyInRows) {
+              const masterInfo = erpSkuMaster.find(m => String(m.sku || '').trim().toUpperCase() === erpSkuCode);
+              const catMatch = SKU_CATALOG.find(c =>
+                c.sku.replace(/[\[\]]/g, '').toUpperCase() === erpSkuCode ||
+                c.name.toUpperCase() === erpSkuCode
+              );
+              hubRows.push({
+                sku: catMatch ? catMatch.sku : `[${erpSkuCode}]`,
+                name: masterInfo ? masterInfo.name : (catMatch ? catMatch.name : erpSkuCode),
+                unitsPerCarton: catMatch ? catMatch.unitsPerCarton : 5,
+                targetMemo: (catMatch ? catMatch.unitsPerCarton : 5) * 4,
+                soldToDate: 0,
+                wh1: 0, wh2: 0, wh3: 0, wh4: 0, incomingTransit: 0,
+                approvedUnits: '', issuedUnits: ''
+              });
+            }
+          });
+
           hubRows.forEach(it => {
-            const cleanCode = it.sku.replace(/[\[\]]/g, '').toUpperCase();
+            const cleanCode = it.sku.replace(/[\[\]]/g, '').trim().toUpperCase();
+            const cleanName = String(it.name || '').trim().toUpperCase();
+            const isSameSku = (serialSku) => {
+              const sCode = String(serialSku || '').replace(/[\[\]]/g, '').trim().toUpperCase();
+              return sCode === cleanCode || sCode === cleanName || cleanName.includes(sCode);
+            };
+
             const matching = (erpHub.serials || []).filter(s =>
-              (s.status === 'IN_STOCK' || s.status === 'RECONDITIONED') &&
-              (s.sku.toUpperCase().includes(cleanCode) || it.name.toUpperCase().includes(s.sku.toUpperCase()))
+              (s.status === 'IN_STOCK' || s.status === 'RECONDITIONED') && isSameSku(s.sku)
             );
             const soldMatching = (erpHub.serials || []).filter(s =>
-              s.status === 'SOLD' &&
-              (s.sku.toUpperCase().includes(cleanCode) || it.name.toUpperCase().includes(s.sku.toUpperCase()))
+              s.status === 'SOLD' && isSameSku(s.sku)
             );
             it.soldToDate = soldMatching.length;
             it.wh1 = whList[0] ? matching.filter(s => s.warehouse === whList[0]).length : matching.length;
@@ -678,267 +968,20 @@
         saveWorkbookState();
         recomputeAllSheets();
 
+        const activeHubId = document.getElementById('hubSelect')?.value || wbState.hubId || 'RIZAL1';
+        const activeRows = getActiveHubItems();
+        const activeSohSum = activeRows.reduce((a, r) => a + Number(r.wh1 || 0) + Number(r.wh2 || 0) + Number(r.wh3 || 0) + Number(r.wh4 || 0), 0);
+        const activeSoldSum = activeRows.reduce((a, r) => a + Number(r.soldToDate || 0), 0);
+
         if (badge) {
           const nowT = new Date().toLocaleTimeString('en-PH', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-          badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span><span>Live ERP Synced (${syncedHubCount} Hubs • ${nowT})</span>`;
+          badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span><span>Live ERP Synced (${activeHubId}: ${activeSohSum} SOH • ${nowT})</span>`;
         }
         if (notify) {
-          alertBoxToast(`✓ Live Sales & Remaining SOH pulled from HybridTrack ERP for all ${syncedHubCount} Hubs!`);
+          alertBoxToast(`✓ Synced ${activeHubId}: ${activeSohSum} Remaining SOH & ${activeSoldSum} Sold pulled from HybridTrack ERP!`);
         }
-      } catch (e) {}
-    }
-
-    function alertBoxToast(msg) {
-      const existing = document.getElementById('srfLiveToast');
-      if (existing) existing.remove();
-      const div = document.createElement('div');
-      div.id = 'srfLiveToast';
-      div.className = 'fixed bottom-4 right-4 z-50 bg-[#18222F] text-white border-l-4 border-[#F58220] px-4 py-2.5 rounded-xl shadow-xl text-xs font-bold no-print';
-      div.textContent = msg;
-      document.body.appendChild(div);
-      setTimeout(() => div.remove(), 3200);
-    }
-
-    const SKU_CATALOG = [
-      { sku: '[SKHS431]', name: 'SKH+PRO', unitsPerCarton: 5 },
-      { sku: '[SKLPR12]', name: 'SKBOOM2', unitsPerCarton: 10 },
-      { sku: '[SKHS301]', name: 'SHS-30W-PRO', unitsPerCarton: 6 },
-      { sku: '[SKHS501]', name: 'SHS-50W-MAX', unitsPerCarton: 4 },
-      { sku: '[SKHS801]', name: 'SHS-80W-ULTRA', unitsPerCarton: 2 },
-      { sku: '[SKFN161]', name: 'SOLAR-FAN-16', unitsPerCarton: 4 },
-      { sku: '[SKTV241]', name: 'SOLAR-TV-24', unitsPerCarton: 2 },
-      { sku: '[SKLT101]', name: 'SOLAR-LANTERN', unitsPerCarton: 10 },
-      { sku: '[SKFZ100]', name: 'SOLAR-FREEZER-100L', unitsPerCarton: 1 }
-    ];
-
-    const DEFAULT_ITEMS = [
-      { sku: '[SKHS431]', name: 'SKH+PRO', unitsPerCarton: 5, targetMemo: 20, soldToDate: 5, wh1: 1, wh2: 0, wh3: 0, wh4: 0, incomingTransit: 0, approvedUnits: '', issuedUnits: '' },
-      { sku: '[SKLPR12]', name: 'SKBOOM2', unitsPerCarton: 10, targetMemo: 40, soldToDate: 10, wh1: 2, wh2: 0, wh3: 0, wh4: 0, incomingTransit: 0, approvedUnits: '', issuedUnits: '' }
-    ];
-
-    let wbState = {
-      hubId: 'RIZAL1',
-      activeTab: 'srf',
-      shipmentMode: 'LAND',
-      items: JSON.parse(JSON.stringify(DEFAULT_ITEMS)),
-      hubItemsMap: {},
-      otherItems: [
-        { desc: '', req: '', app: '', iss: '', remarks: '' },
-        { desc: '', req: '', app: '', iss: '', remarks: '' },
-        { desc: '', req: '', app: '', iss: '', remarks: '' },
-        { desc: '', req: '', app: '', iss: '', remarks: '' }
-      ],
-      srfLogs: []
-    };
-
-    function getActiveHubItems() {
-      const hid = wbState.hubId || 'RIZAL1';
-      if (!wbState.hubItemsMap) wbState.hubItemsMap = {};
-      if (!Array.isArray(wbState.hubItemsMap[hid])) {
-        wbState.hubItemsMap[hid] = JSON.parse(JSON.stringify(
-          Array.isArray(wbState.items) && wbState.items.length > 0 ? wbState.items : DEFAULT_ITEMS
-        ));
-      }
-      wbState.items = wbState.hubItemsMap[hid];
-      return wbState.items;
-    }
-
-    function saveWorkbookState() {
-      try {
-        if (!wbState.hubItemsMap) wbState.hubItemsMap = {};
-        wbState.hubItemsMap[wbState.hubId || 'RIZAL1'] = wbState.items;
-        localStorage.setItem(WORKBOOK_STORAGE_KEY, JSON.stringify(wbState));
-      } catch (e) {}
-    }
-
-    function getSrfDocNo() {
-      const hubId = document.getElementById('hubSelect')?.value || wbState.hubId || 'RIZAL1';
-      const preset = HUB_PRESETS[hubId] || HUB_PRESETS.RIZAL1;
-      const yearStr = (document.getElementById('srfYearInput')?.value || String(new Date().getFullYear())).trim();
-      const seriesStr = (document.getElementById('srfSeriesInput')?.value || '054').trim().toUpperCase();
-      return `SRF-${preset.deptCode}-${yearStr}-${seriesStr}`;
-    }
-
-    function applyHubPresetToInputs(hubId) {
-      const p = HUB_PRESETS[hubId] || HUB_PRESETS.RIZAL1;
-      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
-      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-
-      setTxt('reqDeptCodeText', p.deptCode.replace(/^WH-/, ''));
-      setVal('issuingWhCodeInput', p.issuingWh);
-      setVal('addresseeInput', p.addressee);
-      setVal('contactNumberInput', p.contact);
-      setVal('emailAddressInput', p.email);
-      setVal('deliveryAddressInput', p.address);
-      setVal('deliveryCityInput', p.city);
-      setVal('deliveryStateInput', p.state);
-      setVal('deliveryPcodeInput', p.pcode);
-      setVal('sigPreparedByInput', p.preparedBy);
-      setVal('sigReviewedByInput', p.reviewedBy);
-      setVal('sigApprovedByInput', p.approvedBy);
-    }
-
-    function computeRowForecast(it) {
-      const covDays = Number(document.getElementById('coverageDaysSelect')?.value || 7);
-      const bufPct = Number(document.getElementById('bufferPctSelect')?.value || 20);
-      const packSize = Math.max(1, Number(it.unitsPerCarton || 1));
-      const memo = Math.max(0, Number(it.targetMemo || 0));
-      const soldToDate = Math.max(0, Number(it.soldToDate || 0));
-      const remainingTarget = Math.max(0, memo - soldToDate);
-      const weeklyRate = Number(((memo / 4.33)).toFixed(1));
-      const soh = Math.max(0, Number(it.wh1 || 0) + Number(it.wh2 || 0) + Number(it.wh3 || 0) + Number(it.wh4 || 0));
-      const transit = Math.max(0, Number(it.incomingTransit || 0));
-      const weeksCover = weeklyRate > 0 ? Number(((soh + transit) / weeklyRate).toFixed(1)) : 99;
-
-      // Base demand scales Remaining Target (or weekly equivalent) across selected Coverage Window (e.g., 7 days = 1 week)
-      const activeBase = remainingTarget > 0 ? remainingTarget : memo;
-      const windowDemand = activeBase * (covDays / 30);
-      const scaledDemand = Math.ceil(windowDemand * (1 + bufPct / 100));
-      const netShortage = Math.max(0, scaledDemand - soh - transit);
-      const finalCartons = netShortage > 0 ? Math.ceil(netShortage / packSize) : 0;
-      const requestedUnits = finalCartons * packSize;
-
-      return { packSize, memo, soldToDate, remainingTarget, weeklyRate, weeksCover, soh, transit, scaledDemand, netShortage, finalCartons, requestedUnits };
-    }
-
-    function onSelectSrfSkuDropdown(idx, selectedSku) {
-      const items = getActiveHubItems();
-      const it = items[idx];
-      if (!it) return;
-      it.sku = selectedSku;
-      const found = SKU_CATALOG.find(x => x.sku === selectedSku);
-      if (found) {
-        it.name = found.name;
-        it.unitsPerCarton = found.unitsPerCarton;
-      }
-      saveWorkbookState();
-      recomputeAllSheets();
-    }
-
-    function addNewSkuRowToWorkbook() {
-      const items = getActiveHubItems();
-      const used = new Set(items.map(x => x.sku));
-      const nextCat = SKU_CATALOG.find(x => !used.has(x.sku)) || SKU_CATALOG[0];
-      items.push({
-        sku: nextCat.sku,
-        name: nextCat.name,
-        unitsPerCarton: nextCat.unitsPerCarton,
-        targetMemo: nextCat.unitsPerCarton * 4,
-        soldToDate: 0,
-        wh1: 0, wh2: 0, wh3: 0, wh4: 0, incomingTransit: 0,
-        approvedUnits: '', issuedUnits: ''
-      });
-      saveWorkbookState();
-      recomputeAllSheets();
-    }
-
-    function removeSkuRowFromWorkbook(idx) {
-      const items = getActiveHubItems();
-      items.splice(idx, 1);
-      saveWorkbookState();
-      recomputeAllSheets();
-    }
-
-    function updateItemField(idx, field, val) {
-      const items = getActiveHubItems();
-      const it = items[idx];
-      if (!it) return;
-      it[field] = ['sku', 'name', 'approvedUnits', 'issuedUnits'].includes(field) ? val : Math.max(0, Number(val || 0));
-      saveWorkbookState();
-      recomputeAllSheets();
-    }
-
-    function updateDirectRemainingSoh(idx, val) {
-      const items = getActiveHubItems();
-      const it = items[idx];
-      if (!it) return;
-      const totalSoh = Math.max(0, Number(val || 0));
-      it.wh1 = totalSoh;
-      it.wh2 = 0;
-      it.wh3 = 0;
-      it.wh4 = 0;
-      saveWorkbookState();
-      recomputeAllSheets();
-    }
-
-    function updateOtherItemField(idx, field, val) {
-      if (!wbState.otherItems[idx]) wbState.otherItems[idx] = { desc: '', req: '', app: '', iss: '', remarks: '' };
-      wbState.otherItems[idx][field] = val;
-      saveWorkbookState();
-    }
-
-    function renderSrfTable() {
-      const tbody = document.getElementById('srfItemsTableBody');
-      if (tbody) {
-        const minRows = Math.max(10, (wbState.items || []).length);
-        let html = '';
-        for (let i = 0; i < minRows; i++) {
-          const it = wbState.items[i];
-          if (it) {
-            const c = computeRowForecast(it);
-            const covDays = Number(document.getElementById('coverageDaysSelect')?.value || 7);
-            const autoRemark = c.requestedUnits > 0
-              ? `${c.finalCartons} Ctn × ${c.packSize} pcs = ${c.requestedUnits} pcs (${covDays}d | RemTgt: ${c.remainingTarget} | SOH: ${c.soh})`
-              : `0 Ctn (SOH: ${c.soh} covers ${covDays}d | RemTgt: ${c.remainingTarget})`;
-            const opts = SKU_CATALOG.map(cat =>
-              `<option value="${cat.sku}" ${cat.sku === it.sku ? 'selected' : ''}>${cat.sku}</option>`
-            ).join('');
-            const customOpt = !SKU_CATALOG.some(cat => cat.sku === it.sku)
-              ? `<option value="${it.sku}" selected>${it.sku}</option>`
-              : '';
-
-            html += `
-              <tr>
-                <td class="bg-cream text-center font-bold mono">
-                  <div class="flex items-center justify-center gap-1">
-                    <select onchange="onSelectSrfSkuDropdown(${i}, this.value)" class="srf-input font-extrabold text-center mono bg-transparent">
-                      ${customOpt}${opts}
-                    </select>
-                    <button type="button" onclick="removeSkuRowFromWorkbook(${i})" title="Remove Row" class="no-print px-1 text-rose-600 hover:text-rose-800 font-black text-[10px]">✕</button>
-                  </div>
-                </td>
-                <td class="bg-cream text-center font-bold">
-                  <input type="text" value="${it.name}" onchange="updateItemField(${i}, 'name', this.value)" class="srf-input text-center font-bold" />
-                </td>
-                <td class="text-center font-black mono text-sm text-gray-900">${c.requestedUnits || ''}</td>
-                <td class="bg-mint text-center">
-                  <input type="text" value="${it.approvedUnits || ''}" onchange="updateItemField(${i}, 'approvedUnits', this.value)" class="srf-input text-center font-bold mono" />
-                </td>
-                <td class="text-center">
-                  <input type="text" value="${it.issuedUnits || ''}" onchange="updateItemField(${i}, 'issuedUnits', this.value)" class="srf-input text-center font-bold mono" />
-                </td>
-                <td class="text-[10.5px] text-gray-700 font-medium">${autoRemark}</td>
-              </tr>
-            `;
-          } else {
-            html += `
-              <tr>
-                <td class="bg-cream h-6"></td>
-                <td class="bg-cream"></td>
-                <td></td>
-                <td class="bg-mint"></td>
-                <td></td>
-                <td></td>
-              </tr>
-            `;
-          }
-        }
-        tbody.innerHTML = html;
-      }
-
-      const otherBody = document.getElementById('srfOtherItemsBody');
-      if (otherBody) {
-        otherBody.innerHTML = (wbState.otherItems || []).map((o, idx) => `
-          <tr>
-            <td colspan="2" class="bg-cream h-6">
-              <input type="text" value="${o.desc || ''}" onchange="updateOtherItemField(${idx}, 'desc', this.value)" class="srf-input text-left" />
-            </td>
-            <td class="text-center"><input type="text" value="${o.req || ''}" onchange="updateOtherItemField(${idx}, 'req', this.value)" class="srf-input text-center mono" /></td>
-            <td class="bg-mint text-center"><input type="text" value="${o.app || ''}" onchange="updateOtherItemField(${idx}, 'app', this.value)" class="srf-input text-center mono" /></td>
-            <td class="text-center"><input type="text" value="${o.iss || ''}" onchange="updateOtherItemField(${idx}, 'iss', this.value)" class="srf-input text-center mono" /></td>
-            <td><input type="text" value="${o.remarks || ''}" onchange="updateOtherItemField(${idx}, 'remarks', this.value)" class="srf-input text-left" /></td>
-          </tr>
-        `).join('');
+      } catch (e) {
+        if (notify) alertBoxToast('⚠️ Error syncing from HybridTrack ERP.');
       }
     }
 
@@ -1057,37 +1100,6 @@
           </tr>
         `;
       }
-    }
-
-    function syncFromHybridTrackLocalStorage() {
-      try {
-        const raw = localStorage.getItem('HYBRID_SOCIAL_SOLUTIONS_MULTI_HUB_V21');
-        if (!raw) return;
-        const mainApp = JSON.parse(raw);
-        const hubId = document.getElementById('hubSelect')?.value || wbState.hubId || 'RIZAL1';
-        const hub = mainApp?.hubs?.[hubId];
-        if (!hub) return;
-
-        const whList = hub.warehouses || [];
-        (wbState.items || []).forEach(it => {
-          const cleanCode = it.sku.replace(/[\[\]]/g, '').toUpperCase();
-          const matching = (hub.serials || []).filter(s =>
-            (s.status === 'IN_STOCK' || s.status === 'RECONDITIONED') &&
-            (s.sku.toUpperCase().includes(cleanCode) || it.name.toUpperCase().includes(s.sku.toUpperCase()))
-          );
-          const soldMatching = (hub.serials || []).filter(s =>
-            s.status === 'SOLD' &&
-            (s.sku.toUpperCase().includes(cleanCode) || it.name.toUpperCase().includes(s.sku.toUpperCase()))
-          );
-          it.soldToDate = soldMatching.length;
-          it.wh1 = whList[0] ? matching.filter(s => s.warehouse === whList[0]).length : matching.length;
-          it.wh2 = whList[1] ? matching.filter(s => s.warehouse === whList[1]).length : 0;
-          it.wh3 = whList[2] ? matching.filter(s => s.warehouse === whList[2]).length : 0;
-          it.wh4 = whList[3] ? matching.filter(s => s.warehouse === whList[3]).length : 0;
-        });
-        saveWorkbookState();
-        recomputeAllSheets();
-      } catch (e) {}
     }
 
     function exportSrfCsv() {
