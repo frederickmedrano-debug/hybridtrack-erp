@@ -879,17 +879,19 @@
       const tbody = document.getElementById('srfItemDetailsBody');
       if (!tbody) return;
 
-      const items = getActiveHubItems();
-      const totalRows = Math.max(14, items.length + 2);
+      const allItems = getActiveHubItems();
+      // Only show SKUs with Requested Units > 0 on SRF-1 so the official form stays concise and clean
+      const srfItems = allItems
+        .map((it, origIdx) => ({ it, origIdx, calc: computeRowForecast(it) }))
+        .filter(x => x.calc.requestedUnits > 0);
+      const totalRows = Math.max(10, srfItems.length);
       let rowsHtml = '';
 
       for (let i = 0; i < totalRows; i++) {
-        const it = items[i];
-        if (it) {
-          const calc = computeRowForecast(it);
-          const autoRem = calc.wholeCartons > 0
-            ? `${calc.wholeCartons} Ctn x ${calc.unitsPerCtn} pcs = ${calc.requestedUnits} pcs (${calc.covDays}d | RemTgt: ${calc.remainingTarget} | SOH: ${calc.remSoh})`
-            : (calc.monthlyTarget > 0 ? `Sufficient SOH (${calc.remSoh} pcs | RemTgt: ${calc.remainingTarget})` : '');
+        const entry = srfItems[i];
+        if (entry) {
+          const { it, origIdx, calc } = entry;
+          const autoRem = `${calc.wholeCartons} Ctn x ${calc.unitsPerCtn} pcs = ${calc.requestedUnits} pcs (${calc.covDays}d | RemTgt: ${calc.remainingTarget} | Good SOH: ${calc.remSoh})`;
 
           const skuOpts = SKU_CATALOG.map(c =>
             `<option value="${c.sku}" ${c.sku === it.sku ? 'selected' : ''}>${c.sku}</option>`
@@ -899,24 +901,24 @@
             <tr>
               <td class="srf-yellow p-0.5 text-center">
                 <div class="flex items-center justify-between">
-                  <select onchange="onSelectSrfSkuDropdown(${i}, this.value)" class="srf-sku-select">${skuOpts}</select>
-                  <button type="button" onclick="removeSkuRowFromWorkbook(${i})" title="Remove Row" class="no-print text-[10px] text-rose-600 font-bold px-1 hover:bg-rose-100 rounded">✕</button>
+                  <select onchange="onSelectSrfSkuDropdown(${origIdx}, this.value)" class="srf-sku-select">${skuOpts}</select>
+                  <button type="button" onclick="removeSkuRowFromWorkbook(${origIdx})" title="Remove Row" class="no-print text-[10px] text-rose-600 font-bold px-1 hover:bg-rose-100 rounded">✕</button>
                 </div>
               </td>
               <td class="srf-yellow text-center font-bold">
-                <input type="text" value="${it.name}" onchange="updateItemField(${i}, 'name', this.value)" class="srf-input-clean text-center font-bold uppercase" />
+                <input type="text" value="${it.name}" onchange="updateItemField(${origIdx}, 'name', this.value)" class="srf-input-clean text-center font-bold uppercase" />
               </td>
               <td class="text-center font-bold">
-                <input type="number" min="0" value="${calc.requestedUnits}" onchange="overrideRequestedUnits(${i}, this.value)" class="srf-input-clean text-center font-bold" />
+                <input type="number" min="0" value="${calc.requestedUnits}" onchange="overrideRequestedUnits(${origIdx}, this.value)" class="srf-input-clean text-center font-bold" />
               </td>
               <td class="srf-green text-center">
-                <input type="text" value="${it.approvedUnits || ''}" onchange="updateItemField(${i}, 'approvedUnits', this.value)" class="srf-input-clean text-center font-bold" />
+                <input type="text" value="${it.approvedUnits || ''}" onchange="updateItemField(${origIdx}, 'approvedUnits', this.value)" class="srf-input-clean text-center font-bold" />
               </td>
               <td class="text-center">
-                <input type="text" value="${it.issuedUnits || ''}" onchange="updateItemField(${i}, 'issuedUnits', this.value)" class="srf-input-clean text-center font-bold" />
+                <input type="text" value="${it.issuedUnits || ''}" onchange="updateItemField(${origIdx}, 'issuedUnits', this.value)" class="srf-input-clean text-center font-bold" />
               </td>
               <td class="text-[10px]">
-                <input type="text" value="${it.customRemark !== undefined ? it.customRemark : autoRem}" onchange="updateItemField(${i}, 'customRemark', this.value)" class="srf-input-clean text-[10px]" />
+                <input type="text" value="${it.customRemark !== undefined ? it.customRemark : autoRem}" onchange="updateItemField(${origIdx}, 'customRemark', this.value)" class="srf-input-clean text-[10px]" />
               </td>
             </tr>
           `;
@@ -1345,6 +1347,15 @@
         const allHubIds = Object.keys(HUB_PRESETS);
 
         const normSku = (val) => String(val || '').replace(/^\[+|\]+$/g, '').trim().toUpperCase();
+        // Strictly GOOD / BRAND-NEW category only (excludes RECONDITIONED, IMPERFECT_QA, DEFECTIVE, WARRANTY/QA warehouses)
+        const isGoodStockOnly = (s) => {
+          if (!s || s.status !== 'IN_STOCK') return false;
+          const ser = String(s.serial || '').toUpperCase();
+          const wh = String(s.warehouse || '').toUpperCase();
+          if (ser.startsWith('RECOND-')) return false;
+          if (/QUARANTINE|WARRANTY|IMPERFECT|RECOND|\bQA\b|ADVANCE/.test(wh)) return false;
+          return true;
+        };
 
         allHubIds.forEach(hId => {
           const erpHub = mainApp?.hubs?.[hId];
@@ -1352,11 +1363,11 @@
 
           if (!wbState.hubItemsMap) wbState.hubItemsMap = {};
           if (!Array.isArray(wbState.hubItemsMap[hId])) {
-            wbState.hubItemsMap[hId] = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+            wbState.hubItemsMap[hId] = [];
           }
 
-          const whList = Array.isArray(erpHub.warehouses) ? erpHub.warehouses : [];
-          const hubRows = wbState.hubItemsMap[hId];
+          const whList = Array.isArray(erpHub.warehouses) ? erpHub.warehouses.map(w => String(w || '').trim()) : [];
+          let hubRows = wbState.hubItemsMap[hId];
           const hubSerials = Array.isArray(erpHub.serials) ? erpHub.serials : [];
 
           hubRows.forEach(r => {
@@ -1364,25 +1375,28 @@
             if (clean) r.sku = `[${clean}]`;
           });
 
+          // Build clean SKU list from ERP SKU Master + Good/Sold serials (without duplicate name concatenation)
           const activeErpSkus = new Set([
             ...erpSkuMaster.map(m => normSku(m.sku)),
-            ...hubSerials.map(s => normSku(s.sku))
+            ...hubSerials.filter(s => isGoodStockOnly(s) || s.status === 'SOLD').map(s => normSku(s.sku))
           ].filter(Boolean));
+
+          // Remove unused hardcoded sample rows ([SKHS431], [SKLPR12]) if ERP has real SKUs
+          if (activeErpSkus.size > 0) {
+            hubRows = hubRows.filter(r => {
+              const code = normSku(r.sku);
+              const isDummy = (code === 'SKHS431' || code === 'SKLPR12') && Number(r.targetMemo || 0) <= 40 && !activeErpSkus.has(code);
+              return !isDummy;
+            });
+            wbState.hubItemsMap[hId] = hubRows;
+          }
 
           activeErpSkus.forEach(cleanErpCode => {
             const formattedSku = `[${cleanErpCode}]`;
-            const hasUnits = hubSerials.some(s =>
-              normSku(s.sku) === cleanErpCode &&
-              (s.status === 'IN_STOCK' || s.status === 'RECONDITIONED' || s.status === 'SOLD')
-            );
-            const alreadyInRows = hubRows.some(r =>
-              normSku(r.sku) === cleanErpCode || normSku(r.name) === cleanErpCode
-            );
-            if (hasUnits && !alreadyInRows) {
+            const alreadyInRows = hubRows.some(r => normSku(r.sku) === cleanErpCode);
+            if (!alreadyInRows) {
               const masterInfo = erpSkuMaster.find(m => normSku(m.sku) === cleanErpCode);
-              const catMatch = SKU_CATALOG.find(c =>
-                normSku(c.sku) === cleanErpCode || normSku(c.name) === cleanErpCode
-              );
+              const catMatch = SKU_CATALOG.find(c => normSku(c.sku) === cleanErpCode);
               hubRows.push({
                 sku: catMatch ? catMatch.sku : formattedSku,
                 name: masterInfo ? masterInfo.name : (catMatch ? catMatch.name : cleanErpCode),
@@ -1397,33 +1411,24 @@
 
           hubRows.forEach(it => {
             const cleanCode = normSku(it.sku);
-            const cleanName = normSku(it.name);
-            const isSameSku = (serialSku) => {
-              const sCode = normSku(serialSku);
-              return sCode === cleanCode || (cleanName && sCode === cleanName);
-            };
-
-            const matching = hubSerials.filter(s =>
-              (s.status === 'IN_STOCK' || s.status === 'RECONDITIONED') && isSameSku(s.sku)
-            );
-            const soldMatching = hubSerials.filter(s =>
-              s.status === 'SOLD' && isSameSku(s.sku)
-            );
+            const matching = hubSerials.filter(s => isGoodStockOnly(s) && normSku(s.sku) === cleanCode);
+            const soldMatching = hubSerials.filter(s => s.status === 'SOLD' && normSku(s.sku) === cleanCode);
             it.soldToDate = soldMatching.length;
 
-            const w1Count = whList[0] ? matching.filter(s => String(s.warehouse || '').trim() === String(whList[0]).trim()).length : matching.length;
-            const w2Count = whList[1] ? matching.filter(s => String(s.warehouse || '').trim() === String(whList[1]).trim()).length : 0;
-            const w3Count = whList[2] ? matching.filter(s => String(s.warehouse || '').trim() === String(whList[2]).trim()).length : 0;
-            const w4PlusCount = whList.length > 3
-              ? matching.filter(s => whList.slice(3).map(w => String(w).trim()).includes(String(s.warehouse || '').trim())).length
-              : 0;
-            const accounted = w1Count + w2Count + w3Count + w4PlusCount;
-            const remainder = Math.max(0, matching.length - accounted);
+            let w1 = 0, w2 = 0, w3 = 0, w4 = 0;
+            matching.forEach(s => {
+              const sWh = String(s.warehouse || '').trim().toUpperCase();
+              const whIdx = whList.findIndex(w => w.toUpperCase() === sWh);
+              if (whIdx === 1 || /^WAREHOUSE\s*2\b/.test(sWh)) w2++;
+              else if (whIdx === 2 || /^WAREHOUSE\s*3\b/.test(sWh)) w3++;
+              else if (whIdx >= 3 || /^WAREHOUSE\s*[4-9]\b/.test(sWh)) w4++;
+              else w1++; // WAREHOUSE1 (Main Hub) or default main hub stock goes to WH 1
+            });
 
-            it.wh1 = w1Count + remainder;
-            it.wh2 = w2Count;
-            it.wh3 = w3Count;
-            it.wh4 = w4PlusCount;
+            it.wh1 = w1;
+            it.wh2 = w2;
+            it.wh3 = w3;
+            it.wh4 = w4;
           });
         });
 
@@ -1438,10 +1443,10 @@
 
         if (badge) {
           const nowT = new Date().toLocaleTimeString('en-PH', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-          badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span><span>Live ERP Synced (${activeHubId}: ${activeSohSum} SOH • ${nowT})</span>`;
+          badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span><span>Live Good SOH Synced (${activeHubId}: ${activeSohSum} Good • ${nowT})</span>`;
         }
         if (notify) {
-          alertBoxToast(`✓ Synced ${activeHubId}: ${activeSohSum} Remaining SOH & ${activeSoldSum} Sold pulled from HybridTrack ERP!`);
+          alertBoxToast(`✓ Synced ${activeHubId}: ${activeSohSum} Good Category SOH (WH 1) & ${activeSoldSum} Sold!`);
         }
       } catch (e) {
         if (notify) alertBoxToast('⚠️ Error syncing from HybridTrack ERP.');
