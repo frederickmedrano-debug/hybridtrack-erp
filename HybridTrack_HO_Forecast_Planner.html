@@ -629,75 +629,75 @@
         deptCode: 'WH-RIZ1TER',
         prefix: 'WH-',
         redCode: 'RIZ1TER',
-        addressee: 'VERNELL GOBRES',
-        contact: '9649632273',
-        email: 'vernellgobres.hybridsolutions@gmail.com',
+        addressee: '',
+        contact: '',
+        email: '',
         address: 'BLK 3 LOT8 PHASE2 REMBERLAND DALIG TERESA RIZAL',
         city: 'TERESA',
         state: 'RIZAL',
         postal: '1880',
-        preparedBy: 'VERNELL GOBRES',
-        reviewedBy: 'GLADIES MARIE CASTRO',
+        preparedBy: '',
+        reviewedBy: '',
         approvedBy: 'HANNA PARADO BUITIZON'
       },
       QUEZON4: {
         deptCode: 'WH-QUE4INF',
         prefix: 'WH-',
         redCode: 'QUE4INF',
-        addressee: 'MA. JOAN GARILLO',
-        contact: '9170000004',
-        email: 'joan.garillo@hybridsolutions.asia',
+        addressee: '',
+        contact: '',
+        email: '',
         address: 'BRGY. POBLACION INFANTA QUEZON',
         city: 'INFANTA',
         state: 'QUEZON',
         postal: '4336',
-        preparedBy: 'MA. JOAN GARILLO',
-        reviewedBy: 'DANILO RENDAL',
+        preparedBy: '',
+        reviewedBy: '',
         approvedBy: 'HANNA PARADO BUITIZON'
       },
       RIZAL2: {
         deptCode: 'WH-RIZ2ANG',
         prefix: 'WH-',
         redCode: 'RIZ2ANG',
-        addressee: 'JESSICA PARDALES',
-        contact: '9170000002',
-        email: 'jessica.pardales@hybridsolutions.asia',
+        addressee: '',
+        contact: '',
+        email: '',
         address: 'ANGONO RIZAL HUB WAREHOUSE',
         city: 'ANGONO',
         state: 'RIZAL',
         postal: '1930',
-        preparedBy: 'JESSICA PARDALES',
-        reviewedBy: 'GLADIES MARIE CASTRO',
+        preparedBy: '',
+        reviewedBy: '',
         approvedBy: 'HANNA PARADO BUITIZON'
       },
       LAGUNA1: {
         deptCode: 'WH-LAG1STC',
         prefix: 'WH-',
         redCode: 'LAG1STC',
-        addressee: 'JG DATILES',
-        contact: '9170000001',
-        email: 'jg.datiles@hybridsolutions.asia',
+        addressee: '',
+        contact: '',
+        email: '',
         address: 'SANTA CRUZ LAGUNA HUB WAREHOUSE',
         city: 'SANTA CRUZ',
         state: 'LAGUNA',
         postal: '4009',
-        preparedBy: 'JG DATILES',
-        reviewedBy: 'AREA HUB MANAGER',
+        preparedBy: '',
+        reviewedBy: '',
         approvedBy: 'HANNA PARADO BUITIZON'
       },
       LAGUNA2: {
         deptCode: 'WH-LAG2SIN',
         prefix: 'WH-',
         redCode: 'LAG2SIN',
-        addressee: 'AREA LOGTECH LAGUNA 2',
-        contact: '9170000005',
-        email: 'laguna2.logtech@hybridsolutions.asia',
+        addressee: '',
+        contact: '',
+        email: '',
         address: 'SINILOAN LAGUNA HUB WAREHOUSE',
         city: 'SINILOAN',
         state: 'LAGUNA',
         postal: '4019',
-        preparedBy: 'AREA LOGTECH LAGUNA 2',
-        reviewedBy: 'AREA HUB MANAGER',
+        preparedBy: '',
+        reviewedBy: '',
         approvedBy: 'HANNA PARADO BUITIZON'
       }
     };
@@ -733,27 +733,14 @@
       return wbState.items;
     }
 
-    function alertBoxToast(msg) {
-      const box = document.getElementById('toastBox');
-      if (!box) return;
-      const el = document.createElement('div');
-      el.className = 'bg-[#18222F] text-white border-l-4 border-[#F58220] px-4 py-2.5 rounded-xl shadow-xl text-xs font-bold max-w-sm transition-opacity duration-300';
-      el.textContent = msg;
-      box.appendChild(el);
-      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 350); }, 3200);
-    }
-
     function loadWorkbookState() {
       try {
         const raw = localStorage.getItem(WORKBOOK_STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          wbState = { ...wbState, ...parsed };
-          if (!wbState.hubItemsMap) wbState.hubItemsMap = {};
-          if (!wbState.hubItemsMap[wbState.hubId] && Array.isArray(wbState.items) && wbState.items.length > 0) {
-            wbState.hubItemsMap[wbState.hubId] = wbState.items;
+          if (parsed && typeof parsed === 'object') {
+            wbState = { ...wbState, ...parsed };
           }
-          getActiveHubItems();
         }
       } catch (e) {}
     }
@@ -765,24 +752,83 @@
     }
 
     function formatLongDate(d) {
-      return d.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+      try {
+        return d.toLocaleDateString('en-US', {
+          weekday: 'long',
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric'
+        });
+      } catch (e) {
+        return new Date().toDateString();
+      }
+    }
+
+    function alertBoxToast(msg) {
+      const box = document.getElementById('toastBox');
+      if (!box) return;
+      const div = document.createElement('div');
+      div.className = 'bg-[#18222F] text-white border-l-4 border-[#F58220] px-4 py-2.5 rounded-xl shadow-xl text-xs font-bold max-w-sm pointer-events-auto transition-opacity duration-300';
+      div.textContent = msg;
+      box.appendChild(div);
+      setTimeout(() => {
+        div.style.opacity = '0';
+        setTimeout(() => div.remove(), 350);
+      }, 3200);
+    }
+
+    function getErpHubStaffInfo(hubId) {
+      try {
+        const raw = localStorage.getItem('HYBRID_SOCIAL_SOLUTIONS_MULTI_HUB_V21');
+        if (!raw) return null;
+        const mainApp = JSON.parse(raw);
+        const staffList = Array.isArray(mainApp.staffMembers) ? mainApp.staffMembers : [];
+        const activeStaff = staffList[mainApp.activeStaffIndex];
+
+        // Find the active Area Logtech assigned to this Hub's Main Hub (WAREHOUSE1)
+        const areaLogtech = staffList.find(
+          s => s && s.status === 'ACTIVE' && s.hubId === hubId && String(s.role || '').toLowerCase() === 'area logtech'
+        );
+        // Find the active Hub Manager assigned to this Hub
+        const hubManager = staffList.find(
+          s => s && s.status === 'ACTIVE' && s.hubId === hubId && String(s.role || '').toLowerCase() === 'hub manager'
+        );
+        // Fallback to active logged-in staff if assigned to this Hub or Regional Logtech
+        const fallbackStaff = areaLogtech || (activeStaff && activeStaff.status === 'ACTIVE' ? activeStaff : null);
+
+        return {
+          areaLogtechName: fallbackStaff ? String(fallbackStaff.name || '').toUpperCase() : '',
+          areaLogtechEmail: fallbackStaff ? String(fallbackStaff.email || '').toLowerCase() : '',
+          areaLogtechPhone: fallbackStaff ? String(fallbackStaff.phone || '') : '',
+          hubManagerName: hubManager ? String(hubManager.name || '').toUpperCase() : ''
+        };
+      } catch (e) {
+        return null;
+      }
     }
 
     function onSelectHubPreset(hubId) {
       wbState.hubId = hubId;
       getActiveHubItems();
       const p = HUB_PRESETS[hubId] || HUB_PRESETS.RIZAL1;
+      const erpStaff = getErpHubStaffInfo(hubId);
+
+      const resolvedName = (erpStaff && erpStaff.areaLogtechName) ? erpStaff.areaLogtechName : p.addressee;
+      const resolvedEmail = (erpStaff && erpStaff.areaLogtechEmail) ? erpStaff.areaLogtechEmail : p.email;
+      const resolvedPhone = (erpStaff && erpStaff.areaLogtechPhone) ? erpStaff.areaLogtechPhone : p.contact;
+      const resolvedMgr = (erpStaff && erpStaff.hubManagerName) ? erpStaff.hubManagerName : p.reviewedBy;
+
       document.getElementById('srfReqDeptPrefix').textContent = p.prefix;
       document.getElementById('srfReqDeptRed').textContent = p.redCode;
-      document.getElementById('srfAddressee').value = p.addressee;
-      document.getElementById('srfContactNo').value = p.contact;
-      document.getElementById('srfEmailAddr').value = p.email;
+      document.getElementById('srfAddressee').value = resolvedName;
+      document.getElementById('srfContactNo').value = resolvedPhone;
+      document.getElementById('srfEmailAddr').value = resolvedEmail;
       document.getElementById('srfDeliveryAddress').value = p.address;
       document.getElementById('srfCity').value = p.city;
       document.getElementById('srfState').value = p.state;
       document.getElementById('srfPostalCode').value = p.postal;
-      document.getElementById('srfPreparedByName').value = p.preparedBy;
-      document.getElementById('srfReviewedByName').value = p.reviewedBy;
+      document.getElementById('srfPreparedByName').value = resolvedName;
+      document.getElementById('srfReviewedByName').value = resolvedMgr;
       document.getElementById('srfApprovedByName').value = p.approvedBy;
 
       const usedSeries = (wbState.srfLogs || [])
