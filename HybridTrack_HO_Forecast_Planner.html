@@ -1,0 +1,2123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HybridTrack — Official Stock Request Form (FRM-SRF-005) &amp; Carton Forecast</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    html, body { max-width: 100vw; overflow-x: hidden; }
+    body { font-family: 'Inter', Arial, sans-serif; background-color: #F3F4F6; color: #111827; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .wb-tab.active { background-color: #F58220; color: #FFFFFF; border-color: #D96B0E; }
+    .wb-tab:not(.active) { background-color: #FFFFFF; color: #374151; border-color: #D1D5DB; }
+    .wb-tab:not(.active):hover { background-color: #FFF7ED; border-color: #F58220; }
+    .srf-grid { border-collapse: collapse; width: 100%; }
+    .srf-grid th, .srf-grid td { border: 1.5px solid #000000; padding: 4px 6px; font-size: 11.5px; }
+    .bg-cream { background-color: #FFF2CC !important; }
+    .bg-mint { background-color: #E2EFDA !important; }
+    .bg-headgray { background-color: #A6A6A6 !important; color: #000000 !important; }
+    .bg-subgray { background-color: #BFBFBF !important; color: #000000 !important; }
+    .bg-srf-orange { background-color: #F4B084 !important; color: #000000 !important; }
+    .srf-input { width: 100%; min-width: 0; background: transparent; border: none; outline: none; font-weight: 700; color: #000000; }
+    .srf-input:focus { background: rgba(245, 130, 32, 0.12); border-radius: 3px; }
+    .srf-mobile-scaler-wrap {
+      width: 100%;
+      max-width: 100%;
+      overflow: hidden;
+      position: relative;
+      display: block;
+    }
+    .srf-mobile-scaler-wrap.scroll-mode {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 6px;
+    }
+    .srf-mobile-sheet-canvas {
+      width: 100%;
+      transform-origin: top left;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #FFFFFF !important; padding: 0 !important; }
+      .srf-mobile-scaler-wrap { overflow: visible !important; height: auto !important; }
+      .srf-mobile-sheet-canvas { min-width: 100% !important; width: 100% !important; transform: none !important; }
+      .print-sheet { box-shadow: none !important; border: none !important; margin: 0 !important; width: 100% !important; max-width: 100% !important; padding: 0 !important; }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-orange-200 selection:text-orange-900">
+
+  <!-- TOP HEADER BAR -->
+  <header class="bg-[#18222F] text-white border-b-4 border-[#F58220] px-3 sm:px-6 py-3 shadow-md no-print">
+    <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="bg-white px-2.5 py-1 rounded-lg flex items-center gap-1.5 shadow-xs">
+          <svg viewBox="0 0 120 120" class="w-5 h-5" style="width:20px;height:20px;">
+            <path d="M22 10 H48 V48 H64 V64 H48 V110 H22 Z" fill="#F58220"/>
+            <path d="M98 10 H72 V48 H56 V64 H72 V110 H98 Z" fill="#636466"/>
+          </svg>
+          <span class="font-black text-xs tracking-[0.2em] text-[#636466]">HYBRID</span>
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white">
+            Official Stock Request Form (FRM-SRF-005) &amp; Carton Forecast
+          </h1>
+          <p class="text-[11px] text-orange-300">
+            Exact Company Template • Dropdown SKU Codes ([SKHS431], [SKLPR12]) • Whole-Carton Rounding &amp; SRF Log
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="liveErpSyncBadge" class="px-2.5 py-1.5 rounded-lg bg-emerald-950/90 border border-emerald-500/50 text-emerald-300 text-[11px] font-mono font-bold flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>Live ERP Sync: ON</span>
+        </span>
+        <button type="button" onclick="syncFromHybridTrackLocalStorage(true)" class="px-3 py-1.5 rounded-lg bg-[#243040] hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-emerald-300 transition">
+          ↻ Auto-Pull Sales &amp; SOH Now
+        </button>
+        <button type="button" onclick="exportSrfCsv()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+          ⬇ Export SRF CSV
+        </button>
+        <button type="button" onclick="exportSrfExcel()" class="px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold shadow-xs transition">
+          📊 Download SRF Excel (.xls)
+        </button>
+        <button type="button" onclick="downloadSrfPdf()" class="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-xs transition">
+          📄 Download FRM-SRF-005 PDF
+        </button>
+        <button type="button" onclick="printSrfSheet()" class="px-3.5 py-1.5 rounded-lg bg-[#F58220] hover:bg-[#D96B0E] text-white text-xs font-extrabold shadow-xs transition">
+          🖨️ Print SRF-1
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-[1440px] mx-auto p-3 sm:p-6 space-y-4">
+
+    <!-- CONTROL PARAMETERS BAR -->
+    <section class="bg-white rounded-2xl border border-gray-200 p-4 shadow-2xs grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs no-print">
+      <div class="min-w-0">
+        <label class="block font-bold text-gray-700 mb-1">Requesting Dept. / Warehouse *</label>
+        <select id="hubSelect" onchange="onHubChange()" class="w-full min-w-0 px-3 py-2 border border-gray-300 rounded-lg bg-white font-extrabold text-gray-900">
+          <option value="RIZAL1">WH-RIZ1TER — RIZAL1 (TERESA)</option>
+          <option value="QUEZON4">WH-QUE4INF — QUEZON4 (INFANTA)</option>
+          <option value="RIZAL2">WH-RIZ2ANG — RIZAL2 (ANGONO)</option>
+          <option value="LAGUNA1">WH-LAG1STC — LAGUNA1 (SANTA CRUZ)</option>
+          <option value="LAGUNA2">WH-LAG2SIN — LAGUNA2 (SINILOAN)</option>
+        </select>
+      </div>
+      <div class="min-w-0">
+        <label class="block font-bold text-gray-700 mb-1">SRF Year &amp; Series # *</label>
+        <div class="flex items-center gap-1.5 w-full min-w-0">
+          <input type="number" id="srfYearInput" min="2024" max="2099" oninput="recomputeAllSheets()" title="Auto-updates every New Year (or edit manually)" class="w-20 min-w-0 flex-shrink-0 px-2 py-2 border border-orange-300 bg-orange-50/50 rounded-lg font-extrabold mono text-center text-[#D96B0E]" />
+          <input type="text" id="srfSeriesInput" value="054" oninput="recomputeAllSheets()" class="flex-1 min-w-0 w-full px-2.5 py-2 border border-gray-300 rounded-lg bg-white font-extrabold mono" />
+        </div>
+        <div id="srfDuplicateAlert" class="mt-1 text-[10.5px] font-bold leading-tight"></div>
+      </div>
+      <div class="min-w-0">
+        <label class="block font-bold text-gray-700 mb-1">Forecast Coverage Window</label>
+        <select id="coverageDaysSelect" onchange="recomputeAllSheets()" class="w-full min-w-0 px-3 py-2 border border-gray-300 rounded-lg bg-white font-semibold">
+          <option value="7" selected>7 Days (1-Week Replenishment)</option>
+          <option value="14">14 Days (2-Week Buffer + Lead Time)</option>
+          <option value="21">21 Days (3-Week Coverage)</option>
+          <option value="30">30 Days (Full Monthly Target Memo)</option>
+        </select>
+      </div>
+      <div class="min-w-0">
+        <label class="block font-bold text-gray-700 mb-1">Safety Buffer %</label>
+        <select id="bufferPctSelect" onchange="recomputeAllSheets()" class="w-full min-w-0 px-3 py-2 border border-gray-300 rounded-lg bg-white font-semibold">
+          <option value="0">0% (Exact Target Memo)</option>
+          <option value="15">15% Standard Buffer</option>
+          <option value="20" selected>20% Recommended Buffer</option>
+          <option value="30">30% Peak Season Buffer</option>
+        </select>
+      </div>
+      <div class="flex flex-col justify-end min-w-0">
+        <button type="button" onclick="addNewSkuRowToWorkbook()" class="w-full py-2 px-3 rounded-lg bg-[#1F2937] hover:bg-black text-white font-extrabold text-xs transition">
+          + Add SKU Code Row
+        </button>
+      </div>
+    </section>
+
+    <!-- EXCEL-STYLE WORKSHEET TABS -->
+    <nav class="flex flex-wrap items-center justify-between gap-2 no-print">
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" id="tabBtn-srf" onclick="switchWorkbookTab('srf')" class="wb-tab active px-4 py-2.5 rounded-xl border-2 text-xs font-extrabold shadow-2xs transition flex items-center gap-2">
+          <span>📄 SRF-1 (Official Stock Request Form)</span>
+          <span id="badgeSrfUnits" class="px-2 py-0.5 rounded-full bg-black/20 font-mono text-[10px]">0 units</span>
+        </button>
+        <button type="button" id="tabBtn-target" onclick="switchWorkbookTab('target')" class="wb-tab px-4 py-2.5 rounded-xl border-2 text-xs font-extrabold shadow-2xs transition flex items-center gap-2">
+          <span>📋 HRFW / Target Memo &amp; SKU Codes</span>
+          <span id="badgeTargetTotal" class="px-2 py-0.5 rounded-full bg-black/15 font-mono text-[10px]">0 units</span>
+        </button>
+        <button type="button" id="tabBtn-stock" onclick="switchWorkbookTab('stock')" class="wb-tab px-4 py-2.5 rounded-xl border-2 text-xs font-extrabold shadow-2xs transition flex items-center gap-2">
+          <span>📦 Remaining Stocks in Hub &amp; Lead Time</span>
+          <span id="badgeStockTotal" class="px-2 py-0.5 rounded-full bg-black/15 font-mono text-[10px]">0 SOH</span>
+        </button>
+        <button type="button" id="tabBtn-log" onclick="switchWorkbookTab('log')" class="wb-tab px-4 py-2.5 rounded-xl border-2 text-xs font-extrabold shadow-2xs transition flex items-center gap-2">
+          <span>🗂️ SRF Transaction Log</span>
+          <span id="badgeSrfLogCount" class="px-2 py-0.5 rounded-full bg-black/15 font-mono text-[10px]">0 SRFs</span>
+        </button>
+      </div>
+      <button type="button" onclick="recordCurrentSrfToLog(true)" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-xs transition">
+        ✓ Save to SRF Log &amp; Advance Series #
+      </button>
+    </nav>
+
+    <!-- ===================================================================== -->
+    <!-- WORKSHEET 1: OFFICIAL SRF-1 (EXACT MATCH TO FRM-SRF-005 TEMPLATE)     -->
+    <!-- ===================================================================== -->
+    <section id="sheet-srf" class="wb-sheet">
+      <div id="srfPrintSheetCard" class="print-sheet bg-white rounded-2xl border border-gray-300 p-2.5 sm:p-8 shadow-md max-w-[1020px] mx-auto overflow-hidden">
+
+        <!-- MOBILE FIT / ZOOM HELPER BAR -->
+        <div class="lg:hidden flex items-center justify-between gap-2 mb-2.5 px-2.5 py-1.5 rounded-xl bg-orange-50 border border-orange-200 text-[11px] no-print">
+          <span class="font-bold text-gray-800">📱 Screen View:</span>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="btnMobileFit" onclick="setMobileSrfZoom('fit')" class="px-2.5 py-1 rounded-lg bg-[#F58220] text-white font-extrabold shadow-2xs">Fit Screen</button>
+            <button type="button" id="btnMobileFull" onclick="setMobileSrfZoom('full')" class="px-2.5 py-1 rounded-lg bg-white border border-gray-300 text-gray-700 font-bold">100% Scroll</button>
+          </div>
+        </div>
+
+        <div id="srfMobileScalerWrap" class="srf-mobile-scaler-wrap">
+          <div id="srfMobileSheetCanvas" class="srf-mobile-sheet-canvas origin-top-left">
+
+        <!-- COMPANY BRAND HEADER -->
+        <div class="text-center mb-3">
+          <div class="inline-flex flex-col items-center">
+            <svg viewBox="0 0 120 120" width="32" height="32" style="width:32px;height:32px;display:block;margin:0 auto;" aria-label="HYBRID Logo">
+              <path d="M22 10 H48 V48 H64 V64 H48 V110 H22 Z" fill="#F58220"/>
+              <path d="M98 10 H72 V48 H56 V64 H72 V110 H98 Z" fill="#636466"/>
+            </svg>
+            <div class="text-[11px] font-black tracking-[0.26em] text-[#636466] leading-tight mt-0.5">HYBRID</div>
+            <div class="text-[7px] font-bold tracking-[0.14em] text-gray-500">SOCIAL SOLUTIONS INC.</div>
+          </div>
+          <h2 class="text-base sm:text-lg font-black tracking-wide text-black mt-1">STOCK REQUEST FORM</h2>
+        </div>
+
+        <!-- TOP HEADER GRID -->
+        <table class="srf-grid">
+          <tr>
+            <th class="w-[34%] text-center font-extrabold bg-white">REQUESTING DEPT./WAREHOUSE</th>
+            <th class="w-[26%] text-center font-extrabold bg-white">ISSUING WAREHOUSE CODE</th>
+            <th class="w-[15%] text-left font-extrabold bg-white">SRF NO.:</th>
+            <td class="w-[25%] font-extrabold mono text-[#0070C0]" id="srfNumberDisplay">SRF-WH-RIZ1TER-2026-054</td>
+          </tr>
+          <tr>
+            <td rowspan="2" class="text-center font-black text-sm">
+              <span>WH-</span><span id="reqDeptCodeText" class="text-red-600">RIZ1TER</span>
+            </td>
+            <td rowspan="2" class="text-center font-black text-sm text-[#0070C0]">
+              <input type="text" id="issuingWhCodeInput" value="WH-EAS" class="srf-input text-center text-[#0070C0] uppercase" />
+            </td>
+            <th class="text-left font-extrabold">DATE REQUESTED:</th>
+            <td class="font-bold text-[#0070C0]">
+              <input type="text" id="dateRequestedInput" class="srf-input text-[#0070C0]" />
+            </td>
+          </tr>
+          <tr>
+            <th class="text-left font-extrabold">REMARKS:</th>
+            <td><input type="text" id="headerRemarksInput" placeholder="Optional remarks..." class="srf-input font-normal" /></td>
+          </tr>
+
+          <!-- DELIVERY INFORMATION DETAILS -->
+          <tr>
+            <th colspan="4" class="bg-headgray text-center font-extrabold tracking-wide">DELIVERY INFORMATION DETAILS</th>
+          </tr>
+          <tr>
+            <th class="text-right font-extrabold">ADDRESSEE:</th>
+            <td class="bg-cream font-extrabold text-[#385723]">
+              <input type="text" id="addresseeInput" value="VERNELL GOBRES" class="srf-input text-[#385723] uppercase" />
+            </td>
+            <th class="text-left font-extrabold">MODE OF SHIPMENT:</th>
+            <td class="font-extrabold">
+              <label class="inline-flex items-center gap-1 mr-3 cursor-pointer">
+                <input type="checkbox" id="shipLandChk" checked onchange="setShipmentMode('LAND')" class="accent-black" /> LAND
+              </label>
+              <label class="inline-flex items-center gap-1 mr-3 cursor-pointer">
+                <input type="checkbox" id="shipSeaChk" onchange="setShipmentMode('SEA')" class="accent-black" /> SEA
+              </label>
+              <label class="inline-flex items-center gap-1 cursor-pointer">
+                <input type="checkbox" id="shipAirChk" onchange="setShipmentMode('AIR')" class="accent-black" /> AIR
+              </label>
+            </td>
+          </tr>
+          <tr>
+            <th class="text-right font-extrabold">CONTACT NUMBER:</th>
+            <td class="bg-cream font-bold mono">
+              <input type="text" id="contactNumberInput" value="9649632273" class="srf-input mono" />
+            </td>
+            <th colspan="2" class="text-left font-extrabold">DELIVERY ADDRESS:</th>
+          </tr>
+          <tr>
+            <th class="text-right font-extrabold">EMAIL ADDRESS:</th>
+            <td class="text-[#0563C1] underline text-[11px]">
+              <input type="email" id="emailAddressInput" value="vernellgobres.hybridsolutions@gmail.com" class="srf-input text-[#0563C1] underline font-normal text-[11px]" />
+            </td>
+            <td colspan="2" class="bg-cream text-center font-bold">
+              <input type="text" id="deliveryAddressInput" value="BLK 3 LOT8 PHASE2 REMBERLAND DALIG TERESA RIZAL" class="srf-input text-center uppercase" />
+            </td>
+          </tr>
+          <tr>
+            <th class="text-right font-extrabold">EXP. DELIVERY DATE:</th>
+            <td><input type="date" id="expDeliveryDateInput" class="srf-input mono font-semibold" /></td>
+            <td colspan="2" class="p-1">
+              <div class="grid grid-cols-3 gap-1.5 text-[11px] font-bold">
+                <div class="flex items-center gap-1">
+                  <span>City:</span>
+                  <input type="text" id="deliveryCityInput" value="TERESA" class="srf-input bg-cream px-1.5 py-0.5 text-center uppercase" />
+                </div>
+                <div class="flex items-center gap-1">
+                  <span>State:</span>
+                  <input type="text" id="deliveryStateInput" value="RIZAL" class="srf-input bg-cream px-1.5 py-0.5 text-center uppercase" />
+                </div>
+                <div class="flex items-center gap-1">
+                  <span>P.Code:</span>
+                  <input type="text" id="deliveryPcodeInput" value="1880" class="srf-input bg-cream px-1.5 py-0.5 text-center mono" />
+                </div>
+              </div>
+            </td>
+          </tr>
+        </table>
+
+        <!-- ITEM DETAILS TABLE -->
+        <table class="srf-grid" style="border-top: none;">
+          <thead>
+            <tr>
+              <th colspan="6" class="bg-headgray text-center font-extrabold tracking-wide" style="border-top:none;">ITEM DETAILS</th>
+            </tr>
+            <tr class="bg-subgray">
+              <th rowspan="2" class="w-[18%] text-center font-extrabold">SKU CODE</th>
+              <th rowspan="2" class="w-[24%] text-center font-extrabold">PRODUCT NAME</th>
+              <th colspan="3" class="w-[24%] text-center font-extrabold">NO. OF UNITS</th>
+              <th rowspan="2" class="w-[34%] text-center font-extrabold">REMARKS</th>
+            </tr>
+            <tr class="bg-subgray text-[10px]">
+              <th class="w-[8%] text-center font-extrabold">REQUESTED</th>
+              <th class="w-[8%] text-center font-extrabold">APPROVED</th>
+              <th class="w-[8%] text-center font-extrabold">ISSUED</th>
+            </tr>
+          </thead>
+          <tbody id="srfItemsTableBody"></tbody>
+
+          <!-- OTHER ITEMS SECTION -->
+          <tbody>
+            <tr>
+              <th colspan="6" class="bg-headgray text-center font-extrabold tracking-wide">OTHER ITEMS</th>
+            </tr>
+            <tr class="bg-subgray">
+              <th colspan="2" rowspan="2" class="text-center font-extrabold">DESCRIPTION</th>
+              <th colspan="3" class="text-center font-extrabold">NO. OF UNITS</th>
+              <th rowspan="2" class="text-center font-extrabold">ISSUING WAREHOUSE'S REMARKS</th>
+            </tr>
+            <tr class="bg-subgray text-[10px]">
+              <th class="text-center font-extrabold">REQUESTED</th>
+              <th class="text-center font-extrabold">APPROVED</th>
+              <th class="text-center font-extrabold">ISSUED</th>
+            </tr>
+          </tbody>
+          <tbody id="srfOtherItemsBody"></tbody>
+        </table>
+
+        <!-- STOCK REQUEST APPROVALS & ISSUANCE APPROVALS -->
+        <table class="srf-grid" style="border-top: none;">
+          <tr>
+            <th colspan="3" class="bg-srf-orange text-center font-extrabold tracking-wide" style="border-top:none;">STOCK REQUEST APPROVALS</th>
+          </tr>
+          <tr>
+            <td class="w-[33.3%] align-top p-2">
+              <div class="font-extrabold text-[11px]">PREPARED BY:</div>
+              <div class="h-10"></div>
+              <input type="text" id="sigPreparedByInput" value="VERNELL GOBRES" class="srf-input text-center font-black text-xs uppercase" />
+              <div class="text-center text-[10px] font-bold border-t border-black pt-0.5 mt-0.5">Signature over Printed Name/Date</div>
+              <div class="text-center text-[10px] font-extrabold leading-tight mt-0.5">REQUESTING DEPARTMENT STAFF-IN-CHARGE/LOGTECH</div>
+            </td>
+            <td class="w-[33.3%] align-top p-2">
+              <div class="font-extrabold text-[11px]">REVIEWED &amp; APPROVED:</div>
+              <div class="h-10"></div>
+              <input type="text" id="sigReviewedByInput" value="GLADIES MARIE CASTRO" class="srf-input text-center font-black text-xs uppercase" />
+              <div class="text-center text-[10px] font-bold border-t border-black pt-0.5 mt-0.5">Signature over Printed Name/Date</div>
+              <div class="text-center text-[10px] font-extrabold leading-tight mt-0.5">REQUESTING HUB MANAGER</div>
+            </td>
+            <td class="w-[33.3%] align-top p-2">
+              <div class="font-extrabold text-[11px]">APPROVED BY:</div>
+              <div class="h-10"></div>
+              <input type="text" id="sigApprovedByInput" value="HANNA PARADO BUITIZON" class="srf-input text-center font-black text-xs uppercase" />
+              <div class="text-center text-[10px] font-bold border-t border-black pt-0.5 mt-0.5">Signature over Printed Name/Date</div>
+              <div class="text-center text-[10px] font-extrabold leading-tight mt-0.5">REQUESTING DEPARTMENT HEAD / REGIONAL DIRECTOR</div>
+            </td>
+          </tr>
+          <tr>
+            <th colspan="3" class="bg-srf-orange text-center font-extrabold tracking-wide">ISSUANCE APPROVALS</th>
+          </tr>
+          <tr>
+            <td rowspan="3" class="align-top p-2">
+              <div class="font-extrabold text-[11px]">RECEIVED &amp; APPROVED BY:</div>
+              <div class="h-12"></div>
+              <div class="text-center text-[10px] font-bold border-t border-black pt-0.5">Signature over Printed Name</div>
+              <div class="text-center text-[10.5px] font-extrabold mt-0.5">ISSUING WAREHOUSE HEAD</div>
+            </td>
+            <th class="text-center font-extrabold text-[11px]">DATE RECEIVED:</th>
+            <td><input type="date" id="issuanceDateReceived" class="srf-input mono" /></td>
+          </tr>
+          <tr>
+            <th class="text-center font-extrabold text-[11px]">DATE APPROVED:</th>
+            <td><input type="date" id="issuanceDateApproved" class="srf-input mono" /></td>
+          </tr>
+          <tr>
+            <th class="text-center font-extrabold text-[11px]">DATE RELEASED:</th>
+            <td><input type="date" id="issuanceDateReleased" class="srf-input mono" /></td>
+          </tr>
+        </table>
+
+        <div class="flex justify-between items-center text-[10px] font-bold text-gray-800 mt-1.5">
+          <span>FRM-SRF-005</span>
+          <span>Rev5 Iss6 04-Dec-2021</span>
+        </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- WORKSHEET 2: HRFW / TARGET MEMO & EDITABLE SKU CODES                  -->
+    <!-- ===================================================================== -->
+    <section id="sheet-target" class="wb-sheet hidden space-y-4 no-print">
+      <div class="bg-white rounded-2xl border border-gray-200 p-4 sm:p-5 shadow-2xs space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-orange-100 text-[#D96B0E] font-mono text-[10.5px] font-extrabold" id="targetActiveHubBadge">WH-RIZ1TER • RIZAL1</span>
+              <h3 class="text-sm font-extrabold text-gray-900">📋 Worksheet 2: Weekly Target Memo Deduction + Remaining Inv → Auto Weekly Need SRF</h3>
+            </div>
+            <p class="text-xs text-gray-500 mt-0.5"><strong>Weekly Monitoring:</strong> I-input ang <strong>Monthly Target Memo</strong> at <strong>Sales Deducted (Sold)</strong> para makita ang <strong>Remaining Target</strong>, <strong>Weekly Run-Rate (pcs/wk)</strong>, <strong>Weeks of Stock Left</strong>, at <strong>Auto Weekly Need SRF (Cartons &amp; Units)</strong>!</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="syncFromHybridTrackLocalStorage()" class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">
+              ↻ Auto-Pull Sold &amp; Remaining Inv (HybridTrack)
+            </button>
+            <button type="button" onclick="addNewSkuRowToWorkbook()" class="px-3 py-2 rounded-lg bg-[#1F2937] hover:bg-black text-white text-xs font-extrabold">
+              + Add SKU Row
+            </button>
+            <button type="button" onclick="switchWorkbookTab('srf')" class="px-3.5 py-2 rounded-lg bg-[#F58220] hover:bg-[#D96B0E] text-white text-xs font-extrabold shadow-xs">
+              Generate Weekly SRF-1 →
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto border border-gray-200 rounded-xl">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="bg-[#1F2937] text-white text-[10.5px] uppercase">
+              <tr>
+                <th class="py-2.5 px-3">SKU Code</th>
+                <th class="py-2.5 px-3">Product Name</th>
+                <th class="py-2.5 px-3 text-center">Units / Ctn</th>
+                <th class="py-2.5 px-3 text-center bg-amber-900/50">1. Monthly Target<br/><span class="text-[9px] font-normal text-amber-200">(From Hub Mgr)</span></th>
+                <th class="py-2.5 px-3 text-center bg-rose-900/50">2. Weekly Sales<br/><span class="text-[9px] font-normal text-rose-200">(Deducted / Sold)</span></th>
+                <th class="py-2.5 px-3 text-center bg-indigo-900/50">3. Rem. Target<br/><span class="text-[9px] font-normal text-indigo-200">(Target − Sold)</span></th>
+                <th class="py-2.5 px-3 text-center bg-emerald-900/50">4. Remaining Inv<br/><span class="text-[9px] font-normal text-emerald-200">(HybridTrack SOH)</span></th>
+                <th class="py-2.5 px-3 text-center">Weekly Pace &amp;<br/>Stock Cover</th>
+                <th class="py-2.5 px-3 text-center bg-orange-900/60">5. Auto Need SRF<br/><span class="text-[9px] font-normal text-orange-200">(Weekly Cartons/Pcs)</span></th>
+                <th class="py-2.5 px-3 text-center">Remove</th>
+              </tr>
+            </thead>
+            <tbody id="targetMemoBody" class="divide-y divide-gray-100"></tbody>
+            <tfoot id="targetMemoFoot" class="bg-gray-100 font-extrabold border-t-2 border-gray-400"></tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- WORKSHEET 3: REMAINING STOCKS IN HUB & LEAD TIME                      -->
+    <!-- ===================================================================== -->
+    <section id="sheet-stock" class="wb-sheet hidden space-y-4 no-print">
+      <div class="bg-white rounded-2xl border border-gray-200 p-4 sm:p-5 shadow-2xs space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-3">
+          <div>
+            <h3 class="text-sm font-extrabold text-gray-900">📦 Worksheet 3: Remaining Stocks in Hub (Physical SOH) &amp; Lead Time</h3>
+            <p class="text-xs text-gray-500">Ilagay ang actual remaining good stock per warehouse sa Hub (o i-click ang <strong>Auto-Pull from HybridTrack ERP</strong>).</p>
+          </div>
+          <button type="button" onclick="syncFromHybridTrackLocalStorage()" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">
+            ↻ Pull Live SOH from HybridTrack ERP
+          </button>
+        </div>
+
+        <div class="overflow-x-auto border border-gray-200 rounded-xl">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="bg-[#1F2937] text-white text-[10.5px] uppercase">
+              <tr>
+                <th class="py-2.5 px-3">SKU Code</th>
+                <th class="py-2.5 px-3">Product Name</th>
+                <th class="py-2.5 px-3 text-center">WH 1 (Main Hub)</th>
+                <th class="py-2.5 px-3 text-center">WH 2</th>
+                <th class="py-2.5 px-3 text-center">WH 3</th>
+                <th class="py-2.5 px-3 text-center">WH 4</th>
+                <th class="py-2.5 px-3 text-center bg-emerald-900/50">Total Rem. SOH</th>
+                <th class="py-2.5 px-3 text-center">Incoming IWTF</th>
+              </tr>
+            </thead>
+            <tbody id="remainingStocksBody" class="divide-y divide-gray-100"></tbody>
+            <tfoot id="remainingStocksFoot" class="bg-gray-100 font-extrabold border-t-2 border-gray-400"></tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- WORKSHEET 4: SRF TRANSACTION LOG & MONTHLY / ANNUAL MONITOR           -->
+    <!-- ===================================================================== -->
+    <section id="sheet-log" class="wb-sheet hidden space-y-4 no-print">
+      <div class="bg-white rounded-2xl border border-gray-200 p-4 sm:p-5 shadow-2xs space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 pb-3">
+          <div>
+            <h3 class="text-sm font-extrabold text-gray-900">🗂️ Worksheet 4: SRF Transaction Log &amp; Monthly / Annual Counter</h3>
+            <p class="text-xs text-gray-500">Naka-record dito lahat ng nai-save / na-print na SRF para hindi magkadoble ang Series # at namo-monitor kung ilang SRF na sa isang buwan o taon.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="logHubFilter" onchange="renderSrfLogTab()" class="px-2.5 py-1.5 border border-gray-300 rounded-lg text-xs bg-white font-bold">
+              <option value="ALL">All Hubs</option>
+              <option value="RIZAL1">RIZAL1 (WH-RIZ1TER)</option>
+              <option value="QUEZON4">QUEZON4 (WH-QUE4INF)</option>
+              <option value="RIZAL2">RIZAL2 (WH-RIZ2ANG)</option>
+              <option value="LAGUNA1">LAGUNA1 (WH-LAG1STC)</option>
+              <option value="LAGUNA2">LAGUNA2 (WH-LAG2SIN)</option>
+            </select>
+            <select id="logMonthFilter" onchange="renderSrfLogTab()" class="px-2.5 py-1.5 border border-gray-300 rounded-lg text-xs bg-white font-semibold">
+              <option value="ALL">All Months</option>
+              <option value="01">January</option>
+              <option value="02">February</option>
+              <option value="03">March</option>
+              <option value="04">April</option>
+              <option value="05">May</option>
+              <option value="06">June</option>
+              <option value="07">July</option>
+              <option value="08">August</option>
+              <option value="09">September</option>
+              <option value="10">October</option>
+              <option value="11">November</option>
+              <option value="12">December</option>
+            </select>
+            <button type="button" onclick="exportSrfLogCsv()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+              ⬇ Export Log CSV
+            </button>
+          </div>
+        </div>
+
+        <!-- MONTHLY & ANNUAL KPI COUNTERS -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+          <div class="p-3.5 rounded-xl bg-orange-50 border border-orange-200">
+            <div class="text-[10.5px] font-bold text-[#D96B0E] uppercase">SRFs This Month</div>
+            <div id="kpiSrfThisMonth" class="text-2xl font-black mono text-gray-900 mt-0.5">0</div>
+            <div id="kpiSrfMonthSub" class="text-[10.5px] text-gray-500">Current Calendar Month</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-200">
+            <div class="text-[10.5px] font-bold text-indigo-800 uppercase">SRFs This Year</div>
+            <div id="kpiSrfThisYear" class="text-2xl font-black mono text-indigo-950 mt-0.5">0</div>
+            <div id="kpiSrfYearSub" class="text-[10.5px] text-gray-500">Annual Total</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200">
+            <div class="text-[10.5px] font-bold text-emerald-800 uppercase">Total Units Requested (Year)</div>
+            <div id="kpiSrfYearUnits" class="text-2xl font-black mono text-emerald-900 mt-0.5">0</div>
+            <div class="text-[10px] text-gray-500">Whole Master Cartons</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-gray-100 border border-gray-300">
+            <div class="text-[10.5px] font-bold text-gray-700 uppercase">Last Used / Next Series #</div>
+            <div id="kpiSrfNextSeries" class="text-lg font-black mono text-gray-900 mt-0.5">—</div>
+            <div class="text-[10px] text-gray-500">Auto-Increment Guard</div>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto border border-gray-200 rounded-xl">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="bg-[#1F2937] text-white text-[10.5px] uppercase">
+              <tr>
+                <th class="py-2.5 px-3">Date / Time Logged</th>
+                <th class="py-2.5 px-3">Official SRF No.</th>
+                <th class="py-2.5 px-3">Hub / Issuing WH</th>
+                <th class="py-2.5 px-3">Items &amp; Carton Breakdown</th>
+                <th class="py-2.5 px-3 text-center">Total Cartons</th>
+                <th class="py-2.5 px-3 text-center">Total Units</th>
+                <th class="py-2.5 px-3">Prepared By</th>
+                <th class="py-2.5 px-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="srfTransactionLogBody" class="divide-y divide-gray-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const WORKBOOK_STORAGE_KEY = 'HYBRIDTRACK_SRF_WORKBOOK_V3';
+
+    const HUB_PRESETS = {
+      RIZAL1: {
+        deptCode: 'WH-RIZ1TER',
+        issuingWh: 'WH-EAS',
+        addressee: 'VERNELL GOBRES',
+        contact: '09649632273',
+        email: 'vernellgobres.hybridsolutions@gmail.com',
+        address: 'BLK 3 LOT8 PHASE2 REMBERLAND DALIG TERESA RIZAL',
+        city: 'TERESA',
+        state: 'RIZAL',
+        pcode: '1880',
+        preparedBy: 'VERNELL GOBRES',
+        reviewedBy: 'GLADIES MARIE CASTRO',
+        approvedBy: 'HANNA PARADO BUITIZON'
+      },
+      QUEZON4: {
+        deptCode: 'WH-QUE4INF',
+        issuingWh: 'WH-EAS',
+        addressee: 'MA. JOAN GARILLO',
+        contact: '0917-000-0001',
+        email: 'joan.garillo@hybridsolutions.asia',
+        address: 'INFANTA REGIONAL HUB, INFANTA QUEZON',
+        city: 'INFANTA',
+        state: 'QUEZON',
+        pcode: '4336',
+        preparedBy: 'MA. JOAN GARILLO',
+        reviewedBy: 'DANILO RENDAL',
+        approvedBy: 'HANNA PARADO BUITIZON'
+      },
+      RIZAL2: {
+        deptCode: 'WH-RIZ2ANG',
+        issuingWh: 'WH-EAS',
+        addressee: 'JESSICA PARDALES',
+        contact: '0917-000-0002',
+        email: 'jessica.pardales@hybridsolutions.asia',
+        address: 'ANGONO REGIONAL HUB, ANGONO RIZAL',
+        city: 'ANGONO',
+        state: 'RIZAL',
+        pcode: '1930',
+        preparedBy: 'JESSICA PARDALES',
+        reviewedBy: 'HUB MANAGER - RIZAL2',
+        approvedBy: 'HANNA PARADO BUITIZON'
+      },
+      LAGUNA1: {
+        deptCode: 'WH-LAG1STC',
+        issuingWh: 'WH-EAS',
+        addressee: 'JG DATILES',
+        contact: '0917-000-0003',
+        email: 'jg.datiles@hybridsolutions.asia',
+        address: 'SANTA CRUZ REGIONAL HUB, SANTA CRUZ LAGUNA',
+        city: 'SANTA CRUZ',
+        state: 'LAGUNA',
+        pcode: '4009',
+        preparedBy: 'JG DATILES',
+        reviewedBy: 'HUB MANAGER - LAGUNA1',
+        approvedBy: 'HANNA PARADO BUITIZON'
+      },
+      LAGUNA2: {
+        deptCode: 'WH-LAG2SIN',
+        issuingWh: 'WH-EAS',
+        addressee: 'AREA LOGTECH - LAGUNA2',
+        contact: '0917-000-0004',
+        email: 'laguna2.logtech@hybridsolutions.asia',
+        address: 'SINILOAN REGIONAL HUB, SINILOAN LAGUNA',
+        city: 'SINILOAN',
+        state: 'LAGUNA',
+        pcode: '4019',
+        preparedBy: 'AREA LOGTECH - LAGUNA2',
+        reviewedBy: 'HUB MANAGER - LAGUNA2',
+        approvedBy: 'HANNA PARADO BUITIZON'
+      }
+    };
+
+    function syncFromHybridTrackLocalStorage(notify = false) {
+      try {
+        const raw = localStorage.getItem('HYBRID_SOCIAL_SOLUTIONS_MULTI_HUB_V21');
+        const badge = document.getElementById('liveErpSyncBadge');
+        if (!raw) {
+          if (badge) {
+            badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span><span>ERP Standby (Open in Same Browser)</span>`;
+          }
+          return;
+        }
+        const mainApp = JSON.parse(raw);
+        const allHubIds = Object.keys(HUB_PRESETS);
+        let syncedHubCount = 0;
+
+        // Sync ALL hubs independently so switching hubs shows instant live Sold & Remaining SOH per hub
+        allHubIds.forEach(hId => {
+          const erpHub = mainApp?.hubs?.[hId];
+          if (!erpHub) return;
+          syncedHubCount++;
+
+          if (!wbState.hubItemsMap) wbState.hubItemsMap = {};
+          if (!Array.isArray(wbState.hubItemsMap[hId])) {
+            wbState.hubItemsMap[hId] = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+          }
+
+          const whList = erpHub.warehouses || [];
+          const hubRows = wbState.hubItemsMap[hId];
+          hubRows.forEach(it => {
+            const cleanCode = it.sku.replace(/[\[\]]/g, '').toUpperCase();
+            const matching = (erpHub.serials || []).filter(s =>
+              (s.status === 'IN_STOCK' || s.status === 'RECONDITIONED') &&
+              (s.sku.toUpperCase().includes(cleanCode) || it.name.toUpperCase().includes(s.sku.toUpperCase()))
+            );
+            const soldMatching = (erpHub.serials || []).filter(s =>
+              s.status === 'SOLD' &&
+              (s.sku.toUpperCase().includes(cleanCode) || it.name.toUpperCase().includes(s.sku.toUpperCase()))
+            );
+            it.soldToDate = soldMatching.length;
+            it.wh1 = whList[0] ? matching.filter(s => s.warehouse === whList[0]).length : matching.length;
+            it.wh2 = whList[1] ? matching.filter(s => s.warehouse === whList[1]).length : 0;
+            it.wh3 = whList[2] ? matching.filter(s => s.warehouse === whList[2]).length : 0;
+            it.wh4 = whList[3] ? matching.filter(s => s.warehouse === whList[3]).length : 0;
+          });
+        });
+
+        getActiveHubItems();
+        saveWorkbookState();
+        recomputeAllSheets();
+
+        if (badge) {
+          const nowT = new Date().toLocaleTimeString('en-PH', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+          badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span><span>Live ERP Synced (${syncedHubCount} Hubs • ${nowT})</span>`;
+        }
+        if (notify) {
+          alertBoxToast(`✓ Live Sales & Remaining SOH pulled from HybridTrack ERP for all ${syncedHubCount} Hubs!`);
+        }
+      } catch (e) {}
+    }
+
+    function alertBoxToast(msg) {
+      const existing = document.getElementById('srfLiveToast');
+      if (existing) existing.remove();
+      const div = document.createElement('div');
+      div.id = 'srfLiveToast';
+      div.className = 'fixed bottom-4 right-4 z-50 bg-[#18222F] text-white border-l-4 border-[#F58220] px-4 py-2.5 rounded-xl shadow-xl text-xs font-bold no-print';
+      div.textContent = msg;
+      document.body.appendChild(div);
+      setTimeout(() => div.remove(), 3200);
+    }
+
+    const SKU_CATALOG = [
+      { sku: '[SKHS431]', name: 'SKH+PRO', unitsPerCarton: 5 },
+      { sku: '[SKLPR12]', name: 'SKBOOM2', unitsPerCarton: 10 },
+      { sku: '[SKHS301]', name: 'SHS-30W-PRO', unitsPerCarton: 6 },
+      { sku: '[SKHS501]', name: 'SHS-50W-MAX', unitsPerCarton: 4 },
+      { sku: '[SKHS801]', name: 'SHS-80W-ULTRA', unitsPerCarton: 2 },
+      { sku: '[SKFN161]', name: 'SOLAR-FAN-16', unitsPerCarton: 4 },
+      { sku: '[SKTV241]', name: 'SOLAR-TV-24', unitsPerCarton: 2 },
+      { sku: '[SKLT101]', name: 'SOLAR-LANTERN', unitsPerCarton: 10 },
+      { sku: '[SKFZ100]', name: 'SOLAR-FREEZER-100L', unitsPerCarton: 1 }
+    ];
+
+    const DEFAULT_ITEMS = [
+      { sku: '[SKHS431]', name: 'SKH+PRO', unitsPerCarton: 5, targetMemo: 20, soldToDate: 5, wh1: 1, wh2: 0, wh3: 0, wh4: 0, incomingTransit: 0, approvedUnits: '', issuedUnits: '' },
+      { sku: '[SKLPR12]', name: 'SKBOOM2', unitsPerCarton: 10, targetMemo: 40, soldToDate: 10, wh1: 2, wh2: 0, wh3: 0, wh4: 0, incomingTransit: 0, approvedUnits: '', issuedUnits: '' }
+    ];
+
+    let wbState = {
+      hubId: 'RIZAL1',
+      activeTab: 'srf',
+      shipmentMode: 'LAND',
+      items: JSON.parse(JSON.stringify(DEFAULT_ITEMS)),
+      hubItemsMap: {},
+      otherItems: [
+        { desc: '', req: '', app: '', iss: '', remarks: '' },
+        { desc: '', req: '', app: '', iss: '', remarks: '' },
+        { desc: '', req: '', app: '', iss: '', remarks: '' },
+        { desc: '', req: '', app: '', iss: '', remarks: '' }
+      ],
+      srfLogs: []
+    };
+
+    function getActiveHubItems() {
+      const hid = wbState.hubId || 'RIZAL1';
+      if (!wbState.hubItemsMap) wbState.hubItemsMap = {};
+      if (!Array.isArray(wbState.hubItemsMap[hid])) {
+        wbState.hubItemsMap[hid] = JSON.parse(JSON.stringify(
+          Array.isArray(wbState.items) && wbState.items.length > 0 ? wbState.items : DEFAULT_ITEMS
+        ));
+      }
+      wbState.items = wbState.hubItemsMap[hid];
+      return wbState.items;
+    }
+
+    function saveWorkbookState() {
+      try {
+        if (!wbState.hubItemsMap) wbState.hubItemsMap = {};
+        wbState.hubItemsMap[wbState.hubId || 'RIZAL1'] = wbState.items;
+        localStorage.setItem(WORKBOOK_STORAGE_KEY, JSON.stringify(wbState));
+      } catch (e) {}
+    }
+
+    function getSrfDocNo() {
+      const hubId = document.getElementById('hubSelect')?.value || wbState.hubId || 'RIZAL1';
+      const preset = HUB_PRESETS[hubId] || HUB_PRESETS.RIZAL1;
+      const yearStr = (document.getElementById('srfYearInput')?.value || String(new Date().getFullYear())).trim();
+      const seriesStr = (document.getElementById('srfSeriesInput')?.value || '054').trim().toUpperCase();
+      return `SRF-${preset.deptCode}-${yearStr}-${seriesStr}`;
+    }
+
+    function applyHubPresetToInputs(hubId) {
+      const p = HUB_PRESETS[hubId] || HUB_PRESETS.RIZAL1;
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+
+      setTxt('reqDeptCodeText', p.deptCode.replace(/^WH-/, ''));
+      setVal('issuingWhCodeInput', p.issuingWh);
+      setVal('addresseeInput', p.addressee);
+      setVal('contactNumberInput', p.contact);
+      setVal('emailAddressInput', p.email);
+      setVal('deliveryAddressInput', p.address);
+      setVal('deliveryCityInput', p.city);
+      setVal('deliveryStateInput', p.state);
+      setVal('deliveryPcodeInput', p.pcode);
+      setVal('sigPreparedByInput', p.preparedBy);
+      setVal('sigReviewedByInput', p.reviewedBy);
+      setVal('sigApprovedByInput', p.approvedBy);
+    }
+
+    function computeRowForecast(it) {
+      const covDays = Number(document.getElementById('coverageDaysSelect')?.value || 7);
+      const bufPct = Number(document.getElementById('bufferPctSelect')?.value || 20);
+      const packSize = Math.max(1, Number(it.unitsPerCarton || 1));
+      const memo = Math.max(0, Number(it.targetMemo || 0));
+      const soldToDate = Math.max(0, Number(it.soldToDate || 0));
+      const remainingTarget = Math.max(0, memo - soldToDate);
+      const weeklyRate = Number(((memo / 4.33)).toFixed(1));
+      const soh = Math.max(0, Number(it.wh1 || 0) + Number(it.wh2 || 0) + Number(it.wh3 || 0) + Number(it.wh4 || 0));
+      const transit = Math.max(0, Number(it.incomingTransit || 0));
+      const weeksCover = weeklyRate > 0 ? Number(((soh + transit) / weeklyRate).toFixed(1)) : 99;
+
+      // Base demand scales Remaining Target (or weekly equivalent) across selected Coverage Window (e.g., 7 days = 1 week)
+      const activeBase = remainingTarget > 0 ? remainingTarget : memo;
+      const windowDemand = activeBase * (covDays / 30);
+      const scaledDemand = Math.ceil(windowDemand * (1 + bufPct / 100));
+      const netShortage = Math.max(0, scaledDemand - soh - transit);
+      const finalCartons = netShortage > 0 ? Math.ceil(netShortage / packSize) : 0;
+      const requestedUnits = finalCartons * packSize;
+
+      return { packSize, memo, soldToDate, remainingTarget, weeklyRate, weeksCover, soh, transit, scaledDemand, netShortage, finalCartons, requestedUnits };
+    }
+
+    function onSelectSrfSkuDropdown(idx, selectedSku) {
+      const items = getActiveHubItems();
+      const it = items[idx];
+      if (!it) return;
+      it.sku = selectedSku;
+      const found = SKU_CATALOG.find(x => x.sku === selectedSku);
+      if (found) {
+        it.name = found.name;
+        it.unitsPerCarton = found.unitsPerCarton;
+      }
+      saveWorkbookState();
+      recomputeAllSheets();
+    }
+
+    function addNewSkuRowToWorkbook() {
+      const items = getActiveHubItems();
+      const used = new Set(items.map(x => x.sku));
+      const nextCat = SKU_CATALOG.find(x => !used.has(x.sku)) || SKU_CATALOG[0];
+      items.push({
+        sku: nextCat.sku,
+        name: nextCat.name,
+        unitsPerCarton: nextCat.unitsPerCarton,
+        targetMemo: nextCat.unitsPerCarton * 4,
+        soldToDate: 0,
+        wh1: 0, wh2: 0, wh3: 0, wh4: 0, incomingTransit: 0,
+        approvedUnits: '', issuedUnits: ''
+      });
+      saveWorkbookState();
+      recomputeAllSheets();
+    }
+
+    function removeSkuRowFromWorkbook(idx) {
+      const items = getActiveHubItems();
+      items.splice(idx, 1);
+      saveWorkbookState();
+      recomputeAllSheets();
+    }
+
+    function updateItemField(idx, field, val) {
+      const items = getActiveHubItems();
+      const it = items[idx];
+      if (!it) return;
+      it[field] = ['sku', 'name', 'approvedUnits', 'issuedUnits'].includes(field) ? val : Math.max(0, Number(val || 0));
+      saveWorkbookState();
+      recomputeAllSheets();
+    }
+
+    function updateDirectRemainingSoh(idx, val) {
+      const items = getActiveHubItems();
+      const it = items[idx];
+      if (!it) return;
+      const totalSoh = Math.max(0, Number(val || 0));
+      it.wh1 = totalSoh;
+      it.wh2 = 0;
+      it.wh3 = 0;
+      it.wh4 = 0;
+      saveWorkbookState();
+      recomputeAllSheets();
+    }
+
+    function updateOtherItemField(idx, field, val) {
+      if (!wbState.otherItems[idx]) wbState.otherItems[idx] = { desc: '', req: '', app: '', iss: '', remarks: '' };
+      wbState.otherItems[idx][field] = val;
+      saveWorkbookState();
+    }
+
+    function renderSrfTable() {
+      const tbody = document.getElementById('srfItemsTableBody');
+      if (tbody) {
+        const minRows = Math.max(10, (wbState.items || []).length);
+        let html = '';
+        for (let i = 0; i < minRows; i++) {
+          const it = wbState.items[i];
+          if (it) {
+            const c = computeRowForecast(it);
+            const covDays = Number(document.getElementById('coverageDaysSelect')?.value || 7);
+            const autoRemark = c.requestedUnits > 0
+              ? `${c.finalCartons} Ctn × ${c.packSize} pcs = ${c.requestedUnits} pcs (${covDays}d | RemTgt: ${c.remainingTarget} | SOH: ${c.soh})`
+              : `0 Ctn (SOH: ${c.soh} covers ${covDays}d | RemTgt: ${c.remainingTarget})`;
+            const opts = SKU_CATALOG.map(cat =>
+              `<option value="${cat.sku}" ${cat.sku === it.sku ? 'selected' : ''}>${cat.sku}</option>`
+            ).join('');
+            const customOpt = !SKU_CATALOG.some(cat => cat.sku === it.sku)
+              ? `<option value="${it.sku}" selected>${it.sku}</option>`
+              : '';
+
+            html += `
+              <tr>
+                <td class="bg-cream text-center font-bold mono">
+                  <div class="flex items-center justify-center gap-1">
+                    <select onchange="onSelectSrfSkuDropdown(${i}, this.value)" class="srf-input font-extrabold text-center mono bg-transparent">
+                      ${customOpt}${opts}
+                    </select>
+                    <button type="button" onclick="removeSkuRowFromWorkbook(${i})" title="Remove Row" class="no-print px-1 text-rose-600 hover:text-rose-800 font-black text-[10px]">✕</button>
+                  </div>
+                </td>
+                <td class="bg-cream text-center font-bold">
+                  <input type="text" value="${it.name}" onchange="updateItemField(${i}, 'name', this.value)" class="srf-input text-center font-bold" />
+                </td>
+                <td class="text-center font-black mono text-sm text-gray-900">${c.requestedUnits || ''}</td>
+                <td class="bg-mint text-center">
+                  <input type="text" value="${it.approvedUnits || ''}" onchange="updateItemField(${i}, 'approvedUnits', this.value)" class="srf-input text-center font-bold mono" />
+                </td>
+                <td class="text-center">
+                  <input type="text" value="${it.issuedUnits || ''}" onchange="updateItemField(${i}, 'issuedUnits', this.value)" class="srf-input text-center font-bold mono" />
+                </td>
+                <td class="text-[10.5px] text-gray-700 font-medium">${autoRemark}</td>
+              </tr>
+            `;
+          } else {
+            html += `
+              <tr>
+                <td class="bg-cream h-6"></td>
+                <td class="bg-cream"></td>
+                <td></td>
+                <td class="bg-mint"></td>
+                <td></td>
+                <td></td>
+              </tr>
+            `;
+          }
+        }
+        tbody.innerHTML = html;
+      }
+
+      const otherBody = document.getElementById('srfOtherItemsBody');
+      if (otherBody) {
+        otherBody.innerHTML = (wbState.otherItems || []).map((o, idx) => `
+          <tr>
+            <td colspan="2" class="bg-cream h-6">
+              <input type="text" value="${o.desc || ''}" onchange="updateOtherItemField(${idx}, 'desc', this.value)" class="srf-input text-left" />
+            </td>
+            <td class="text-center"><input type="text" value="${o.req || ''}" onchange="updateOtherItemField(${idx}, 'req', this.value)" class="srf-input text-center mono" /></td>
+            <td class="bg-mint text-center"><input type="text" value="${o.app || ''}" onchange="updateOtherItemField(${idx}, 'app', this.value)" class="srf-input text-center mono" /></td>
+            <td class="text-center"><input type="text" value="${o.iss || ''}" onchange="updateOtherItemField(${idx}, 'iss', this.value)" class="srf-input text-center mono" /></td>
+            <td><input type="text" value="${o.remarks || ''}" onchange="updateOtherItemField(${idx}, 'remarks', this.value)" class="srf-input text-left" /></td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    function renderTargetMemoTable() {
+      const tbody = document.getElementById('targetMemoBody');
+      if (!tbody) return;
+      const hubId = document.getElementById('hubSelect')?.value || wbState.hubId || 'RIZAL1';
+      const preset = HUB_PRESETS[hubId] || HUB_PRESETS.RIZAL1;
+      const hubBadge = document.getElementById('targetActiveHubBadge');
+      if (hubBadge) hubBadge.textContent = `${preset.deptCode} • ${hubId}`;
+
+      const items = getActiveHubItems();
+      let sumMemo = 0, sumSold = 0, sumRemTgt = 0, sumSoh = 0, sumCtns = 0, sumPcs = 0;
+
+      tbody.innerHTML = items.map((it, idx) => {
+        const c = computeRowForecast(it);
+        sumMemo += c.memo;
+        sumSold += c.soldToDate;
+        sumRemTgt += c.remainingTarget;
+        sumSoh += c.soh;
+        sumCtns += c.finalCartons;
+        sumPcs += c.requestedUnits;
+
+        const opts = SKU_CATALOG.map(cat =>
+          `<option value="${cat.sku}" ${cat.sku === it.sku ? 'selected' : ''}>${cat.sku}</option>`
+        ).join('');
+        const customOpt = !SKU_CATALOG.some(cat => cat.sku === it.sku)
+          ? `<option value="${it.sku}" selected>${it.sku}</option>`
+          : '';
+
+        const stockRiskBadge = c.weeksCover < 1
+          ? `<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 font-extrabold text-[10px]">⚠️ ${c.weeksCover} wk left</span>`
+          : c.weeksCover < 2
+          ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-bold text-[10px]">⏳ ${c.weeksCover} wks</span>`
+          : `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">✓ ${c.weeksCover} wks</span>`;
+
+        return `
+          <tr class="${c.requestedUnits > 0 ? 'bg-orange-50/30' : ''}">
+            <td class="py-2 px-3 mono font-bold">
+              <select onchange="onSelectSrfSkuDropdown(${idx}, this.value)" class="w-28 px-2 py-1 border border-gray-300 rounded bg-white mono font-bold uppercase">
+                ${customOpt}${opts}
+              </select>
+            </td>
+            <td class="py-2 px-3"><input type="text" value="${it.name}" onchange="updateItemField(${idx}, 'name', this.value)" class="w-32 px-2 py-1 border border-gray-300 rounded font-semibold" /></td>
+            <td class="py-2 px-3 text-center"><input type="number" min="1" value="${c.packSize}" onchange="updateItemField(${idx}, 'unitsPerCarton', this.value)" class="w-14 px-1.5 py-1 border border-gray-300 bg-gray-50 rounded text-center mono font-bold" /></td>
+            <td class="py-2 px-3 text-center bg-amber-50/60"><input type="number" min="0" value="${c.memo}" onchange="updateItemField(${idx}, 'targetMemo', this.value)" class="w-16 px-1.5 py-1 border-2 border-amber-400 bg-white rounded text-center mono font-extrabold text-amber-950" /></td>
+            <td class="py-2 px-3 text-center bg-rose-50/60"><input type="number" min="0" value="${c.soldToDate}" onchange="updateItemField(${idx}, 'soldToDate', this.value)" title="Weekly / Cumulative Sales deducted from Target Memo" class="w-16 px-1.5 py-1 border-2 border-rose-400 bg-white rounded text-center mono font-extrabold text-rose-900" /></td>
+            <td class="py-2 px-3 text-center bg-indigo-50/60 mono font-black text-indigo-900">${c.remainingTarget}</td>
+            <td class="py-2 px-3 text-center bg-emerald-50/60"><input type="number" min="0" value="${c.soh}" onchange="updateDirectRemainingSoh(${idx}, this.value)" title="Remaining Inv from HybridTrack App" class="w-16 px-1.5 py-1 border-2 border-emerald-500 bg-white rounded text-center mono font-extrabold text-emerald-900" /></td>
+            <td class="py-2 px-3 text-center">
+              <div class="mono font-bold text-gray-800">${c.weeklyRate} pcs/wk</div>
+              <div class="mt-0.5">${stockRiskBadge}</div>
+            </td>
+            <td class="py-2 px-3 text-center bg-orange-50/80">
+              <div class="mono font-black text-sm ${c.requestedUnits > 0 ? 'text-[#D96B0E]' : 'text-gray-400'}">${c.requestedUnits} pcs</div>
+              <div class="mono text-[10px] font-bold text-gray-600">${c.finalCartons} carton(s)</div>
+            </td>
+            <td class="py-2 px-3 text-center"><button type="button" onclick="removeSkuRowFromWorkbook(${idx})" class="px-2 py-1 rounded bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white font-bold text-[10px]">✕</button></td>
+          </tr>
+        `;
+      }).join('');
+
+      const tfoot = document.getElementById('targetMemoFoot');
+      if (tfoot) {
+        tfoot.innerHTML = `
+          <tr>
+            <td colspan="3" class="py-2.5 px-3">TOTAL WEEKLY NEED SRF — ${hubId} (${preset.deptCode})</td>
+            <td class="py-2.5 px-3 text-center mono text-amber-900">${sumMemo}</td>
+            <td class="py-2.5 px-3 text-center mono text-rose-800">${sumSold}</td>
+            <td class="py-2.5 px-3 text-center mono text-indigo-900">${sumRemTgt}</td>
+            <td class="py-2.5 px-3 text-center mono text-emerald-800">${sumSoh}</td>
+            <td class="py-2.5 px-3 text-center mono text-gray-700">${(sumMemo / 4.33).toFixed(1)} pcs/wk</td>
+            <td class="py-2.5 px-3 text-center mono text-[#D96B0E]">${sumPcs} pcs (${sumCtns} ctn)</td>
+            <td></td>
+          </tr>
+        `;
+      }
+    }
+
+    function renderRemainingStocksTable() {
+      const tbody = document.getElementById('remainingStocksBody');
+      if (!tbody) return;
+      let sumW1 = 0, sumW2 = 0, sumW3 = 0, sumW4 = 0, sumSoh = 0, sumTr = 0;
+
+      tbody.innerHTML = (wbState.items || []).map((it, idx) => {
+        const w1 = Number(it.wh1 || 0), w2 = Number(it.wh2 || 0), w3 = Number(it.wh3 || 0), w4 = Number(it.wh4 || 0);
+        const soh = w1 + w2 + w3 + w4;
+        const tr = Number(it.incomingTransit || 0);
+        sumW1 += w1; sumW2 += w2; sumW3 += w3; sumW4 += w4; sumSoh += soh; sumTr += tr;
+
+        return `
+          <tr>
+            <td class="py-2 px-3 mono font-bold">${it.sku}</td>
+            <td class="py-2 px-3 font-semibold">${it.name}</td>
+            <td class="py-2 px-3 text-center"><input type="number" min="0" value="${w1}" onchange="updateItemField(${idx}, 'wh1', this.value)" class="w-16 px-2 py-1 border border-gray-300 rounded text-center mono font-bold" /></td>
+            <td class="py-2 px-3 text-center"><input type="number" min="0" value="${w2}" onchange="updateItemField(${idx}, 'wh2', this.value)" class="w-16 px-2 py-1 border border-gray-300 rounded text-center mono" /></td>
+            <td class="py-2 px-3 text-center"><input type="number" min="0" value="${w3}" onchange="updateItemField(${idx}, 'wh3', this.value)" class="w-16 px-2 py-1 border border-gray-300 rounded text-center mono" /></td>
+            <td class="py-2 px-3 text-center"><input type="number" min="0" value="${w4}" onchange="updateItemField(${idx}, 'wh4', this.value)" class="w-16 px-2 py-1 border border-gray-300 rounded text-center mono" /></td>
+            <td class="py-2 px-3 text-center mono font-black text-emerald-800">${soh}</td>
+            <td class="py-2 px-3 text-center"><input type="number" min="0" value="${tr}" onchange="updateItemField(${idx}, 'incomingTransit', this.value)" class="w-16 px-2 py-1 border border-purple-300 bg-purple-50 rounded text-center mono font-bold" /></td>
+          </tr>
+        `;
+      }).join('');
+
+      const tfoot = document.getElementById('remainingStocksFoot');
+      if (tfoot) {
+        tfoot.innerHTML = `
+          <tr>
+            <td colspan="2" class="py-2.5 px-3">TOTAL REMAINING HUB STOCKS (SOH)</td>
+            <td class="py-2.5 px-3 text-center mono">${sumW1}</td>
+            <td class="py-2.5 px-3 text-center mono">${sumW2}</td>
+            <td class="py-2.5 px-3 text-center mono">${sumW3}</td>
+            <td class="py-2.5 px-3 text-center mono">${sumW4}</td>
+            <td class="py-2.5 px-3 text-center mono text-emerald-800">${sumSoh}</td>
+            <td class="py-2.5 px-3 text-center mono text-purple-800">${sumTr}</td>
+          </tr>
+        `;
+      }
+    }
+
+    function syncFromHybridTrackLocalStorage() {
+      try {
+        const raw = localStorage.getItem('HYBRID_SOCIAL_SOLUTIONS_MULTI_HUB_V21');
+        if (!raw) return;
+        const mainApp = JSON.parse(raw);
+        const hubId = document.getElementById('hubSelect')?.value || wbState.hubId || 'RIZAL1';
+        const hub = mainApp?.hubs?.[hubId];
+        if (!hub) return;
+
+        const whList = hub.warehouses || [];
+        (wbState.items || []).forEach(it => {
+          const cleanCode = it.sku.replace(/[\[\]]/g, '').toUpperCase();
+          const matching = (hub.serials || []).filter(s =>
+            (s.status === 'IN_STOCK' || s.status === 'RECONDITIONED') &&
+            (s.sku.toUpperCase().includes(cleanCode) || it.name.toUpperCase().includes(s.sku.toUpperCase()))
+          );
+          const soldMatching = (hub.serials || []).filter(s =>
+            s.status === 'SOLD' &&
+            (s.sku.toUpperCase().includes(cleanCode) || it.name.toUpperCase().includes(s.sku.toUpperCase()))
+          );
+          it.soldToDate = soldMatching.length;
+          it.wh1 = whList[0] ? matching.filter(s => s.warehouse === whList[0]).length : matching.length;
+          it.wh2 = whList[1] ? matching.filter(s => s.warehouse === whList[1]).length : 0;
+          it.wh3 = whList[2] ? matching.filter(s => s.warehouse === whList[2]).length : 0;
+          it.wh4 = whList[3] ? matching.filter(s => s.warehouse === whList[3]).length : 0;
+        });
+        saveWorkbookState();
+        recomputeAllSheets();
+      } catch (e) {}
+    }
+
+    function exportSrfCsv() {
+      const docNo = getSrfDocNo();
+      const rows = [['SRF NO', 'SKU CODE', 'PRODUCT NAME', 'UNITS PER CARTON', 'ORDER CARTONS', 'REQUESTED UNITS', 'REMARKS']];
+      (wbState.items || []).forEach(it => {
+        const c = computeRowForecast(it);
+        rows.push([docNo, it.sku, it.name, c.packSize, c.finalCartons, c.requestedUnits, `${c.finalCartons} Carton(s) x ${c.packSize} pcs = ${c.requestedUnits} pcs`]);
+      });
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${docNo}.csv`;
+      a.click();
+    }
+
+    function loadWorkbookState() {
+      try {
+        const saved = localStorage.getItem(WORKBOOK_STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && Array.isArray(parsed.items)) wbState = parsed;
+        }
+      } catch (e) {}
+      if (!wbState.hubItemsMap) wbState.hubItemsMap = {};
+      if (!Array.isArray(wbState.srfLogs)) wbState.srfLogs = [];
+      getActiveHubItems();
+
+      const yInp = document.getElementById('srfYearInput');
+      if (yInp && !yInp.value) {
+        yInp.value = String(new Date().getFullYear());
+      }
+
+      const dInp = document.getElementById('dateRequestedInput');
+      if (dInp && !dInp.value) {
+        dInp.value = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+      }
+      applyHubPresetToInputs(wbState.hubId || 'RIZAL1');
+      suggestNextAvailableSeriesForHub(wbState.hubId || 'RIZAL1');
+    }
+
+    function onHubChange() {
+      wbState.hubId = document.getElementById('hubSelect')?.value || 'RIZAL1';
+      getActiveHubItems();
+      applyHubPresetToInputs(wbState.hubId);
+      suggestNextAvailableSeriesForHub(wbState.hubId);
+      saveWorkbookState();
+      recomputeAllSheets();
+    }
+
+    function setShipmentMode(mode) {
+      wbState.shipmentMode = mode;
+      document.getElementById('shipLandChk').checked = mode === 'LAND';
+      document.getElementById('shipSeaChk').checked = mode === 'SEA';
+      document.getElementById('shipAirChk').checked = mode === 'AIR';
+      saveWorkbookState();
+    }
+
+    function switchWorkbookTab(tabId) {
+      wbState.activeTab = tabId;
+      ['srf', 'target', 'stock', 'log'].forEach(t => {
+        document.getElementById(`sheet-${t}`)?.classList.toggle('hidden', t !== tabId);
+        document.getElementById(`tabBtn-${t}`)?.classList.toggle('active', t === tabId);
+      });
+      recomputeAllSheets();
+      if (tabId === 'log') renderSrfLogTab();
+    }
+
+    function suggestNextAvailableSeriesForHub(hubId) {
+      const yearStr = (document.getElementById('srfYearInput')?.value || String(new Date().getFullYear())).trim();
+      const hubLogs = (wbState.srfLogs || []).filter(l => l.hubId === hubId && String(l.year) === yearStr);
+      if (hubLogs.length === 0) return;
+      let maxNum = 0;
+      hubLogs.forEach(l => {
+        const n = parseInt(String(l.series || '').replace(/\D/g, ''), 10);
+        if (!isNaN(n) && n > maxNum) maxNum = n;
+      });
+      if (maxNum > 0) {
+        const sInp = document.getElementById('srfSeriesInput');
+        if (sInp) sInp.value = String(maxNum + 1).padStart(3, '0');
+      }
+    }
+
+    function checkDuplicateSrfStatus() {
+      const docNo = getSrfDocNo();
+      const alertEl = document.getElementById('srfDuplicateAlert');
+      const sInp = document.getElementById('srfSeriesInput');
+      if (!alertEl) return false;
+      const existing = (wbState.srfLogs || []).find(l => l.docNo === docNo);
+      if (existing) {
+        alertEl.className = 'mt-1 text-[10.5px] font-extrabold text-rose-700';
+        alertEl.textContent = `⚠️ DUPLICATE WARNING: ${docNo} already logged on ${existing.loggedAt}!`;
+        sInp?.classList.add('border-rose-500', 'bg-rose-50', 'text-rose-800');
+        return true;
+      } else {
+        alertEl.className = 'mt-1 text-[10.5px] font-bold text-emerald-700';
+        alertEl.textContent = `✓ Unique Series # (${docNo})`;
+        sInp?.classList.remove('border-rose-500', 'bg-rose-50', 'text-rose-800');
+        return false;
+      }
+    }
+
+    function recordCurrentSrfToLog(advanceNextSeries = true) {
+      const docNo = getSrfDocNo();
+      const hubId = document.getElementById('hubSelect')?.value || 'RIZAL1';
+      const yearStr = (document.getElementById('srfYearInput')?.value || String(new Date().getFullYear())).trim();
+      const seriesStr = (document.getElementById('srfSeriesInput')?.value || '054').trim().toUpperCase();
+      const issuingWh = (document.getElementById('issuingWhCodeInput')?.value || 'WH-EAS').trim().toUpperCase();
+      const preparedBy = (document.getElementById('sigPreparedByInput')?.value || 'VERNELL GOBRES').trim();
+
+      const itemLines = [];
+      let totalCartons = 0;
+      let totalUnits = 0;
+      wbState.items.forEach(it => {
+        const c = computeRowForecast(it);
+        if (c.requestedUnits > 0) {
+          totalCartons += c.finalCartons;
+          totalUnits += c.requestedUnits;
+          itemLines.push({
+            sku: it.sku,
+            name: it.name,
+            unitsPerCarton: c.packSize,
+            cartons: c.finalCartons,
+            units: c.requestedUnits,
+            soh: c.soh,
+            memo: c.memo
+          });
+        }
+      });
+
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      const monthKey = `${yearStr}-${pad(now.getMonth() + 1)}`;
+      const loggedAt = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+
+      const entry = {
+        id: 'SRF-LOG-' + Date.now(),
+        docNo,
+        hubId,
+        year: yearStr,
+        monthNum: pad(now.getMonth() + 1),
+        monthKey,
+        series: seriesStr,
+        issuingWh,
+        preparedBy,
+        loggedAt,
+        totalCartons,
+        totalUnits,
+        items: itemLines,
+        itemsSnapshot: JSON.parse(JSON.stringify(wbState.items)),
+        otherItemsSnapshot: JSON.parse(JSON.stringify(wbState.otherItems || [])),
+        formSnapshot: {
+          issuingWh,
+          dateRequested: document.getElementById('dateRequestedInput')?.value || '',
+          headerRemarks: document.getElementById('headerRemarksInput')?.value || '',
+          addressee: document.getElementById('addresseeInput')?.value || '',
+          contactNumber: document.getElementById('contactNumberInput')?.value || '',
+          emailAddress: document.getElementById('emailAddressInput')?.value || '',
+          expDeliveryDate: document.getElementById('expDeliveryDateInput')?.value || '',
+          shipmentMode: wbState.shipmentMode || 'LAND',
+          deliveryAddress: document.getElementById('deliveryAddressInput')?.value || '',
+          deliveryCity: document.getElementById('deliveryCityInput')?.value || '',
+          deliveryState: document.getElementById('deliveryStateInput')?.value || '',
+          deliveryPcode: document.getElementById('deliveryPcodeInput')?.value || '',
+          sigPreparedBy: document.getElementById('sigPreparedByInput')?.value || '',
+          sigReviewedBy: document.getElementById('sigReviewedByInput')?.value || '',
+          sigApprovedBy: document.getElementById('sigApprovedByInput')?.value || ''
+        }
+      };
+
+      const dupIdx = (wbState.srfLogs || []).findIndex(l => l.docNo === docNo);
+      if (dupIdx >= 0) {
+        wbState.srfLogs[dupIdx] = entry;
+      } else {
+        wbState.srfLogs.unshift(entry);
+      }
+
+      if (advanceNextSeries) {
+        const num = parseInt(seriesStr.replace(/\D/g, ''), 10);
+        if (!isNaN(num)) {
+          const nextSer = String(num + 1).padStart(Math.max(3, seriesStr.length), '0');
+          const sInp = document.getElementById('srfSeriesInput');
+          if (sInp) sInp.value = nextSer;
+        }
+      }
+
+      saveWorkbookState();
+      recomputeAllSheets();
+      renderSrfLogTab();
+    }
+
+    function loadLoggedSrfIntoForm(logId) {
+      const rec = (wbState.srfLogs || []).find(l => l.id === logId);
+      if (!rec) return;
+      wbState.hubId = rec.hubId || wbState.hubId || 'RIZAL1';
+      if (document.getElementById('hubSelect')) document.getElementById('hubSelect').value = wbState.hubId;
+      applyHubPresetToInputs(wbState.hubId);
+
+      if (document.getElementById('srfYearInput')) document.getElementById('srfYearInput').value = rec.year;
+      if (document.getElementById('srfSeriesInput')) document.getElementById('srfSeriesInput').value = rec.series;
+      if (document.getElementById('issuingWhCodeInput')) document.getElementById('issuingWhCodeInput').value = rec.issuingWh || 'WH-EAS';
+
+      if (rec.formSnapshot) {
+        const fs = rec.formSnapshot;
+        if (document.getElementById('dateRequestedInput') && fs.dateRequested) document.getElementById('dateRequestedInput').value = fs.dateRequested;
+        if (document.getElementById('headerRemarksInput')) document.getElementById('headerRemarksInput').value = fs.headerRemarks || '';
+        if (document.getElementById('addresseeInput') && fs.addressee) document.getElementById('addresseeInput').value = fs.addressee;
+        if (document.getElementById('contactNumberInput') && fs.contactNumber) document.getElementById('contactNumberInput').value = fs.contactNumber;
+        if (document.getElementById('emailAddressInput') && fs.emailAddress) document.getElementById('emailAddressInput').value = fs.emailAddress;
+        if (document.getElementById('expDeliveryDateInput')) document.getElementById('expDeliveryDateInput').value = fs.expDeliveryDate || '';
+        if (fs.shipmentMode) setShipmentMode(fs.shipmentMode);
+        if (document.getElementById('deliveryAddressInput') && fs.deliveryAddress) document.getElementById('deliveryAddressInput').value = fs.deliveryAddress;
+        if (document.getElementById('deliveryCityInput') && fs.deliveryCity) document.getElementById('deliveryCityInput').value = fs.deliveryCity;
+        if (document.getElementById('deliveryStateInput') && fs.deliveryState) document.getElementById('deliveryStateInput').value = fs.deliveryState;
+        if (document.getElementById('deliveryPcodeInput') && fs.deliveryPcode) document.getElementById('deliveryPcodeInput').value = fs.deliveryPcode;
+        if (document.getElementById('sigPreparedByInput') && fs.sigPreparedBy) document.getElementById('sigPreparedByInput').value = fs.sigPreparedBy;
+        if (document.getElementById('sigReviewedByInput') && fs.sigReviewedBy) document.getElementById('sigReviewedByInput').value = fs.sigReviewedBy;
+        if (document.getElementById('sigApprovedByInput') && fs.sigApprovedBy) document.getElementById('sigApprovedByInput').value = fs.sigApprovedBy;
+      }
+
+      if (Array.isArray(rec.itemsSnapshot) && rec.itemsSnapshot.length > 0) {
+        wbState.items = JSON.parse(JSON.stringify(rec.itemsSnapshot));
+      } else if (Array.isArray(rec.items) && rec.items.length > 0) {
+        wbState.items = rec.items.map(x => ({
+          sku: x.sku,
+          name: x.name,
+          unitsPerCarton: x.unitsPerCarton || 5,
+          targetMemo: x.memo || x.units || 5,
+          wh1: x.soh || 0,
+          wh2: 0,
+          wh3: 0,
+          wh4: 0,
+          incomingTransit: 0,
+          approvedUnits: '',
+          issuedUnits: ''
+        }));
+      }
+
+      if (Array.isArray(rec.otherItemsSnapshot)) {
+        wbState.otherItems = JSON.parse(JSON.stringify(rec.otherItemsSnapshot));
+      }
+
+      saveWorkbookState();
+      switchWorkbookTab('srf');
+    }
+
+    function deleteLoggedSrf(logId) {
+      wbState.srfLogs = (wbState.srfLogs || []).filter(l => l.id !== logId);
+      saveWorkbookState();
+      recomputeAllSheets();
+      renderSrfLogTab();
+    }
+
+    function renderSrfLogTab() {
+      const logs = wbState.srfLogs || [];
+      const now = new Date();
+      const curYear = String(now.getFullYear());
+      const curMonth = String(now.getMonth() + 1).padStart(2, '0');
+      const activeHub = document.getElementById('hubSelect')?.value || 'RIZAL1';
+
+      const thisYearLogs = logs.filter(l => String(l.year) === curYear);
+      const thisMonthLogs = thisYearLogs.filter(l => String(l.monthNum) === curMonth);
+      const yearUnits = thisYearLogs.reduce((a, b) => a + Number(b.totalUnits || 0), 0);
+      const hubYearLogs = thisYearLogs.filter(l => l.hubId === activeHub);
+      const lastHubDoc = hubYearLogs[0]?.docNo || 'None yet';
+
+      if (document.getElementById('kpiSrfThisMonth')) document.getElementById('kpiSrfThisMonth').textContent = String(thisMonthLogs.length);
+      if (document.getElementById('kpiSrfMonthSub')) document.getElementById('kpiSrfMonthSub').textContent = `${now.toLocaleString('en-US', { month: 'long' })} ${curYear}`;
+      if (document.getElementById('kpiSrfThisYear')) document.getElementById('kpiSrfThisYear').textContent = String(thisYearLogs.length);
+      if (document.getElementById('kpiSrfYearSub')) document.getElementById('kpiSrfYearSub').textContent = `Calendar Year ${curYear}`;
+      if (document.getElementById('kpiSrfYearUnits')) document.getElementById('kpiSrfYearUnits').textContent = `${yearUnits} pcs`;
+      if (document.getElementById('kpiSrfNextSeries')) document.getElementById('kpiSrfNextSeries').textContent = lastHubDoc;
+
+      const fHub = document.getElementById('logHubFilter')?.value || 'ALL';
+      const fMonth = document.getElementById('logMonthFilter')?.value || 'ALL';
+      const filtered = logs.filter(l => {
+        if (fHub !== 'ALL' && l.hubId !== fHub) return false;
+        if (fMonth !== 'ALL' && String(l.monthNum) !== fMonth) return false;
+        return true;
+      });
+
+      const tbody = document.getElementById('srfTransactionLogBody');
+      if (!tbody) return;
+      tbody.innerHTML = filtered.length === 0
+        ? `<tr><td colspan="8" class="py-8 text-center text-gray-400">Wala pang naka-log na SRF sa filter na ito. Pindutin ang <strong>"✓ Save to SRF Log &amp; Advance Series #"</strong> o mag-download/print ng SRF-1.</td></tr>`
+        : filtered.map(l => {
+          const itemsSummary = (l.items || []).map(x => `<span class="inline-block px-1.5 py-0.5 rounded bg-orange-50 border border-orange-200 mono text-[10px] mr-1 mb-0.5"><strong>${x.sku}</strong>: ${x.cartons} ctn (${x.units} pcs)</span>`).join('') || '<span class="text-gray-400">0 units</span>';
+          return `
+            <tr>
+              <td class="py-2 px-3 mono text-[11px] text-gray-600">${l.loggedAt}</td>
+              <td class="py-2 px-3 mono font-extrabold text-[#0070C0]">${l.docNo}</td>
+              <td class="py-2 px-3 font-bold">${l.hubId} <span class="text-gray-400">→</span> ${l.issuingWh || 'WH-EAS'}</td>
+              <td class="py-2 px-3">${itemsSummary}</td>
+              <td class="py-2 px-3 text-center mono font-extrabold">${l.totalCartons} ctn</td>
+              <td class="py-2 px-3 text-center mono font-extrabold text-emerald-700">${l.totalUnits} pcs</td>
+              <td class="py-2 px-3 text-[11px] font-semibold">${l.preparedBy}</td>
+              <td class="py-2 px-3 text-right whitespace-nowrap space-x-1">
+                <button type="button" onclick="loadLoggedSrfIntoForm('${l.id}')" class="px-2.5 py-1 rounded bg-[#18222F] hover:bg-[#F58220] text-white font-bold text-[10.5px]">Load SRF</button>
+                <button type="button" onclick="deleteLoggedSrf('${l.id}')" class="px-2 py-1 rounded bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white font-bold text-[10.5px]">✕</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+    }
+
+    function exportSrfLogCsv() {
+      const logs = wbState.srfLogs || [];
+      const rows = [['LOGGED AT', 'SRF NO', 'HUB', 'ISSUING WH', 'TOTAL CARTONS', 'TOTAL UNITS', 'ITEMS BREAKDOWN', 'PREPARED BY']];
+      logs.forEach(l => {
+        const summary = (l.items || []).map(x => `${x.sku} (${x.cartons} ctn = ${x.units} pcs)`).join('; ');
+        rows.push([l.loggedAt, l.docNo, l.hubId, l.issuingWh, l.totalCartons, l.totalUnits, summary, l.preparedBy]);
+      });
+      const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `HybridTrack_SRF_Transaction_Log_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+    }
+
+    function recomputeAllSheets() {
+      const docNo = getSrfDocNo();
+      const srfDisp = document.getElementById('srfNumberDisplay');
+      if (srfDisp) srfDisp.textContent = docNo;
+
+      checkDuplicateSrfStatus();
+      renderSrfTable();
+      renderTargetMemoTable();
+      renderRemainingStocksTable();
+
+      let totMemo = 0;
+      let totSoh = 0;
+      let totReqUnits = 0;
+      (wbState.items || []).forEach(it => {
+        const c = computeRowForecast(it);
+        totMemo += c.memo;
+        totSoh += c.soh;
+        totReqUnits += c.requestedUnits;
+      });
+
+      const bSrf = document.getElementById('badgeSrfUnits');
+      if (bSrf) bSrf.textContent = `${totReqUnits} units`;
+      const bTar = document.getElementById('badgeTargetTotal');
+      if (bTar) bTar.textContent = `${totMemo} units`;
+      const bStk = document.getElementById('badgeStockTotal');
+      if (bStk) bStk.textContent = `${totSoh} SOH`;
+      const bLog = document.getElementById('badgeSrfLogCount');
+      if (bLog) bLog.textContent = `${(wbState.srfLogs || []).length} SRFs`;
+    }
+
+    function buildHybridLogoPngDataUri() {
+      try {
+        const c = document.createElement('canvas');
+        c.width = 340;
+        c.height = 152;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, c.width, c.height);
+
+        const cx = 170;
+        // Orange left pillar + upper crossbar step (centered at cx=170)
+        ctx.fillStyle = '#F58220';
+        ctx.fillRect(cx - 36, 8, 22, 82);
+        ctx.fillRect(cx - 14, 36, 14, 14);
+
+        // Dark gray right pillar + lower crossbar step
+        ctx.fillStyle = '#636466';
+        ctx.fillRect(cx + 14, 8, 22, 82);
+        ctx.fillRect(cx, 48, 14, 14);
+
+        // HYBRID text
+        ctx.fillStyle = '#7A7B7D';
+        ctx.font = 'bold 17px Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('H Y B R I D', cx, 114);
+
+        // SOCIAL SOLUTIONS text
+        ctx.fillStyle = '#9A9B9D';
+        ctx.font = 'bold 8.5px Arial, sans-serif';
+        ctx.fillText('S O C I A L   S O L U T I O N S', cx, 130);
+
+        return c.toDataURL('image/png');
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function buildFormattedSrfExportHtml(forExcel = false) {
+      const docNo = getSrfDocNo();
+      const deptCode = document.getElementById('reqDeptCodeText')?.textContent || 'RIZ1TER';
+      const issuingWh = (document.getElementById('issuingWhCodeInput')?.value || 'WH-EAS').toUpperCase();
+      const dateReq = document.getElementById('dateRequestedInput')?.value || '';
+      const headerRemarks = document.getElementById('headerRemarksInput')?.value || '';
+      const addressee = (document.getElementById('addresseeInput')?.value || '').toUpperCase();
+      const contactNo = document.getElementById('contactNumberInput')?.value || '';
+      const emailAddr = document.getElementById('emailAddressInput')?.value || '';
+      const expDate = document.getElementById('expDeliveryDateInput')?.value || '';
+      const delivAddr = (document.getElementById('deliveryAddressInput')?.value || '').toUpperCase();
+      const city = (document.getElementById('deliveryCityInput')?.value || '').toUpperCase();
+      const state = (document.getElementById('deliveryStateInput')?.value || '').toUpperCase();
+      const pcode = document.getElementById('deliveryPcodeInput')?.value || '';
+      const sigPrep = (document.getElementById('sigPreparedByInput')?.value || '').toUpperCase();
+      const sigRev = (document.getElementById('sigReviewedByInput')?.value || '').toUpperCase();
+      const sigApp = (document.getElementById('sigApprovedByInput')?.value || '').toUpperCase();
+      const dtRec = document.getElementById('issuanceDateReceived')?.value || '';
+      const dtApp = document.getElementById('issuanceDateApproved')?.value || '';
+      const dtRel = document.getElementById('issuanceDateReleased')?.value || '';
+      const mode = wbState.shipmentMode || 'LAND';
+
+      const minRows = Math.max(10, (wbState.items || []).length);
+      let itemRowsHtml = '';
+      for (let i = 0; i < minRows; i++) {
+        const it = wbState.items[i];
+        if (it) {
+          const c = computeRowForecast(it);
+          const autoRemark = c.requestedUnits > 0
+            ? `${c.finalCartons} Carton(s) × ${c.packSize} pcs/ctn = ${c.requestedUnits} pcs (Memo: ${c.memo} | SOH: ${c.soh})`
+            : `0 Carton (SOH: ${c.soh} sufficient for Memo: ${c.memo})`;
+          itemRowsHtml += `
+            <tr>
+              <td class="bg-cream center bold mono">${it.sku}</td>
+              <td class="bg-cream center bold">${it.name}</td>
+              <td class="center bold mono" style="font-size:12px;">${c.requestedUnits || ''}</td>
+              <td class="bg-mint center bold mono">${it.approvedUnits || ''}</td>
+              <td class="center bold mono">${it.issuedUnits || ''}</td>
+              <td style="font-size:10px;color:#333;">${autoRemark}</td>
+            </tr>
+          `;
+        } else {
+          itemRowsHtml += `
+            <tr>
+              <td class="bg-cream" style="height:20px;">&nbsp;</td>
+              <td class="bg-cream">&nbsp;</td>
+              <td>&nbsp;</td>
+              <td class="bg-mint">&nbsp;</td>
+              <td>&nbsp;</td>
+              <td>&nbsp;</td>
+            </tr>
+          `;
+        }
+      }
+
+      const otherRowsHtml = (wbState.otherItems || []).map(o => `
+        <tr>
+          <td colspan="2" class="bg-cream" style="height:20px;">${o.desc || '&nbsp;'}</td>
+          <td class="center mono">${o.req || '&nbsp;'}</td>
+          <td class="bg-mint center mono">${o.app || '&nbsp;'}</td>
+          <td class="center mono">${o.iss || '&nbsp;'}</td>
+          <td>${o.remarks || '&nbsp;'}</td>
+        </tr>
+      `).join('');
+
+      const logoPng = forExcel ? buildHybridLogoPngDataUri() : '';
+      const brandHeaderRowsHtml = (forExcel && logoPng)
+        ? `
+          <tr style="height:82px;">
+            <td colspan="2" style="border:none;">&nbsp;</td>
+            <td colspan="2" align="center" style="border:none;text-align:center;vertical-align:middle;padding:4px 0 0 0;">
+              <img src="file:///C:/hybrid_logo.png" width="170" height="76" alt="HYBRID SOCIAL SOLUTIONS" />
+            </td>
+            <td colspan="2" style="border:none;">&nbsp;</td>
+          </tr>
+          <tr style="height:26px;">
+            <td colspan="6" style="border:none;text-align:center;font-size:15px;font-weight:900;color:#000000;padding:2px 0 6px 0;vertical-align:middle;">STOCK REQUEST FORM</td>
+          </tr>
+        `
+        : `
+          <tr style="height:30px;">
+            <td colspan="6" style="border:none;text-align:center;vertical-align:bottom;padding:2px 0 0 0;font-family:'Arial Black',Impact,Arial,sans-serif;font-size:22px;font-weight:900;line-height:22px;letter-spacing:-1px;">
+              <span style="color:#F58220;">&#9612;&#9604;</span><span style="color:#636466;">&#9604;&#9616;</span>
+            </td>
+          </tr>
+          <tr style="height:15px;">
+            <td colspan="6" style="border:none;text-align:center;font-size:11px;font-weight:900;letter-spacing:3px;color:#636466;padding:0;vertical-align:middle;">HYBRID</td>
+          </tr>
+          <tr style="height:13px;">
+            <td colspan="6" style="border:none;text-align:center;font-size:7.5px;font-weight:700;letter-spacing:1.5px;color:#555555;padding:0;vertical-align:middle;">SOCIAL SOLUTIONS INC.</td>
+          </tr>
+          <tr style="height:28px;">
+            <td colspan="6" style="border:none;text-align:center;font-size:15px;font-weight:900;color:#000000;padding:3px 0 5px 0;vertical-align:middle;">STOCK REQUEST FORM</td>
+          </tr>
+        `;
+
+      return `
+        <table class="srf-tbl" style="width:790px;table-layout:fixed;border-collapse:collapse;">
+          <colgroup>
+            <col style="width:135px;" />
+            <col style="width:165px;" />
+            <col style="width:85px;" />
+            <col style="width:85px;" />
+            <col style="width:85px;" />
+            <col style="width:235px;" />
+          </colgroup>
+          ${brandHeaderRowsHtml}
+          <tr>
+            <th colspan="2" style="text-align:center;">REQUESTING DEPT./WAREHOUSE</th>
+            <th colspan="2" style="text-align:center;">ISSUING WAREHOUSE CODE</th>
+            <th style="text-align:left;">SRF NO.:</th>
+            <td style="font-weight:800;color:#0070C0;font-family:'Courier New',monospace;">${docNo}</td>
+          </tr>
+          <tr>
+            <td colspan="2" rowspan="2" style="text-align:center;font-weight:900;font-size:13px;">WH-<span style="color:#DC2626;">${deptCode}</span></td>
+            <td colspan="2" rowspan="2" style="text-align:center;font-weight:900;font-size:13px;color:#0070C0;">${issuingWh}</td>
+            <th style="text-align:left;">DATE REQUESTED:</th>
+            <td style="font-weight:700;color:#0070C0;">${dateReq}</td>
+          </tr>
+          <tr>
+            <th style="text-align:left;">REMARKS:</th>
+            <td>${headerRemarks}</td>
+          </tr>
+          <tr>
+            <th colspan="6" class="bg-headgray" style="text-align:center;">DELIVERY INFORMATION DETAILS</th>
+          </tr>
+          <tr>
+            <th style="text-align:right;">ADDRESSEE:</th>
+            <td class="bg-cream bold" style="color:#385723;">${addressee}</td>
+            <th colspan="2" style="text-align:left;">MODE OF SHIPMENT:</th>
+            <td colspan="2" class="bold">
+              ${mode === 'LAND' ? '[X]' : '[ ]'} LAND &nbsp;&nbsp;
+              ${mode === 'SEA' ? '[X]' : '[ ]'} SEA &nbsp;&nbsp;
+              ${mode === 'AIR' ? '[X]' : '[ ]'} AIR
+            </td>
+          </tr>
+          <tr>
+            <th style="text-align:right;">CONTACT NUMBER:</th>
+            <td class="bg-cream bold mono" style="text-align:left;">${contactNo}</td>
+            <th colspan="4" style="text-align:left;">DELIVERY ADDRESS:</th>
+          </tr>
+          <tr>
+            <th style="text-align:right;">EMAIL ADDRESS:</th>
+            <td style="color:#0563C1;text-decoration:underline;font-size:10px;word-break:break-all;">${emailAddr}</td>
+            <td colspan="4" class="bg-cream center bold">${delivAddr}</td>
+          </tr>
+          <tr>
+            <th style="text-align:right;">EXP. DELIVERY DATE:</th>
+            <td class="mono bold center">${expDate}</td>
+            <td colspan="4" style="padding:4px 6px;font-weight:bold;">
+              City: <span class="bg-cream" style="padding:1px 8px;">${city}</span> &nbsp;&nbsp;
+              State: <span class="bg-cream" style="padding:1px 8px;">${state}</span> &nbsp;&nbsp;
+              P.Code: <span class="bg-cream mono" style="padding:1px 8px;">${pcode}</span>
+            </td>
+          </tr>
+          <tr>
+            <th colspan="6" class="bg-headgray" style="text-align:center;">ITEM DETAILS</th>
+          </tr>
+          <tr class="bg-subgray">
+            <th rowspan="2" style="text-align:center;">SKU CODE</th>
+            <th rowspan="2" style="text-align:center;">PRODUCT NAME</th>
+            <th colspan="3" style="text-align:center;">NO. OF UNITS</th>
+            <th rowspan="2" style="text-align:center;">REMARKS</th>
+          </tr>
+          <tr class="bg-subgray" style="font-size:9.5px;">
+            <th style="text-align:center;">REQUESTED</th>
+            <th style="text-align:center;">APPROVED</th>
+            <th style="text-align:center;">ISSUED</th>
+          </tr>
+          ${itemRowsHtml}
+          <tr>
+            <th colspan="6" class="bg-headgray" style="text-align:center;">OTHER ITEMS</th>
+          </tr>
+          <tr class="bg-subgray">
+            <th colspan="2" rowspan="2" style="text-align:center;">DESCRIPTION</th>
+            <th colspan="3" style="text-align:center;">NO. OF UNITS</th>
+            <th rowspan="2" style="text-align:center;">ISSUING WAREHOUSE'S REMARKS</th>
+          </tr>
+          <tr class="bg-subgray" style="font-size:9.5px;">
+            <th style="text-align:center;">REQUESTED</th>
+            <th style="text-align:center;">APPROVED</th>
+            <th style="text-align:center;">ISSUED</th>
+          </tr>
+          ${otherRowsHtml}
+          <tr>
+            <th colspan="6" class="bg-srf-orange" style="text-align:center;">STOCK REQUEST APPROVALS</th>
+          </tr>
+          <tr style="height:24px;">
+            <td colspan="2" valign="top" style="border-bottom:none;vertical-align:top;text-align:left;padding:5px 6px 0 6px;font-weight:800;font-size:10.5px;">PREPARED BY:</td>
+            <td colspan="3" valign="top" style="border-bottom:none;vertical-align:top;text-align:left;padding:5px 6px 0 6px;font-weight:800;font-size:10.5px;">REVIEWED &amp; APPROVED:</td>
+            <td colspan="1" valign="top" style="border-bottom:none;vertical-align:top;text-align:left;padding:5px 6px 0 6px;font-weight:800;font-size:10.5px;">APPROVED BY:</td>
+          </tr>
+          <tr style="height:36px;">
+            <td colspan="2" style="border-top:none;border-bottom:none;">&nbsp;</td>
+            <td colspan="3" style="border-top:none;border-bottom:none;">&nbsp;</td>
+            <td colspan="1" style="border-top:none;border-bottom:none;">&nbsp;</td>
+          </tr>
+          <tr style="height:20px;">
+            <td colspan="2" style="border-top:none;border-bottom:1px solid #000000;text-align:center;font-weight:900;font-size:11px;vertical-align:bottom;padding:0 6px 2px 6px;">${sigPrep}</td>
+            <td colspan="3" style="border-top:none;border-bottom:1px solid #000000;text-align:center;font-weight:900;font-size:11px;vertical-align:bottom;padding:0 6px 2px 6px;">${sigRev}</td>
+            <td colspan="1" style="border-top:none;border-bottom:1px solid #000000;text-align:center;font-weight:900;font-size:11px;vertical-align:bottom;padding:0 6px 2px 6px;">${sigApp}</td>
+          </tr>
+          <tr style="height:18px;">
+            <td colspan="2" style="border-top:1px solid #000000;border-bottom:none;text-align:center;font-size:9.5px;font-weight:700;vertical-align:middle;padding:2px 6px 0 6px;">Signature over Printed Name/Date</td>
+            <td colspan="3" style="border-top:1px solid #000000;border-bottom:none;text-align:center;font-size:9.5px;font-weight:700;vertical-align:middle;padding:2px 6px 0 6px;">Signature over Printed Name/Date</td>
+            <td colspan="1" style="border-top:1px solid #000000;border-bottom:none;text-align:center;font-size:9.5px;font-weight:700;vertical-align:middle;padding:2px 6px 0 6px;">Signature over Printed Name/Date</td>
+          </tr>
+          <tr style="height:28px;">
+            <td colspan="2" valign="top" style="border-top:none;text-align:center;font-size:8.5px;font-weight:800;line-height:1.2;vertical-align:top;padding:1px 6px 4px 6px;">REQUESTING DEPARTMENT STAFF-IN-CHARGE / LOGTECH</td>
+            <td colspan="3" valign="top" style="border-top:none;text-align:center;font-size:8.5px;font-weight:800;line-height:1.2;vertical-align:top;padding:1px 6px 4px 6px;">REQUESTING HUB MANAGER</td>
+            <td colspan="1" valign="top" style="border-top:none;text-align:center;font-size:8.5px;font-weight:800;line-height:1.2;vertical-align:top;padding:1px 6px 4px 6px;">REQUESTING DEPARTMENT HEAD / REGIONAL DIRECTOR</td>
+          </tr>
+          <tr>
+            <th colspan="6" class="bg-srf-orange" style="text-align:center;">ISSUANCE APPROVALS</th>
+          </tr>
+          <tr>
+            <td colspan="2" rowspan="3" valign="top" style="vertical-align:top;text-align:left;padding:6px;height:84px;">
+              <div style="font-weight:800;font-size:10.5px;text-align:left;">RECEIVED &amp; APPROVED BY:</div>
+              <br/><br/>
+              <div style="text-align:center;font-size:9.5px;font-weight:700;border-top:1px solid #000000;padding-top:2px;">Signature over Printed Name</div>
+              <div style="text-align:center;font-size:10px;font-weight:800;margin-top:2px;">ISSUING WAREHOUSE HEAD</div>
+            </td>
+            <th colspan="3" style="text-align:center;font-size:10.5px;height:28px;vertical-align:middle;">DATE RECEIVED:</th>
+            <td colspan="1" class="mono bold" style="height:28px;vertical-align:middle;">${dtRec}</td>
+          </tr>
+          <tr>
+            <th colspan="3" style="text-align:center;font-size:10.5px;height:28px;vertical-align:middle;">DATE APPROVED:</th>
+            <td colspan="1" class="mono bold" style="height:28px;vertical-align:middle;">${dtApp}</td>
+          </tr>
+          <tr>
+            <th colspan="3" style="text-align:center;font-size:10.5px;height:28px;vertical-align:middle;">DATE RELEASED:</th>
+            <td colspan="1" class="mono bold" style="height:28px;vertical-align:middle;">${dtRel}</td>
+          </tr>
+          <tr>
+            <td colspan="3" style="border:none;font-size:10px;font-weight:700;height:22px;padding-top:6px;text-align:left;vertical-align:middle;">FRM-SRF-005</td>
+            <td colspan="3" style="border:none;font-size:10px;font-weight:700;height:22px;padding-top:6px;text-align:right;vertical-align:middle;">Rev5 Iss6 04-Dec-2021</td>
+          </tr>
+        </table>
+      `;
+    }
+
+    function exportSrfExcel() {
+      recordCurrentSrfToLog(false);
+      const docNo = getSrfDocNo();
+      const bodyHtml = buildFormattedSrfExportHtml(true);
+      const logoDataUri = buildHybridLogoPngDataUri();
+      const base64Png = logoDataUri.split(',')[1] || '';
+
+      const htmlDoc = `<!DOCTYPE html>
+<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+  <style>
+    body { font-family: Arial, sans-serif; font-size: 11px; color: #000; }
+    .srf-tbl { width: 100%; border-collapse: collapse; }
+    .srf-tbl th, .srf-tbl td { border: 1.5px solid #000000; padding: 4px 6px; font-size: 11px; }
+    .bg-cream { background-color: #FFF2CC; }
+    .bg-mint { background-color: #E2EFDA; }
+    .bg-headgray { background-color: #A6A6A6; color: #000000; font-weight: bold; }
+    .bg-subgray { background-color: #BFBFBF; color: #000000; font-weight: bold; }
+    .bg-srf-orange { background-color: #F4B084; color: #000000; font-weight: bold; }
+    .center { text-align: center; }
+    .bold { font-weight: bold; }
+    .mono { font-family: 'Courier New', monospace; }
+  </style>
+</head>
+<body>${bodyHtml}</body>
+</html>`;
+
+      const boundary = '----=_NextPart_HYBRID_SRF_2026';
+      const mhtml = [
+        'MIME-Version: 1.0',
+        `Content-Type: multipart/related; boundary="${boundary}"`,
+        '',
+        `--${boundary}`,
+        'Content-Type: text/html; charset="utf-8"',
+        'Content-Transfer-Encoding: 8bit',
+        'Content-Location: file:///C:/srf_sheet.htm',
+        '',
+        htmlDoc,
+        '',
+        `--${boundary}`,
+        'Content-Type: image/png',
+        'Content-Transfer-Encoding: base64',
+        'Content-Location: file:///C:/hybrid_logo.png',
+        '',
+        base64Png,
+        '',
+        `--${boundary}--`
+      ].join('\r\n');
+
+      const blob = new Blob([mhtml], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${docNo}.xls`;
+      a.click();
+    }
+
+    function printSrfSheet() {
+      recordCurrentSrfToLog(false);
+      switchWorkbookTab('srf');
+      const bodyHtml = buildFormattedSrfExportHtml();
+
+      try {
+        const pw = window.open('', '_blank', 'width=960,height=780');
+        if (pw && pw.document) {
+          pw.document.open();
+          pw.document.write(`<!DOCTYPE html><html><head><title>${getSrfDocNo()}</title><style>
+            @page { size: A4 portrait; margin: 10mm; }
+            * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+            body { font-family: Arial, Helvetica, sans-serif; margin: 0; padding: 14px; background: #fff; color: #000; font-size: 11px; }
+            svg { width: 34px !important; height: 34px !important; max-width: 34px !important; max-height: 34px !important; display: block; margin: 0 auto; }
+            .srf-tbl { width: 100%; border-collapse: collapse; }
+            .srf-tbl th, .srf-tbl td { border: 1.5px solid #000000; padding: 4px 6px; font-size: 11px; }
+            .bg-cream { background-color: #FFF2CC !important; }
+            .bg-mint { background-color: #E2EFDA !important; }
+            .bg-headgray { background-color: #A6A6A6 !important; color: #000000 !important; font-weight: 800; }
+            .bg-subgray { background-color: #BFBFBF !important; color: #000000 !important; font-weight: 800; }
+            .bg-srf-orange { background-color: #F4B084 !important; color: #000000 !important; font-weight: 800; }
+            .center { text-align: center; }
+            .bold { font-weight: 700; }
+            .mono { font-family: 'Courier New', monospace; }
+            .no-print { display: none !important; }
+          </style></head><body>${bodyHtml}<script>setTimeout(function(){window.focus();window.print();},250);<\/script></body></html>`);
+          pw.document.close();
+          return;
+        }
+      } catch (e) {}
+      downloadSrfPdf();
+    }
+
+    function downloadSrfPdf() {
+      recordCurrentSrfToLog(false);
+      const docNo = getSrfDocNo();
+      const deptCode = document.getElementById('reqDeptCodeText')?.textContent || 'RIZ1TER';
+      const issuingWh = (document.getElementById('issuingWhCodeInput')?.value || 'WH-EAS').trim().toUpperCase();
+      const dateReq = (document.getElementById('dateRequestedInput')?.value || '').trim();
+      const headerRemarks = (document.getElementById('headerRemarksInput')?.value || '').trim();
+      const addressee = (document.getElementById('addresseeInput')?.value || '').trim().toUpperCase();
+      const contactNo = (document.getElementById('contactNumberInput')?.value || '').trim();
+      const emailAddr = (document.getElementById('emailAddressInput')?.value || '').trim();
+      const expDate = (document.getElementById('expDeliveryDateInput')?.value || '').trim();
+      const address = (document.getElementById('deliveryAddressInput')?.value || '').trim().toUpperCase();
+      const city = (document.getElementById('deliveryCityInput')?.value || '').trim().toUpperCase();
+      const state = (document.getElementById('deliveryStateInput')?.value || '').trim().toUpperCase();
+      const pcode = (document.getElementById('deliveryPcodeInput')?.value || '').trim();
+      const sigPrep = (document.getElementById('sigPreparedByInput')?.value || '').trim().toUpperCase();
+      const sigRev = (document.getElementById('sigReviewedByInput')?.value || '').trim().toUpperCase();
+      const sigApp = (document.getElementById('sigApprovedByInput')?.value || '').trim().toUpperCase();
+      const mode = wbState.shipmentMode || 'LAND';
+
+      const esc = (s) => String(s ?? '')
+        .replace(/—/g, '-').replace(/–/g, '-').replace(/→/g, '->').replace(/×/g, 'x')
+        .replace(/[^\x20-\x7E]/g, ' ').replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
+
+      const ops = [];
+      const txt = (font, size, x, yPos, str, rgb = '0.05 0.05 0.05') => {
+        ops.push(`${rgb} rg BT ${font} ${size} Tf ${x} ${yPos} Td (${esc(str)}) Tj ET`);
+      };
+
+      // Brand Header (HYBRID H Emblem + Title)
+      ops.push('0.961 0.510 0.125 rg 286 792 6 22 re f');
+      ops.push('0.961 0.510 0.125 rg 292 801 4 4 re f');
+      ops.push('0.388 0.392 0.400 rg 300 792 6 22 re f');
+      ops.push('0.388 0.392 0.400 rg 296 801 4 4 re f');
+      txt('/F2', 8.5, 280, 781, 'HYBRID', '0.388 0.392 0.400');
+      txt('/F2', 5.5, 263, 774, 'SOCIAL SOLUTIONS INC.', '0.40 0.40 0.40');
+      txt('/F2', 12, 229, 760, 'STOCK REQUEST FORM');
+
+      // Top Grid (y: 702 to 752)
+      ops.push('0.10 0.12 0.16 RG 1 w 36 702 523 50 re S');
+      ops.push('0.10 0.12 0.16 RG 0.8 w 210 702 0 50 re S 355 702 0 50 re S');
+      ops.push('0.10 0.12 0.16 RG 0.8 w 36 736 523 0 re S');
+      ops.push('0.10 0.12 0.16 RG 0.8 w 355 719 204 0 re S 432 702 0 50 re S');
+      txt('/F2', 7.5, 58, 741, 'REQUESTING DEPT./WAREHOUSE');
+      txt('/F2', 11, 86, 715, `WH-${deptCode}`, '0.851 0.150 0.150');
+      txt('/F2', 7.5, 225, 741, 'ISSUING WAREHOUSE CODE');
+      txt('/F2', 11, 262, 715, issuingWh, '0.00 0.439 0.753');
+      txt('/F2', 7.5, 360, 741, 'SRF NO.:');
+      txt('/F3', 8.2, 436, 741, docNo, '0.00 0.439 0.753');
+      txt('/F2', 7.2, 360, 724, 'DATE REQUESTED:');
+      txt('/F1', 7.5, 436, 724, dateReq.slice(0, 26), '0.00 0.439 0.753');
+      txt('/F2', 7.2, 360, 707, 'REMARKS:');
+      txt('/F1', 7.5, 436, 707, headerRemarks.slice(0, 26));
+
+      // Delivery Information Details Header (y: 686 to 702)
+      ops.push('0.65 0.65 0.65 rg 36 686 523 16 re f');
+      ops.push('0.10 0.12 0.16 RG 0.8 w 36 686 523 16 re S');
+      txt('/F2', 8, 225, 691, 'DELIVERY INFORMATION DETAILS');
+
+      // Delivery Rows (y: 622 to 686)
+      ops.push('1.00 0.949 0.800 rg 132 670 148 16 re f');
+      ops.push('1.00 0.949 0.800 rg 132 654 148 16 re f');
+      ops.push('1.00 0.949 0.800 rg 280 638 279 16 re f');
+      ops.push('0.10 0.12 0.16 RG 0.8 w 36 622 523 64 re S');
+      ops.push('0.10 0.12 0.16 RG 0.8 w 132 622 0 64 re S 280 622 0 64 re S');
+      ops.push('0.10 0.12 0.16 RG 0.8 w 36 670 523 0 re S 36 654 523 0 re S 36 638 523 0 re S');
+      ops.push('0.10 0.12 0.16 RG 0.8 w 380 670 0 16 re S');
+
+      txt('/F2', 7.5, 72, 675, 'ADDRESSEE:');
+      txt('/F2', 8, 138, 675, addressee.slice(0, 26), '0.22 0.34 0.14');
+      txt('/F2', 7.5, 286, 675, 'MODE OF SHIPMENT:');
+      txt('/F2', 7.5, 386, 675, `${mode === 'LAND' ? '[X]' : '[ ]'} LAND   ${mode === 'SEA' ? '[X]' : '[ ]'} SEA   ${mode === 'AIR' ? '[X]' : '[ ]'} AIR`);
+
+      txt('/F2', 7.5, 48, 659, 'CONTACT NUMBER:');
+      txt('/F3', 8, 138, 659, contactNo);
+      txt('/F2', 7.5, 286, 659, 'DELIVERY ADDRESS:');
+
+      txt('/F2', 7.5, 58, 643, 'EMAIL ADDRESS:');
+      txt('/F1', 7, 136, 643, emailAddr.slice(0, 32), '0.02 0.39 0.76');
+      txt('/F2', 7.5, 286, 643, address.slice(0, 52));
+
+      txt('/F2', 7.5, 44, 627, 'EXP. DELIVERY DATE:');
+      txt('/F3', 7.5, 138, 627, expDate);
+      txt('/F2', 7.5, 286, 627, `City: ${city}     State: ${state}     P.Code: ${pcode}`);
+
+      // ITEM DETAILS Header (y: 606 to 622)
+      ops.push('0.65 0.65 0.65 rg 36 606 523 16 re f');
+      ops.push('0.10 0.12 0.16 RG 0.8 w 36 606 523 16 re S');
+      txt('/F2', 8, 265, 611, 'ITEM DETAILS');
+
+      // Table Header (y: 582 to 606)
+      let y = 582;
+      ops.push(`0.75 0.75 0.75 rg 36 ${y} 523 24 re f`);
+      ops.push(`0.10 0.12 0.16 RG 0.8 w 36 ${y} 523 24 re S`);
+      ops.push(`0.10 0.12 0.16 RG 0.7 w 122 ${y} 0 24 re S 255 ${y} 0 24 re S 300 ${y} 0 12 re S 345 ${y} 0 12 re S 390 ${y} 0 24 re S 255 ${y + 12} 135 0 re S`);
+      txt('/F2', 7.8, 56, y + 8, 'SKU CODE');
+      txt('/F2', 7.8, 156, y + 8, 'PRODUCT NAME');
+      txt('/F2', 7.5, 294, y + 15, 'NO. OF UNITS');
+      txt('/F2', 6.8, 258, y + 3, 'REQUESTED');
+      txt('/F2', 6.8, 304, y + 3, 'APPROVED');
+      txt('/F2', 6.8, 354, y + 3, 'ISSUED');
+      txt('/F2', 7.8, 450, y + 8, 'REMARKS');
+
+      const rows = (wbState.items || []).map(it => ({ it, c: computeRowForecast(it) }));
+      const numItemRows = Math.max(10, rows.length);
+      for (let i = 0; i < numItemRows; i++) {
+        y -= 17;
+        ops.push(`1.00 0.949 0.800 rg 36 ${y} 219 17 re f`);
+        ops.push(`1 1 1 rg 255 ${y} 45 17 re f`);
+        ops.push(`0.886 0.937 0.855 rg 300 ${y} 45 17 re f`);
+        ops.push(`1 1 1 rg 345 ${y} 214 17 re f`);
+        ops.push(`0.10 0.12 0.16 RG 0.6 w 36 ${y} 523 17 re S`);
+        ops.push(`0.10 0.12 0.16 RG 0.6 w 122 ${y} 0 17 re S 255 ${y} 0 17 re S 300 ${y} 0 17 re S 345 ${y} 0 17 re S 390 ${y} 0 17 re S`);
+        if (rows[i]) {
+          const { it, c } = rows[i];
+          const rem = c.requestedUnits > 0 ? `${c.finalCartons} Ctn x ${c.packSize} pcs = ${c.requestedUnits} pcs` : '0 Ctn';
+          txt('/F3', 8, 52, y + 5, it.sku);
+          txt('/F2', 8, 152, y + 5, it.name.slice(0, 20));
+          txt('/F2', 8.5, 272, y + 5, String(c.requestedUnits || ''));
+          txt('/F1', 7.2, 395, y + 5, rem.slice(0, 34));
+        }
+      }
+
+      // OTHER ITEMS Section
+      y -= 16;
+      ops.push(`0.65 0.65 0.65 rg 36 ${y} 523 16 re f`);
+      ops.push(`0.10 0.12 0.16 RG 0.8 w 36 ${y} 523 16 re S`);
+      txt('/F2', 8, 265, y + 5, 'OTHER ITEMS');
+
+      y -= 20;
+      ops.push(`0.75 0.75 0.75 rg 36 ${y} 523 20 re f`);
+      ops.push(`0.10 0.12 0.16 RG 0.8 w 36 ${y} 523 20 re S`);
+      ops.push(`0.10 0.12 0.16 RG 0.7 w 255 ${y} 0 20 re S 300 ${y} 0 10 re S 345 ${y} 0 10 re S 390 ${y} 0 20 re S 255 ${y + 10} 135 0 re S`);
+      txt('/F2', 7.5, 115, y + 6, 'DESCRIPTION');
+      txt('/F2', 7.2, 294, y + 12, 'NO. OF UNITS');
+      txt('/F2', 7.2, 415, y + 6, "ISSUING WAREHOUSE'S REMARKS");
+      txt('/F2', 6.5, 258, y + 2, 'REQUESTED');
+      txt('/F2', 6.5, 304, y + 2, 'APPROVED');
+      txt('/F2', 6.5, 354, y + 2, 'ISSUED');
+
+      for (let j = 0; j < 4; j++) {
+        y -= 15;
+        ops.push(`1.00 0.949 0.800 rg 36 ${y} 219 15 re f`);
+        ops.push(`0.886 0.937 0.855 rg 300 ${y} 45 15 re f`);
+        ops.push(`0.10 0.12 0.16 RG 0.6 w 36 ${y} 523 15 re S`);
+        ops.push(`0.10 0.12 0.16 RG 0.6 w 255 ${y} 0 15 re S 300 ${y} 0 15 re S 345 ${y} 0 15 re S 390 ${y} 0 15 re S`);
+        const oi = (wbState.otherItems || [])[j];
+        if (oi && oi.desc) {
+          txt('/F1', 7.5, 42, y + 4, oi.desc.slice(0, 36));
+          txt('/F1', 7.5, 272, y + 4, oi.req || '');
+          txt('/F1', 7.5, 395, y + 4, (oi.remarks || '').slice(0, 30));
+        }
+      }
+
+      // STOCK REQUEST APPROVALS
+      const appTop = y;
+      const appBarBot = appTop - 15;
+      const appBoxBot = appBarBot - 64;
+      ops.push(`0.957 0.690 0.518 rg 36 ${appBarBot} 523 15 re f`);
+      ops.push(`0.10 0.12 0.16 RG 0.8 w 36 ${appBoxBot} 523 79 re S`);
+      ops.push(`0.10 0.12 0.16 RG 0.8 w 36 ${appBarBot} 523 0 re S`);
+      ops.push(`0.10 0.12 0.16 RG 0.8 w 210 ${appBoxBot} 0 64 re S 385 ${appBoxBot} 0 64 re S`);
+      txt('/F2', 8, 235, appBarBot + 4, 'STOCK REQUEST APPROVALS');
+
+      txt('/F2', 7.2, 42, appBarBot - 11, 'PREPARED BY:');
+      txt('/F2', 7.2, 216, appBarBot - 11, 'REVIEWED & APPROVED:');
+      txt('/F2', 7.2, 391, appBarBot - 11, 'APPROVED BY:');
+
+      txt('/F2', 7.8, 72, appBoxBot + 24, sigPrep.slice(0, 24));
+      txt('/F2', 7.8, 240, appBoxBot + 24, sigRev.slice(0, 26));
+      txt('/F2', 7.8, 415, appBoxBot + 24, sigApp.slice(0, 26));
+
+      ops.push(`0.10 0.12 0.16 RG 0.6 w 50 ${appBoxBot + 21} 146 0 re S 224 ${appBoxBot + 21} 146 0 re S 399 ${appBoxBot + 21} 146 0 re S`);
+      txt('/F1', 6.5, 68, appBoxBot + 13, 'Signature over Printed Name/Date', '0.10 0.12 0.16');
+      txt('/F1', 6.5, 242, appBoxBot + 13, 'Signature over Printed Name/Date', '0.10 0.12 0.16');
+      txt('/F1', 6.5, 417, appBoxBot + 13, 'Signature over Printed Name/Date', '0.10 0.12 0.16');
+
+      txt('/F2', 6.3, 46, appBoxBot + 5, 'REQUESTING STAFF-IN-CHARGE/LOGTECH');
+      txt('/F2', 6.3, 248, appBoxBot + 5, 'REQUESTING HUB MANAGER');
+      txt('/F2', 6.3, 402, appBoxBot + 5, 'REQUESTING DEPT HEAD / REGIONAL DIR.');
+
+      // ISSUANCE APPROVALS
+      const issBarBot = appBoxBot - 15;
+      const issBoxBot = issBarBot - 48;
+      ops.push(`0.957 0.690 0.518 rg 36 ${issBarBot} 523 15 re f`);
+      ops.push(`0.10 0.12 0.16 RG 0.8 w 36 ${issBoxBot} 523 63 re S`);
+      ops.push(`0.10 0.12 0.16 RG 0.8 w 36 ${issBarBot} 523 0 re S`);
+      ops.push(`0.10 0.12 0.16 RG 0.8 w 255 ${issBoxBot} 0 48 re S 365 ${issBoxBot} 0 48 re S`);
+      ops.push(`0.10 0.12 0.16 RG 0.7 w 255 ${issBoxBot + 32} 304 0 re S 255 ${issBoxBot + 16} 304 0 re S`);
+      txt('/F2', 8, 252, issBarBot + 4, 'ISSUANCE APPROVALS');
+      txt('/F2', 7.2, 42, issBarBot - 11, 'RECEIVED & APPROVED BY:');
+      ops.push(`0.10 0.12 0.16 RG 0.6 w 65 ${issBoxBot + 18} 160 0 re S`);
+      txt('/F1', 6.5, 98, issBoxBot + 11, 'Signature over Printed Name', '0.10 0.12 0.16');
+      txt('/F2', 6.8, 95, issBoxBot + 3, 'ISSUING WAREHOUSE HEAD');
+      txt('/F2', 7, 274, issBoxBot + 37, 'DATE RECEIVED:');
+      txt('/F2', 7, 274, issBoxBot + 21, 'DATE APPROVED:');
+      txt('/F2', 7, 274, issBoxBot + 5, 'DATE RELEASED:');
+
+      // Footer
+      txt('/F2', 7, 36, issBoxBot - 11, 'FRM-SRF-005');
+      txt('/F2', 7, 485, issBoxBot - 11, 'Rev5 Iss6 04-Dec-2021');
+
+      const stream = ops.join('\n');
+      let pdf = '%PDF-1.4\n';
+      const offsets = [0];
+      const addObj = (b) => { offsets.push(pdf.length); pdf += `${offsets.length - 1} 0 obj\n${b}\nendobj\n`; return offsets.length - 1; };
+      const catalogId = addObj('<< /Type /Catalog /Pages 2 0 R >>');
+      const pagesIdx = offsets.length; offsets.push(0);
+      const f1 = addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>');
+      const f2 = addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>');
+      const f3 = addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Courier-Bold >>');
+      const cid = addObj(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);
+      const pid = addObj(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R /F3 ${f3} 0 R >> >> /Contents ${cid} 0 R >>`);
+      offsets[pagesIdx] = pdf.length;
+      pdf += `2 0 obj\n<< /Type /Pages /Kids [${pid} 0 R] /Count 1 >>\nendobj\n`;
+      const xref = pdf.length;
+      pdf += `xref\n0 ${offsets.length}\n0000000000 65535 f \n`;
+      for (let i = 1; i < offsets.length; i++) pdf += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+      pdf += `trailer\n<< /Size ${offsets.length} /Root ${catalogId} 0 R >>\nstartxref\n${xref}\n%%EOF`;
+
+      const bytes = new Uint8Array(pdf.length);
+      for (let i = 0; i < pdf.length; i++) bytes[i] = pdf.charCodeAt(i) & 0xff;
+      const blob = new Blob([bytes], { type: 'application/pdf' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${docNo}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 1500);
+    }
+
+    let mobileSrfMode = 'fit';
+    function setMobileSrfZoom(mode) {
+      mobileSrfMode = mode;
+      const btnFit = document.getElementById('btnMobileFit');
+      const btnFull = document.getElementById('btnMobileFull');
+      if (btnFit && btnFull) {
+        btnFit.className = mode === 'fit'
+          ? 'px-2.5 py-1 rounded-lg bg-[#F58220] text-white font-extrabold'
+          : 'px-2.5 py-1 rounded-lg bg-white border border-gray-300 text-gray-700 font-bold';
+        btnFull.className = mode === 'full'
+          ? 'px-2.5 py-1 rounded-lg bg-[#F58220] text-white font-extrabold'
+          : 'px-2.5 py-1 rounded-lg bg-white border border-gray-300 text-gray-700 font-bold';
+      }
+      applyMobileSrfScale();
+    }
+
+    function applyMobileSrfScale() {
+      const wrap = document.getElementById('srfMobileScalerWrap');
+      const canvas = document.getElementById('srfMobileSheetCanvas');
+      if (!wrap || !canvas) return;
+
+      const availableW = Math.floor(wrap.clientWidth || (document.documentElement.clientWidth - 44));
+
+      if (availableW >= 760) {
+        wrap.classList.remove('scroll-mode');
+        canvas.style.transform = 'none';
+        canvas.style.width = '100%';
+        wrap.style.height = 'auto';
+        return;
+      }
+
+      if (mobileSrfMode === 'full') {
+        wrap.classList.add('scroll-mode');
+        canvas.style.transform = 'none';
+        canvas.style.width = '760px';
+        wrap.style.height = 'auto';
+        return;
+      }
+
+      wrap.classList.remove('scroll-mode');
+      canvas.style.transform = 'none';
+      canvas.style.width = '760px';
+      const targetW = 762;
+      const scale = Math.max(0.30, Math.min(1, availableW / targetW));
+      canvas.style.transform = `scale(${scale})`;
+      const rawH = canvas.scrollHeight || canvas.offsetHeight || 960;
+      wrap.style.height = Math.ceil(rawH * scale + 8) + 'px';
+    }
+
+    window.addEventListener('resize', applyMobileSrfScale);
+    window.addEventListener('orientationchange', () => setTimeout(applyMobileSrfScale, 120));
+    window.addEventListener('load', () => setTimeout(applyMobileSrfScale, 100));
+
+    window.addEventListener('DOMContentLoaded', () => {
+      // Auto-select hub if opened from HybridTrack ERP (?hub=RIZAL1)
+      const urlParams = new URLSearchParams(window.location.search);
+      const queryHub = (urlParams.get('hub') || '').trim().toUpperCase();
+      loadWorkbookState();
+      if (queryHub && HUB_PRESETS[queryHub]) {
+        wbState.hubId = queryHub;
+        const hSel = document.getElementById('hubSelect');
+        if (hSel) hSel.value = queryHub;
+        getActiveHubItems();
+        applyHubPresetToInputs(queryHub);
+        suggestNextAvailableSeriesForHub(queryHub);
+      }
+      syncFromHybridTrackLocalStorage(false);
+      recomputeAllSheets();
+      renderSrfLogTab();
+      setTimeout(applyMobileSrfScale, 60);
+
+      // Real-time listener: whenever HybridTrack ERP records a Sale, Stock-IN, or Transfer, auto-recalculate SRF immediately!
+      window.addEventListener('storage', (ev) => {
+        if (ev.key === 'HYBRID_SOCIAL_SOLUTIONS_MULTI_HUB_V21') {
+          syncFromHybridTrackLocalStorage(false);
+        }
+      });
+      setInterval(() => syncFromHybridTrackLocalStorage(false), 5000);
+    });
+  </script>
+</body>
+</html>

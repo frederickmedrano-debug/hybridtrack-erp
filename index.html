@@ -413,6 +413,9 @@
 
       <!-- SECONDARY QUICK LINKS -->
       <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+        <button type="button" onclick="openHoForecastSrfPlanner()" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold shadow-sm transition inline-flex items-center gap-1">
+          📋 HO Stock Request (FRM-SRF-005)
+        </button>
         <button type="button" onclick="openEmbeddedUserManualModal()" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold shadow-sm transition inline-flex items-center gap-1">
           📖 User Manual (Picture Guide &amp; PDF)
         </button>
@@ -455,9 +458,8 @@
       <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2 text-xs">
           <button type="button" onclick="goHomeScreen()" class="font-bold text-gray-600 hover:text-[#F58220] flex items-center gap-1">
-        <button type="button" onclick="closeHubDrawer(); openAppModule('staff');" id="drawerRevokeStaffBtn" class="w-full py-2 px-3 rounded-lg bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold transition shadow-xs">
-          ⛔ Revoke / Manage Resigned Staff
-        </button>
+            <span>Apps</span>
+          </button>
           <span class="text-gray-300">/</span>
           <span id="workspaceHubBreadcrumb" class="font-mono font-bold text-[#D96B0E] bg-orange-50 px-2 py-0.5 rounded border border-orange-200">WH-QUE4INFA</span>
           <span id="activeModuleTitle" class="font-extrabold text-gray-900 text-sm">Regional Operations Dashboard</span>
@@ -700,9 +702,7 @@
     </div>
   </section>
 
-  <!-- =================================================================== -->
-  <!-- TAB 5: STOCK OUT (3-TYPE) & CLIENT SALES RETURN                     -->
-  <!-- =================================================================== -->
+      <!-- =================================================================== -->
       <!-- TAB 5: STOCK OUT (3-TYPE) & CLIENT SALES RETURN                     -->
       <!-- =================================================================== -->
       <section id="view-stockout" class="view-section hidden space-y-5">
@@ -749,16 +749,15 @@
             <p class="text-xs text-gray-500">Validate signed DR / NOA uploads or process a documented <strong>Sales Return / Pull-Out Slip (FRM-SRS-010)</strong> when a client cancels and returns a unit.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <select id="serialStatusFilter" onchange="renderSerialRegistry()" class="px-3 py-1.5 border border-gray-300 rounded-lg text-xs bg-white font-semibold">
-              <option value="ALL">All Statuses</option>
-              <option value="IN_STOCK">IN_STOCK (GOOD / BRAND-NEW)</option>
-              <option value="RECONDITIONED">RECONDITIONED (ACTIVE STOCK)</option>
-              <option value="IMPERFECT_QA">IMPERFECT / QA (ISRIF RECLASS)</option>
-              <option value="SOLD">SOLD / DELIVERED</option>
-              <option value="DEFECTIVE">DEFECTIVE (WARRANTY QUARANTINE)</option>
-              <option value="TRANSFERRED_OUT">TRANSFERRED_OUT</option>
+            <select id="doStatusFilter" onchange="renderSalesDoTab()" class="px-3 py-1.5 border border-gray-300 rounded-lg text-xs bg-white font-semibold">
+              <option value="ALL">All Orders</option>
+              <option value="PENDING">Pending D.O. / NOA</option>
+              <option value="COMPLETE">Validated Complete (A)</option>
+              <option value="CANCELLED">Cancelled / Returned (SRS)</option>
             </select>
-            <input type="text" id="serialSearchInput" onkeyup="renderSerialRegistry()" placeholder="Search Serial / SKU / WH..." class="px-3 py-1.5 border border-gray-300 rounded-lg text-xs w-48" />
+            <button type="button" onclick="openSalesReturnModal()" class="px-3.5 py-1.5 rounded-lg bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold">↩️ Client Cancel / Return (SRS #)</button>
+            <button type="button" onclick="openQuickScanModal('SALES')" class="px-3.5 py-1.5 rounded-lg bg-[#F58220] hover:bg-[#D96B0E] text-white text-xs font-bold">+ Upload S.O. / D.O.</button>
+          </div>
         </div>
 
         <div id="salesDoSummaryCards" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
@@ -1636,8 +1635,10 @@
         </div>
       </div>
       <div class="px-5 py-3 bg-gray-50 border-t border-gray-200 flex justify-end gap-2">
-        <button type="button" onclick="closeSolaristaModal()" class="px-4 py-2 rounded-lg border border-gray-300 bg-white text-xs font-semibold">Cancel</button>
-        <button type="button" onclick="saveSolaristaRecord()" class="px-4 py-2 rounded-lg bg-[#F58220] text-white text-xs font-extrabold">Save Target</button>
+        <button type="button" onclick="closeIncomingIwtfModal()" class="px-4 py-2 rounded-lg border border-gray-300 bg-white text-xs font-semibold">Cancel</button>
+        <button type="button" onclick="confirmIncomingIwtfReceipt()" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">
+          ✓ Confirm Receipt &amp; Generate RR #
+        </button>
       </div>
     </div>
   </div>
@@ -2442,7 +2443,6 @@
 
     function applyRoleVisibilityLocks() {
       const isAdmin = isLogtechAdmin();
-      // Home Screen tiles & quick links
       document.getElementById('tile-hubops')?.classList.toggle('hidden', !isAdmin);
       document.getElementById('tile-hubs')?.classList.toggle('hidden', !isAdmin);
       document.getElementById('quick-logtechkpi')?.classList.toggle('hidden', !isAdmin);
@@ -2450,7 +2450,6 @@
       document.getElementById('drawerRevokeStaffBtn')?.classList.toggle('hidden', !isAdmin);
       document.getElementById('dashKpiShortcutBtn')?.classList.toggle('hidden', !isAdmin);
 
-      // Workspace sub-navigation pills
       document.querySelectorAll('.sub-tab-pill').forEach(btn => {
         const t = btn.getAttribute('data-tab');
         if (LOGTECH_ONLY_TABS.includes(t)) {
@@ -2830,11 +2829,10 @@
           regBanner.innerHTML = `
             <div class="bg-[#18222F] text-white rounded-xl p-4 border-b-4 border-[#F58220] shadow-sm space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-3">
-            ${isLogtechAdmin() ? `<button type="button" onclick="openAppModule('staff')" class="text-rose-700 font-bold hover:underline">⛔ Revoke Resigned Staff</button>` : ''}
-            <button type="button" onclick="openEmbeddedUserManualModal()" class="text-[#D96B0E] font-bold hover:underline">📖 Picture Manual</button>
-            <button type="button" onclick="openTeamChatDrawer()" class="text-emerald-700 font-bold hover:underline">💬 Team Chat</button>
-          </div>
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded bg-[#F58220] text-white font-mono text-[10px] font-extrabold">REGIONAL OVERVIEW</span>
+                  <span class="text-xs sm:text-sm font-extrabold">All Hubs in ${escapeHtml(regionGroup)} (${regionHubs.length} Hubs)</span>
+                </div>
                 <div class="flex flex-wrap items-center gap-2">
                   <div class="inline-flex rounded-lg bg-[#243040] p-0.5 border border-slate-600 text-[11px] font-bold">
                     <button type="button" onclick="setDashboardViewScope('SINGLE_HUB')" class="px-2.5 py-1 rounded-md transition ${!showAllRegion ? 'bg-[#F58220] text-white' : 'text-gray-300 hover:text-white'}">
@@ -2999,6 +2997,26 @@
           `;
         } else {
           regTxMonitor.classList.add('hidden');
+        }
+      }
+
+      const iwtfBanner = document.getElementById('dashboardIncomingIwtfBanner');
+      if (iwtfBanner) {
+        if ((hub.incomingIwtfQueue || []).length > 0 && isLogtechAdmin()) {
+          iwtfBanner.classList.remove('hidden');
+          iwtfBanner.innerHTML = `
+            <div class="bg-purple-900 text-white rounded-xl p-4 border-l-4 border-[#F58220] flex flex-wrap items-center justify-between gap-3 shadow-sm">
+              <div class="text-xs">
+                <span class="px-2 py-0.5 rounded bg-[#F58220] font-extrabold mr-1.5">INCOMING IWTF</span>
+                <strong>${hub.incomingIwtfQueue.length} inter-region shipment(s)</strong> (${incomingCount} units) awaiting physical inspection &amp; RR # confirmation!
+              </div>
+              <button type="button" onclick="openIncomingIwtfModal('${hub.incomingIwtfQueue[0].id}')" class="px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-extrabold">
+                Inspect &amp; Confirm Receipt →
+              </button>
+            </div>
+          `;
+        } else {
+          iwtfBanner.classList.add('hidden');
         }
       }
 
@@ -3260,12 +3278,12 @@
               ${hub.incomingIwtfQueue.map(q => `
                 <div class="bg-white p-3 rounded-lg border border-purple-200 flex flex-wrap items-center justify-between gap-2 text-xs">
                   <div>
-            <label class="block font-bold text-emerald-900 mb-1">Receiving Main Hub Warehouse *</label>
-            <select id="modalMainHubLocked" class="w-full px-3 py-2 border border-emerald-300 rounded-lg bg-white font-bold text-emerald-950"></select>
-          </div>
-        </div>
-
-        <!-- TYPE 2: DR / SALES FIELDS -->
+                    <span class="font-mono font-extrabold text-purple-900">${escapeHtml(q.iwtfNumber)}</span>
+                    <span class="text-gray-600"> • From <strong>${escapeHtml(q.fromHub)}</strong> (${escapeHtml(q.fromWh)}) • <strong>${(q.items || []).length} units</strong></span>
+                  </div>
+                  <button type="button" onclick="openIncomingIwtfModal('${q.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs">
+                    Inspect &amp; Confirm Receipt
+                  </button>
                 </div>
               `).join('')}
             </div>
@@ -4563,7 +4581,6 @@
         return [sk.sku, `${sk.name} [GOOD]`, String(sysQty), String(physVal), variance];
       });
 
-      // Include Reconditioned Category rows in PDF
       (appState.skuMaster || []).forEach(sk => {
         const sysQty = recondStock.filter(s => s.sku === sk.sku).length;
         if (sysQty > 0) {
@@ -4574,7 +4591,6 @@
         }
       });
 
-      // Include Imperfect / QA Category rows in PDF
       (appState.skuMaster || []).forEach(sk => {
         const sysQty = imperfectStock.filter(s => s.sku === sk.sku).length;
         if (sysQty > 0) {
@@ -4653,7 +4669,6 @@
       if (!t) return;
       t.status = 'RETURNED_TO_CLIENT';
 
-      // Keep customer's repaired unit OUT of hub sellable stock (status: SOLD / returned to client)
       const existing = (hub.serials || []).find(s => s.serial === t.defectiveSerial);
       if (existing) {
         existing.status = 'SOLD';
@@ -4875,7 +4890,6 @@
 
         return `
           <div style="font-family:Arial,sans-serif;padding:20px;color:#111;background:#FFF;">
-            <!-- TOP: HUB / LOGTECH COPY -->
             <div style="border:2px solid #18222F;border-radius:10px;padding:16px;background:#FFF;">
               <div style="border-bottom:4px solid #F58220;padding-bottom:10px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;">
                 <div>
@@ -4930,12 +4944,10 @@
               </div>
             </div>
 
-            <!-- TEAR-OFF LINE -->
             <div style="margin:20px 0 14px 0;border-top:2px dashed #6B7280;position:relative;text-align:center;">
               <span style="background:#FFF;padding:0 10px;font-size:10px;font-family:monospace;font-weight:bold;color:#4B5563;position:relative;top:-8px;">✂ DETACH HERE — CLIENT 2-YEAR WARRANTY REGISTRATION CARD (CUSTOMER COPY)</span>
             </div>
 
-            <!-- BOTTOM: CUSTOMER WARRANTY CARD -->
             <div style="border:2px solid #F58220;border-radius:10px;padding:14px 16px;background:#FFFBEB;">
               <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #1F2937;padding-bottom:6px;margin-bottom:8px;">
                 <div>
@@ -4974,7 +4986,6 @@
 
         return `
           <div style="font-family:Arial,sans-serif;padding:20px;color:#111;background:#FFF;">
-            <!-- TOP HALF: HUB / LOGTECH FILE COPY -->
             <div style="border-bottom:4px solid #F58220;padding-bottom:10px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;">
               <div>
                 <div style="font-size:17px;font-weight:900;color:#1F2937;"><span style="color:#F58220;">HYBRID</span> SOCIAL SOLUTIONS INC.</div>
@@ -5026,12 +5037,10 @@
               <div style="width:23%;border-top:1px solid #333;padding-top:4px;">Approved By (Logtech Admin)</div>
             </div>
 
-            <!-- TEAR-OFF LINE -->
             <div style="margin:22px 0 16px 0;border-top:2px dashed #6B7280;position:relative;text-align:center;">
               <span style="background:#FFF;padding:0 10px;font-size:10px;font-family:monospace;font-weight:bold;color:#4B5563;position:relative;top:-8px;">✂ DETACH HERE — CLIENT CLAIM STUB / CUSTOMER COPY</span>
             </div>
 
-            <!-- BOTTOM HALF: CLIENT CLAIM STUB -->
             <div style="border:2px solid #1F2937;border-radius:8px;padding:12px 14px;background:#FFFBEB;">
               <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #F58220;padding-bottom:6px;margin-bottom:8px;">
                 <div>
@@ -5240,7 +5249,6 @@
 
       const safeRows = (rows && rows.length > 0) ? rows : [['1', '-', 'No line items', '-']];
       safeRows.forEach(rowVals => {
-        // Wrap each cell across multiple lines so NO text is ever truncated with '..'
         const cellLinesPerCol = columns.map((col, i) => {
           const maxChars = Math.max(6, Math.floor((col.w - 10) / 4.6));
           const rawCell = String(rowVals[i] ?? '');
@@ -5317,7 +5325,6 @@
           drawHeaderAndTableHead();
           stubTop = 700;
         }
-        // Dashed cut line
         ops.push(`[4 3] 0 d 0.45 0.48 0.52 RG 1 w 36 ${stubTop} 523 0 re S [] 0 d`);
         ops.push(`0.35 0.38 0.42 rg BT /F2 7.5 Tf 155 ${stubTop - 11} Td (--- DETACH HERE: CLIENT CLAIM STUB / CUSTOMER COPY ---) Tj ET`);
 
@@ -5953,10 +5960,6 @@
       showToast('Saved Google Sheets Sync URL across all hubs!');
     }
 
-    function syncNow() {
-      refreshTeamChatFromCloud(true);
-    }
-
     function exportFullBackup() {
       const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
@@ -6042,7 +6045,6 @@
         if (el) el.innerHTML = whOpts;
       });
 
-      // Configure DR / Sales fields based on role (Solarista vs Logtech)
       const soInp = document.getElementById('modalSoNumber');
       const soTag = document.getElementById('salesSoRoleTag');
       const solInp = document.getElementById('modalSolaristaName');
@@ -6332,7 +6334,6 @@
 
           createdLogs.push({ timestamp: nowStamp(), type: 'WARRANTY', docRef: cstNo, sku, serial: defSer, fromWh: wh, toWh: `QUARANTINE (REPLACED BY ${repSer})`, user: staffName });
         } else {
-          // REPAIR MODE: Customer's unit stays under client repair (never added to Hub sellable inventory)
           if (spareSku && spareSer) {
             const spareUnit = (hub.serials || []).find(s => s.serial === spareSer && s.status === 'IN_STOCK' && s.warehouse === wh && s.sku === spareSku);
             if (!spareUnit) return showToast(`Spare part serial ${spareSer} (${spareSku}) not available in ${wh}.`, 'error');
@@ -6849,7 +6850,6 @@
         });
       });
 
-      // Return any unchecked / missing or wrong serials back to sender warehouse
       (inc.items || []).forEach((it, i) => {
         const isReportedWrong = hasWrong && wrongSer && it.serial === wrongSer;
         if (!checkedIndices.includes(i) || isReportedWrong) {
@@ -7049,6 +7049,21 @@
         `);
       });
 
+      pendingIsrifs.forEach(q => {
+        const qty = (q.items || []).length;
+        cards.push(`
+          <div class="p-3 rounded-xl bg-blue-950/90 border-2 border-blue-400 shadow-lg flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs text-white">
+              <span class="px-2 py-0.5 rounded bg-[#F58220] text-white font-extrabold text-[10px] mr-1.5">📦 INCOMING ISRIF TRANSFER</span>
+              <strong class="font-mono">${escapeHtml(q.isrifNumber)}</strong> (${qty} unit${qty > 1 ? 's' : ''}) mula sa <strong>${escapeHtml(q.fromWh)}</strong> → <strong>${escapeHtml(q.destWh)}</strong>
+            </div>
+            <button type="button" onclick="openIncomingIsrifModal('${escapeHtml(q.id)}')" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-xs shadow-xs">
+              Inspect &amp; Confirm →
+            </button>
+          </div>
+        `);
+      });
+
       pendingIwtfs.forEach(q => {
         const qty = (q.items || []).length;
         cards.push(`
@@ -7072,6 +7087,19 @@
       hub.transferReceiptsAndAlerts = (hub.transferReceiptsAndAlerts || []).filter(a => a.id !== ackId);
       saveState();
       renderHomeIncomingTransfersBanner();
+    }
+
+    function openIcfFixFromDiscrepancy(wrongSerial, actualSerial) {
+      openSerialCorrectionModal();
+      const sel = document.getElementById('corrTargetSerialSelect');
+      if (sel && wrongSerial) {
+        sel.value = wrongSerial;
+        onSelectTargetSerialForCorrection();
+      }
+      const newInp = document.getElementById('corrNewSerialInput');
+      if (newInp && actualSerial) newInp.value = actualSerial;
+      const rsnInp = document.getElementById('corrReasonInput');
+      if (rsnInp) rsnInp.value = `Receiver reported box mismatch: Form ${wrongSerial} vs Physical Box ${actualSerial}`;
     }
 
     function sendRegionalReminderToReceiver(hubId, docNumber, receiverName) {
@@ -7334,6 +7362,21 @@
       renderAllViews();
     }
 
+    function openHoForecastSrfPlanner() {
+      const hub = getActiveHub();
+      const hubId = hub?.id || 'RIZAL1';
+      const isSandbox = window.location.protocol === 'blob:' || window.location.protocol === 'about:' || window.self !== window.top;
+      if (isSandbox) {
+        showToast('💡 Sa GitHub Pages website ninyo ito direktang magbubukas. Sa Gemini Preview, piliin ang "HybridTrack Head Office Stock Forecasting & Carton Requisition Planner" tab sa itaas!', 'warning');
+        return;
+      }
+      const targetUrl = `./HybridTrack_HO_Forecast_Planner.html?hub=${encodeURIComponent(hubId)}`;
+      const win = window.open(targetUrl, '_blank');
+      if (!win || win.closed || typeof win.closed === 'undefined') {
+        window.location.href = targetUrl;
+      }
+    }
+
     function openAppModule(tabId) {
       if (!canAccessTab(tabId)) {
         return showToast('⛔ Restricted Module: Para lang sa Area / Regional Logtech Admin.', 'error');
@@ -7527,7 +7570,14 @@
 
       const mfiDl = document.getElementById('mfiDatalist');
       if (mfiDl) {
-        mfiDl.innerHTML = (hub.mfiPartners || DEFAULT_MFI_PARTNERS).map(m => `<option value="${escapeHtml(m)}">`).join('');
+        const mfList = hub.mfiPartners || DEFAULT_MFI_PARTNERS;
+        mfiDl.innerHTML = mfList.map(m => `<option value="${escapeHtml(m)}">`).join('');
+      }
+
+      const regDl = document.getElementById('regionGroupDatalist');
+      if (regDl) {
+        const regGroups = Array.from(new Set(Object.values(appState.hubs || {}).map(h => h.regionGroup || 'SOLZ-A')));
+        regDl.innerHTML = regGroups.map(r => `<option value="${escapeHtml(r)}">`).join('');
       }
 
       renderHomeIncomingTransfersBanner();
@@ -7548,53 +7598,38 @@
     }
 
     function updateLiveHeaderClock() {
+      const now = new Date();
       const dateEl = document.getElementById('liveClockDate');
       const timeEl = document.getElementById('liveClockTime');
-      if (!dateEl || !timeEl) return;
-      const now = new Date();
-      const dateStr = now.toLocaleDateString('en-PH', {
-        weekday: 'short',
-        month: 'short',
-        day: '2-digit',
-        year: 'numeric'
-      });
-      const timeStr = now.toLocaleTimeString('en-PH', {
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-        hour12: true
-      });
-      dateEl.textContent = dateStr;
-      timeEl.textContent = timeStr;
+      if (dateEl) {
+        dateEl.textContent = now.toLocaleDateString('en-US', {
+          month: 'short',
+          day: '2-digit',
+          year: 'numeric'
+        }).toUpperCase();
+      }
+      if (timeEl) {
+        timeEl.textContent = now.toLocaleTimeString('en-US', {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: true
+        });
+      }
     }
 
-    // Run immediately + on DOMContentLoaded so both Preview iframe and standalone browser initialize cleanly
-    function initHybridTrackApp() {
-      if (window.__hybridTrackInitDone) return;
-      window.__hybridTrackInitDone = true;
+    window.addEventListener('DOMContentLoaded', () => {
       loadState();
       renderAllViews();
       updateLiveHeaderClock();
       setInterval(updateLiveHeaderClock, 1000);
       refreshTeamChatFromCloud(false);
       refreshTransfersFromCloud(false);
-      setInterval(() => {
-        refreshTeamChatFromCloud(false);
-        refreshTransfersFromCloud(false);
-      }, 4000);
-    }
 
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', initHybridTrackApp);
-    } else {
-      initHybridTrackApp();
-    }
-
-    if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
-      window.addEventListener('load', () => {
+      if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
-    }
+      }
+    });
   </script>
 </body>
 </html>
