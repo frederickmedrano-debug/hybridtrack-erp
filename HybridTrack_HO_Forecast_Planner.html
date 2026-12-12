@@ -880,6 +880,7 @@
       if (!tbody) return;
 
       const allItems = getActiveHubItems();
+      const dynamicCatalog = getMergedSkuCatalog();
       // Only show SKUs with Requested Units > 0 on SRF-1 so the official form stays concise and clean
       const srfItems = allItems
         .map((it, origIdx) => ({ it, origIdx, calc: computeRowForecast(it) }))
@@ -893,9 +894,9 @@
           const { it, origIdx, calc } = entry;
           const autoRem = `${calc.wholeCartons} Ctn x ${calc.unitsPerCtn} pcs = ${calc.requestedUnits} pcs (${calc.covDays}d | RemTgt: ${calc.remainingTarget} | Good SOH: ${calc.remSoh})`;
 
-          const skuOpts = SKU_CATALOG.map(c =>
+          const skuOpts = dynamicCatalog.map(c =>
             `<option value="${c.sku}" ${c.sku === it.sku ? 'selected' : ''}>${c.sku}</option>`
-          ).join('') + (!SKU_CATALOG.some(c => c.sku === it.sku) ? `<option value="${it.sku}" selected>${it.sku}</option>` : '');
+          ).join('') + (!dynamicCatalog.some(c => c.sku === it.sku) ? `<option value="${it.sku}" selected>${it.sku}</option>` : '');
 
           rowsHtml += `
             <tr>
@@ -957,6 +958,7 @@
       if (!tbody) return;
 
       const items = getActiveHubItems();
+      const dynamicCatalog = getMergedSkuCatalog();
       let sumTarget = 0, sumSold = 0, sumRemTgt = 0, sumSoh = 0, sumCtn = 0, sumReq = 0;
 
       tbody.innerHTML = items.map((it, idx) => {
@@ -968,9 +970,9 @@
         sumCtn += c.wholeCartons;
         sumReq += c.requestedUnits;
 
-        const skuOpts = SKU_CATALOG.map(cat =>
+        const skuOpts = dynamicCatalog.map(cat =>
           `<option value="${cat.sku}" ${cat.sku === it.sku ? 'selected' : ''}>${cat.sku}</option>`
-        ).join('') + (!SKU_CATALOG.some(cat => cat.sku === it.sku) ? `<option value="${it.sku}" selected>${it.sku}</option>` : '');
+        ).join('') + (!dynamicCatalog.some(cat => cat.sku === it.sku) ? `<option value="${it.sku}" selected>${it.sku}</option>` : '');
 
         const lowStockAlert = c.monthlyTarget > 0 && c.weeksCover < 1.0;
 
@@ -1147,7 +1149,8 @@
       const items = getActiveHubItems();
       const it = items[idx];
       if (!it) return;
-      const found = SKU_CATALOG.find(c => c.sku === selectedSku);
+      const dynamicCatalog = getMergedSkuCatalog();
+      const found = dynamicCatalog.find(c => c.sku === selectedSku);
       it.sku = selectedSku;
       if (found) {
         it.name = found.name;
@@ -1160,7 +1163,8 @@
 
     function addNewSkuRowToWorkbook() {
       const items = getActiveHubItems();
-      const nextCat = SKU_CATALOG.find(c => !items.some(it => it.sku === c.sku)) || SKU_CATALOG[0];
+      const dynamicCatalog = getMergedSkuCatalog();
+      const nextCat = dynamicCatalog.find(c => !items.some(it => extractBaseSkuCode(it.sku) === extractBaseSkuCode(c.sku))) || dynamicCatalog[0];
       items.push({
         sku: nextCat.sku,
         name: nextCat.name,
@@ -1268,65 +1272,46 @@
 
       document.querySelectorAll('.wb-tab').forEach(btn => {
         const active = btn.getAttribute('data-sheet') === sheetId;
-        btn.classList.toggle('bg-[#F58220]', active);
-        btn.classList.toggle('text-white', active);
-        btn.classList.toggle('text-gray-600', !active);
-      });
-      if (sheetId === 'srf1') {
-        setTimeout(applyMobileSrfScale, 40);
-      }
-    }
-
-    function saveCurrentSrfToLog() {
-      const docNo = getSrfDocNo();
-      if ((wbState.srfLogs || []).some(l => l.docNo === docNo)) {
-        return alertBoxToast(`⚠️ Series # ${docNo} is already saved! Increment series number first.`);
-      }
-      const items = getActiveHubItems();
-      let totalCartons = 0, totalUnits = 0;
-      const parts = [];
-      items.forEach(it => {
-        const c = computeRowForecast(it);
-        if (c.requestedUnits > 0) {
-          totalCartons += c.wholeCartons;
-          totalUnits += c.requestedUnits;
-          parts.push(`${it.sku} (${c.requestedUnits} pcs / ${c.wholeCartons} ctn)`);
+    function extractBaseSkuCode(rawVal) {
+      let s = String(rawVal || '').trim().toUpperCase();
+      if (!s) return '';
+      // If formatted like "[BLCKS11] BL SAFI]" or "[BLCKS11] BL SAFI", extract the bracketed code first
+      const bracketMatch = s.match(/^\[+([^\]]+)\]+/);
+      if (bracketMatch && bracketMatch[1]) {
+        s = bracketMatch[1].trim();
+      } else {
+        s = s.replace(/^\[+|\]+$/g, '').trim();
+        if (s.includes(']')) {
+          s = s.split(']')[0].replace(/^\[+/, '').trim();
         }
-      });
-
-      wbState.srfLogs.unshift({
-        docNo,
-        hubId: document.getElementById('hubSelect').value,
-        series: document.getElementById('srfSeriesInput').value,
-        dateRequested: document.getElementById('srfDateRequested').value,
-        addressee: document.getElementById('srfAddressee').value,
-        totalCartons,
-        totalUnits,
-        summary: parts.join(', ') || '0 units',
-        snapshotItems: JSON.parse(JSON.stringify(items))
-      });
-
-      const nextSer = String((parseInt(document.getElementById('srfSeriesInput').value || '54', 10) || 54) + 1).padStart(3, '0');
-      document.getElementById('srfSeriesInput').value = nextSer;
-      updateSrfDocNoDisplay();
-      saveWorkbookState();
-      recomputeAllSheets();
-      alertBoxToast(`✓ Saved ${docNo} to SRF Transaction Log & advanced to Series #${nextSer}!`);
+      }
+      return s;
     }
 
-    function loadSrfFromLog(idx) {
-      const entry = (wbState.srfLogs || [])[idx];
-      if (!entry) return;
-      document.getElementById('hubSelect').value = entry.hubId;
-      onSelectHubPreset(entry.hubId);
-      document.getElementById('srfSeriesInput').value = entry.series;
-      document.getElementById('srfDateRequested').value = entry.dateRequested;
-      wbState.hubItemsMap[entry.hubId] = JSON.parse(JSON.stringify(entry.snapshotItems || DEFAULT_ITEMS));
-      getActiveHubItems();
-      updateSrfDocNoDisplay();
-      recomputeAllSheets();
-      switchWorkbookTab('srf1');
-      alertBoxToast(`Loaded ${entry.docNo} into SRF-1.`);
+    function getMergedSkuCatalog() {
+      const map = new Map();
+      SKU_CATALOG.forEach(c => {
+        const base = extractBaseSkuCode(c.sku);
+        if (base) map.set(base, { sku: `[${base}]`, name: c.name, unitsPerCarton: c.unitsPerCarton });
+      });
+      try {
+        const raw = localStorage.getItem('HYBRID_SOCIAL_SOLUTIONS_MULTI_HUB_V21');
+        if (raw) {
+          const mainApp = JSON.parse(raw);
+          (mainApp.skuMaster || []).forEach(m => {
+            const base = extractBaseSkuCode(m.sku);
+            if (base) {
+              const existing = map.get(base);
+              map.set(base, {
+                sku: `[${base}]`,
+                name: m.name || (existing ? existing.name : base),
+                unitsPerCarton: existing ? existing.unitsPerCarton : 5
+              });
+            }
+          });
+        }
+      } catch (e) {}
+      return Array.from(map.values());
     }
 
     function syncFromHybridTrackLocalStorage(notify = false) {
@@ -1346,14 +1331,15 @@
         const erpSkuMaster = Array.isArray(mainApp.skuMaster) ? mainApp.skuMaster : [];
         const allHubIds = Object.keys(HUB_PRESETS);
 
-        const normSku = (val) => String(val || '').replace(/^\[+|\]+$/g, '').trim().toUpperCase();
-        // Strictly GOOD / BRAND-NEW category only (excludes RECONDITIONED, IMPERFECT_QA, DEFECTIVE, WARRANTY/QA warehouses)
+        // Strictly GOOD / BRAND-NEW category only (excludes RECONDITIONED, IMPERFECT_QA, DEFECTIVE, WARRANTY, QA)
         const isGoodStockOnly = (s) => {
-          if (!s || s.status !== 'IN_STOCK') return false;
+          if (!s || String(s.status || '').trim().toUpperCase() !== 'IN_STOCK') return false;
           const ser = String(s.serial || '').toUpperCase();
           const wh = String(s.warehouse || '').toUpperCase();
-          if (ser.startsWith('RECOND-')) return false;
-          if (/QUARANTINE|WARRANTY|IMPERFECT|RECOND|\bQA\b|ADVANCE/.test(wh)) return false;
+          const doc = String(s.lastDocRef || '').toUpperCase();
+          if (ser.startsWith('RECOND-') || ser.includes('RECOND') || ser.includes('DEFECT')) return false;
+          if (/QUARANTINE|WARRANTY|IMPERFECT|RECOND|\bQA\b|ADVANCE|REPAIR|SERVICE/.test(wh)) return false;
+          if (/RECOND|IMPERFECT|\bQA\b|CST-|WARRANTY/.test(doc)) return false;
           return true;
         };
 
@@ -1367,39 +1353,56 @@
           }
 
           const whList = Array.isArray(erpHub.warehouses) ? erpHub.warehouses.map(w => String(w || '').trim()) : [];
-          let hubRows = wbState.hubItemsMap[hId];
-          const hubSerials = Array.isArray(erpHub.serials) ? erpHub.serials : [];
+          const rawSerials = Array.isArray(erpHub.serials) ? erpHub.serials : [];
 
-          hubRows.forEach(r => {
-            const clean = normSku(r.sku);
-            if (clean) r.sku = `[${clean}]`;
+          // Deduplicate physical serials by serial number so no unit is ever counted twice
+          const seenSerialSet = new Set();
+          const hubSerials = [];
+          rawSerials.forEach(s => {
+            const serKey = String(s?.serial || '').trim().toUpperCase();
+            if (serKey && !seenSerialSet.has(serKey)) {
+              seenSerialSet.add(serKey);
+              hubSerials.push(s);
+            }
           });
 
-          // Build clean SKU list from ERP SKU Master + Good/Sold serials (without duplicate name concatenation)
+          // Build clean unique SKU list from ERP SKU Master + Good/Sold serials
           const activeErpSkus = new Set([
-            ...erpSkuMaster.map(m => normSku(m.sku)),
-            ...hubSerials.filter(s => isGoodStockOnly(s) || s.status === 'SOLD').map(s => normSku(s.sku))
+            ...erpSkuMaster.map(m => extractBaseSkuCode(m.sku)),
+            ...hubSerials.filter(s => isGoodStockOnly(s) || String(s.status || '').toUpperCase() === 'SOLD').map(s => extractBaseSkuCode(s.sku))
           ].filter(Boolean));
 
-          // Remove unused hardcoded sample rows ([SKHS431], [SKLPR12]) if ERP has real SKUs
-          if (activeErpSkus.size > 0) {
-            hubRows = hubRows.filter(r => {
-              const code = normSku(r.sku);
-              const isDummy = (code === 'SKHS431' || code === 'SKLPR12') && Number(r.targetMemo || 0) <= 40 && !activeErpSkus.has(code);
-              return !isDummy;
-            });
-            wbState.hubItemsMap[hId] = hubRows;
-          }
+          // Deduplicate existing rows in wbState.hubItemsMap[hId] by clean base SKU code
+          const dedupedMap = new Map();
+          wbState.hubItemsMap[hId].forEach(r => {
+            const base = extractBaseSkuCode(r.sku);
+            if (!base) return;
+            // Skip unused hardcoded defaults when real ERP SKUs exist
+            if (activeErpSkus.size > 0 && (base === 'SKHS431' || base === 'SKLPR12') && Number(r.targetMemo || 0) <= 40 && !activeErpSkus.has(base)) {
+              return;
+            }
+            const masterInfo = erpSkuMaster.find(m => extractBaseSkuCode(m.sku) === base);
+            const catMatch = SKU_CATALOG.find(c => extractBaseSkuCode(c.sku) === base);
+            if (!dedupedMap.has(base)) {
+              dedupedMap.set(base, {
+                ...r,
+                sku: `[${base}]`,
+                name: masterInfo ? masterInfo.name : (catMatch ? catMatch.name : (r.name || base)),
+                unitsPerCarton: r.unitsPerCarton || (catMatch ? catMatch.unitsPerCarton : 5)
+              });
+            } else {
+              const prev = dedupedMap.get(base);
+              prev.targetMemo = Math.max(Number(prev.targetMemo || 0), Number(r.targetMemo || 0));
+            }
+          });
 
-          activeErpSkus.forEach(cleanErpCode => {
-            const formattedSku = `[${cleanErpCode}]`;
-            const alreadyInRows = hubRows.some(r => normSku(r.sku) === cleanErpCode);
-            if (!alreadyInRows) {
-              const masterInfo = erpSkuMaster.find(m => normSku(m.sku) === cleanErpCode);
-              const catMatch = SKU_CATALOG.find(c => normSku(c.sku) === cleanErpCode);
-              hubRows.push({
-                sku: catMatch ? catMatch.sku : formattedSku,
-                name: masterInfo ? masterInfo.name : (catMatch ? catMatch.name : cleanErpCode),
+          activeErpSkus.forEach(base => {
+            if (!dedupedMap.has(base)) {
+              const masterInfo = erpSkuMaster.find(m => extractBaseSkuCode(m.sku) === base);
+              const catMatch = SKU_CATALOG.find(c => extractBaseSkuCode(c.sku) === base);
+              dedupedMap.set(base, {
+                sku: `[${base}]`,
+                name: masterInfo ? masterInfo.name : (catMatch ? catMatch.name : base),
                 unitsPerCarton: catMatch ? catMatch.unitsPerCarton : 5,
                 targetMemo: 0,
                 soldToDate: 0,
@@ -1409,20 +1412,30 @@
             }
           });
 
+          const hubRows = Array.from(dedupedMap.values());
+          wbState.hubItemsMap[hId] = hubRows;
+
           hubRows.forEach(it => {
-            const cleanCode = normSku(it.sku);
-            const matching = hubSerials.filter(s => isGoodStockOnly(s) && normSku(s.sku) === cleanCode);
-            const soldMatching = hubSerials.filter(s => s.status === 'SOLD' && normSku(s.sku) === cleanCode);
+            const base = extractBaseSkuCode(it.sku);
+            const matching = hubSerials.filter(s => isGoodStockOnly(s) && extractBaseSkuCode(s.sku) === base);
+            const soldMatching = hubSerials.filter(s => String(s.status || '').trim().toUpperCase() === 'SOLD' && extractBaseSkuCode(s.sku) === base);
             it.soldToDate = soldMatching.length;
 
             let w1 = 0, w2 = 0, w3 = 0, w4 = 0;
             matching.forEach(s => {
               const sWh = String(s.warehouse || '').trim().toUpperCase();
               const whIdx = whList.findIndex(w => w.toUpperCase() === sWh);
-              if (whIdx === 1 || /^WAREHOUSE\s*2\b/.test(sWh)) w2++;
-              else if (whIdx === 2 || /^WAREHOUSE\s*3\b/.test(sWh)) w3++;
-              else if (whIdx >= 3 || /^WAREHOUSE\s*[4-9]\b/.test(sWh)) w4++;
-              else w1++; // WAREHOUSE1 (Main Hub) or default main hub stock goes to WH 1
+              if (/^WAREHOUSE\s*1\b|^WH\s*1\b|\(HUB\)/.test(sWh) || whIdx === 0) {
+                w1++;
+              } else if (/^WAREHOUSE\s*2\b|^WH\s*2\b/.test(sWh) || whIdx === 1) {
+                w2++;
+              } else if (/^WAREHOUSE\s*3\b|^WH\s*3\b/.test(sWh) || whIdx === 2) {
+                w3++;
+              } else if (/^WAREHOUSE\s*[4-9]\b|^WH\s*[4-9]\b/.test(sWh) || whIdx >= 3) {
+                w4++;
+              } else {
+                w1++;
+              }
             });
 
             it.wh1 = w1;
@@ -1509,8 +1522,8 @@
       const dtApp = document.getElementById('srfDateApproved').value || '';
       const dtRel = document.getElementById('srfDateReleased').value || '';
 
-      const items = getActiveHubItems();
-      const totalItemRows = Math.max(14, items.length + 2);
+      const items = getActiveHubItems().filter(it => computeRowForecast(it).requestedUnits > 0);
+      const totalItemRows = Math.max(12, items.length);
       let itemRowsHtml = '';
       for (let i = 0; i < totalItemRows; i++) {
         const it = items[i];
@@ -1518,7 +1531,7 @@
           const c = computeRowForecast(it);
           const remText = it.customRemark !== undefined
             ? it.customRemark
-            : (c.wholeCartons > 0 ? `${c.wholeCartons} Ctn x ${c.unitsPerCtn} pcs = ${c.requestedUnits} pcs` : '');
+            : `${c.wholeCartons} Ctn x ${c.unitsPerCtn} pcs = ${c.requestedUnits} pcs`;
           itemRowsHtml += `
             <tr>
               <td style="border:1px solid #000;background:#FFF2CC;text-align:center;font-weight:bold;padding:3px 4px;">${it.sku}</td>
@@ -1901,7 +1914,7 @@
       box(L + ic1 + ic2 + ic3 + ic4 + ic5, 562, ic6, 26, '0.851 0.851 0.851');
       txt('REMARKS', L + ic1 + ic2 + ic3 + ic4 + ic5, 572, 7.5, true, '0 0 0', 'center', ic6);
 
-      const items = getActiveHubItems();
+      const items = getActiveHubItems().filter(it => computeRowForecast(it).requestedUnits > 0);
       let curY = 562;
       const rowH = 14.5;
       for (let i = 0; i < 14; i++) {
@@ -1918,7 +1931,7 @@
           const c = computeRowForecast(it);
           const remText = it.customRemark !== undefined
             ? it.customRemark
-            : (c.wholeCartons > 0 ? `${c.wholeCartons} Ctn x ${c.unitsPerCtn} pcs = ${c.requestedUnits} pcs` : '');
+            : `${c.wholeCartons} Ctn x ${c.unitsPerCtn} pcs = ${c.requestedUnits} pcs`;
           txt(it.sku, L, curY + 4.5, 7.2, true, '0 0 0', 'center', ic1);
           txt(it.name, L + ic1, curY + 4.5, 7.2, true, '0 0 0', 'center', ic2);
           txt(String(c.requestedUnits), L + ic1 + ic2, curY + 4.5, 7.5, true, '0 0 0', 'center', ic3);
