@@ -893,13 +893,10 @@
         const mainApp = JSON.parse(raw);
         const erpSkuMaster = Array.isArray(mainApp.skuMaster) ? mainApp.skuMaster : [];
         const allHubIds = Object.keys(HUB_PRESETS);
-        let syncedHubCount = 0;
 
-        // Sync ALL hubs independently using exact SKU codes + SKU Master from HybridTrack ERP
         allHubIds.forEach(hId => {
           const erpHub = mainApp?.hubs?.[hId];
           if (!erpHub) return;
-          syncedHubCount++;
 
           if (!wbState.hubItemsMap) wbState.hubItemsMap = {};
           if (!Array.isArray(wbState.hubItemsMap[hId])) {
@@ -909,6 +906,11 @@
           const whList = erpHub.warehouses || [];
           const hubRows = wbState.hubItemsMap[hId];
 
+          // Fix any legacy double-bracketed SKU codes like [[BLCKS11]] -> [BLCKS11]
+          hubRows.forEach(r => {
+            r.sku = String(r.sku || '').replace(/^\[+/, '[').replace(/\]+$/, ']');
+          });
+
           // Automatically include any SKUs from HybridTrack ERP that have SOH or Sales in this Hub
           const activeErpSkus = new Set([
             ...erpSkuMaster.map(m => String(m.sku || '').trim().toUpperCase()),
@@ -916,25 +918,27 @@
           ].filter(Boolean));
 
           activeErpSkus.forEach(erpSkuCode => {
+            const cleanErpCode = erpSkuCode.replace(/^\[+|\]+$/g, '').trim();
+            const formattedSku = `[${cleanErpCode}]`;
             const hasUnits = (erpHub.serials || []).some(s =>
-              String(s.sku || '').trim().toUpperCase() === erpSkuCode &&
+              String(s.sku || '').replace(/^\[+|\]+$/g, '').trim().toUpperCase() === cleanErpCode &&
               (s.status === 'IN_STOCK' || s.status === 'RECONDITIONED' || s.status === 'SOLD')
             );
             const alreadyInRows = hubRows.some(r =>
-              r.sku.replace(/[\[\]]/g, '').toUpperCase() === erpSkuCode ||
-              r.name.toUpperCase() === erpSkuCode
+              r.sku.replace(/^\[+|\]+$/g, '').trim().toUpperCase() === cleanErpCode ||
+              r.name.trim().toUpperCase() === cleanErpCode
             );
             if (hasUnits && !alreadyInRows) {
-              const masterInfo = erpSkuMaster.find(m => String(m.sku || '').trim().toUpperCase() === erpSkuCode);
+              const masterInfo = erpSkuMaster.find(m => String(m.sku || '').replace(/^\[+|\]+$/g, '').trim().toUpperCase() === cleanErpCode);
               const catMatch = SKU_CATALOG.find(c =>
-                c.sku.replace(/[\[\]]/g, '').toUpperCase() === erpSkuCode ||
-                c.name.toUpperCase() === erpSkuCode
+                c.sku.replace(/^\[+|\]+$/g, '').trim().toUpperCase() === cleanErpCode ||
+                c.name.trim().toUpperCase() === cleanErpCode
               );
               hubRows.push({
-                sku: catMatch ? catMatch.sku : `[${erpSkuCode}]`,
-                name: masterInfo ? masterInfo.name : (catMatch ? catMatch.name : erpSkuCode),
+                sku: catMatch ? catMatch.sku : formattedSku,
+                name: masterInfo ? masterInfo.name : (catMatch ? catMatch.name : cleanErpCode),
                 unitsPerCarton: catMatch ? catMatch.unitsPerCarton : 5,
-                targetMemo: (catMatch ? catMatch.unitsPerCarton : 5) * 4,
+                targetMemo: 0,
                 soldToDate: 0,
                 wh1: 0, wh2: 0, wh3: 0, wh4: 0, incomingTransit: 0,
                 approvedUnits: '', issuedUnits: ''
@@ -943,11 +947,11 @@
           });
 
           hubRows.forEach(it => {
-            const cleanCode = it.sku.replace(/[\[\]]/g, '').trim().toUpperCase();
+            const cleanCode = it.sku.replace(/^\[+|\]+$/g, '').trim().toUpperCase();
             const cleanName = String(it.name || '').trim().toUpperCase();
             const isSameSku = (serialSku) => {
-              const sCode = String(serialSku || '').replace(/[\[\]]/g, '').trim().toUpperCase();
-              return sCode === cleanCode || sCode === cleanName || cleanName.includes(sCode);
+              const sCode = String(serialSku || '').replace(/^\[+|\]+$/g, '').trim().toUpperCase();
+              return sCode === cleanCode || sCode === cleanName;
             };
 
             const matching = (erpHub.serials || []).filter(s =>
@@ -957,10 +961,21 @@
               s.status === 'SOLD' && isSameSku(s.sku)
             );
             it.soldToDate = soldMatching.length;
-            it.wh1 = whList[0] ? matching.filter(s => s.warehouse === whList[0]).length : matching.length;
-            it.wh2 = whList[1] ? matching.filter(s => s.warehouse === whList[1]).length : 0;
-            it.wh3 = whList[2] ? matching.filter(s => s.warehouse === whList[2]).length : 0;
-            it.wh4 = whList[3] ? matching.filter(s => s.warehouse === whList[3]).length : 0;
+
+            const w1Count = whList[0] ? matching.filter(s => s.warehouse === whList[0]).length : matching.length;
+            const w2Count = whList[1] ? matching.filter(s => s.warehouse === whList[1]).length : 0;
+            const w3Count = whList[2] ? matching.filter(s => s.warehouse === whList[2]).length : 0;
+            // Include WH4 + any additional warehouses (WH5+) so total SOH always equals 100% of Hub stock
+            const w4PlusCount = whList.length > 3
+              ? matching.filter(s => whList.slice(3).includes(s.warehouse)).length
+              : 0;
+            const accounted = w1Count + w2Count + w3Count + w4PlusCount;
+            const remainder = Math.max(0, matching.length - accounted);
+
+            it.wh1 = w1Count + remainder;
+            it.wh2 = w2Count;
+            it.wh3 = w3Count;
+            it.wh4 = w4PlusCount;
           });
         });
 
