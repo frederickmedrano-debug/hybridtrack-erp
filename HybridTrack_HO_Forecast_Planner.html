@@ -130,7 +130,7 @@
         </div>
         <div>
           <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white">Official Stock Request Form (FRM-SRF-005) &amp; Carton Forecast</h1>
-          <p class="text-[11px] text-orange-300 font-medium">Per-Hub Independent SRF • Live ERP Sales &amp; SOH Sync • Whole-Carton Rounding</p>
+          <p class="text-[11px] text-orange-300 font-medium">Per-Hub Independent SRF • Live ERP Sales &amp; Good SOH Sync • Whole-Carton Rounding</p>
         </div>
       </div>
 
@@ -223,7 +223,7 @@
           📋 HRFW / Target Memo &amp; SKU Codes <span id="badgeTargetUnits" class="ml-1 px-1.5 py-0.5 rounded bg-gray-200 text-gray-800 mono text-[10px]">0 units</span>
         </button>
         <button type="button" data-sheet="rem" onclick="switchWorkbookTab('rem')" class="wb-tab px-4 py-2 rounded-xl font-bold text-gray-600 hover:bg-gray-100 transition">
-          📦 Remaining Stocks in Hub &amp; Lead Time <span id="badgeSohUnits" class="ml-1 px-1.5 py-0.5 rounded bg-gray-200 text-gray-800 mono text-[10px]">0 SOH</span>
+          📦 Remaining Good Stocks in Hub <span id="badgeSohUnits" class="ml-1 px-1.5 py-0.5 rounded bg-gray-200 text-gray-800 mono text-[10px]">0 SOH</span>
         </button>
         <button type="button" data-sheet="log" onclick="switchWorkbookTab('log')" class="wb-tab px-4 py-2 rounded-xl font-bold text-gray-600 hover:bg-gray-100 transition">
           🗂️ SRF Transaction Log <span id="badgeLogCount" class="ml-1 px-1.5 py-0.5 rounded bg-gray-200 text-gray-800 mono text-[10px]">0 SRFs</span>
@@ -275,218 +275,219 @@
               </colgroup>
               <tbody>
                 <tr>
-                  <th class="text-center font-bold bg-white">REQUESTING DEPT./WAREHOUSE</th>
-                  <th class="text-center font-bold bg-white">ISSUING WAREHOUSE CODE</th>
+                  <th class="text-center font-bold">REQUESTING DEPT./WAREHOUSE</th>
+                  <th class="text-center font-bold">ISSUING WAREHOUSE CODE</th>
                   <td class="font-bold">SRF NO.:</td>
-                  <td>
-                    <input type="text" id="srfDocNoField" readonly class="srf-input-clean font-bold text-[#0070C0]" value="SRF-WH-RIZ1TER-2026-054" />
-                  </td>
+                  <td id="srfDocNoField" class="font-bold text-[#0070C0]">SRF-WH-RIZ1TER-2026-054</td>
                 </tr>
                 <tr>
                   <td rowspan="2" class="text-center font-bold text-xs">
                     <span id="srfReqDeptPrefix">WH-</span><span id="srfReqDeptRed" class="text-[#C00000]">RIZ1TER</span>
                   </td>
-                  <td rowspan="2" class="text-center font-bold text-xs text-[#0070C0]">
+                  <td rowspan="2" class="text-center">
                     <input type="text" id="srfIssuingWhInput" value="WH-EAS" class="srf-input-clean text-center font-bold text-[#0070C0]" />
                   </td>
                   <td class="font-bold">DATE REQUESTED:</td>
-                  <td>
-                    <input type="text" id="srfDateRequested" class="srf-input-clean text-[#0070C0]" />
-                  </td>
+                  <td><input type="text" id="srfDateRequested" class="srf-input-clean text-[#0070C0]" /></td>
                 </tr>
                 <tr>
                   <td class="font-bold">REMARKS:</td>
-                  <td>
-                    <input type="text" id="srfTopRemarks" placeholder="Optional remarks..." class="srf-input-clean" />
-                  </td>
+                  <td><input type="text" id="srfTopRemarks" placeholder="Optional remarks..." class="srf-input-clean" /></td>
                 </tr>
+              </tbody>
+            </table>
 
-                <!-- DELIVERY INFORMATION DETAILS -->
+            <!-- DELIVERY INFORMATION DETAILS -->
+            <table class="srf-table" style="border-top: none;">
+              <colgroup>
+                <col style="width: 24%;" />
+                <col style="width: 24%;" />
+                <col style="width: 18%;" />
+                <col style="width: 34%;" />
+              </colgroup>
+              <tbody>
                 <tr>
-                  <td colspan="4" class="srf-sec-hdr">DELIVERY INFORMATION DETAILS</td>
+                  <td colspan="4" class="srf-sec-hdr" style="border-top: none;">DELIVERY INFORMATION DETAILS</td>
                 </tr>
                 <tr>
-                  <td class="font-bold text-center">ADDRESSEE:</td>
+                  <td class="text-center font-bold">ADDRESSEE:</td>
                   <td class="srf-yellow text-center">
-                    <input type="text" id="srfAddressee" value="VERNELL GOBRES" class="srf-input-clean text-center font-bold text-[#385723]" />
+                    <input type="text" id="srfAddressee" class="srf-input-clean text-center font-bold text-[#385723]" />
                   </td>
-                  <td class="font-bold text-center">MODE OF SHIPMENT:</td>
-                  <td class="py-1 px-2">
-                    <div class="flex flex-col gap-1 text-[10.5px] font-bold">
-                      <label class="inline-flex items-center gap-1.5 cursor-pointer">
-                        <input type="checkbox" id="chkShipLand" checked onchange="selectShipmentMode('LAND')" class="srf-chk-box" />
-                        <span>LAND</span>
-                      </label>
-                      <label class="inline-flex items-center gap-1.5 cursor-pointer">
-                        <input type="checkbox" id="chkShipSea" onchange="selectShipmentMode('SEA')" class="srf-chk-box" />
-                        <span>SEA</span>
-                      </label>
-                      <label class="inline-flex items-center gap-1.5 cursor-pointer">
-                        <input type="checkbox" id="chkShipAir" onchange="selectShipmentMode('AIR')" class="srf-chk-box" />
-                        <span>AIR</span>
-                      </label>
-                    </div>
+                  <td class="text-center font-bold">MODE OF SHIPMENT:</td>
+                  <td class="font-bold leading-snug">
+                    <label class="block cursor-pointer"><input type="checkbox" id="chkShipLand" checked class="srf-chk-box mr-1.5" /> LAND</label>
+                    <label class="block cursor-pointer"><input type="checkbox" id="chkShipSea" class="srf-chk-box mr-1.5" /> SEA</label>
+                    <label class="block cursor-pointer"><input type="checkbox" id="chkShipAir" class="srf-chk-box mr-1.5" /> AIR</label>
                   </td>
                 </tr>
                 <tr>
-                  <td class="font-bold text-center">CONTACT NUMBER:</td>
+                  <td class="text-center font-bold">CONTACT NUMBER:</td>
                   <td class="srf-yellow text-center">
-                    <input type="text" id="srfContactNo" value="9649632273" class="srf-input-clean text-center font-bold" />
+                    <input type="text" id="srfContactNo" class="srf-input-clean text-center font-bold" />
                   </td>
-                  <td class="font-bold text-center">DELIVERY ADDRESS:</td>
-                  <td class="p-0"></td>
+                  <td class="text-center font-bold">DELIVERY ADDRESS:</td>
+                  <td></td>
                 </tr>
                 <tr>
-                  <td class="font-bold text-center">EMAIL ADDRESS:</td>
+                  <td class="text-center font-bold">EMAIL ADDRESS:</td>
                   <td class="srf-yellow text-center">
-                    <input type="text" id="srfEmailAddr" value="vernellgobres.hybridsolutions@gmail.com" class="srf-input-clean text-center text-[#0563C1] underline text-[10px]" />
+                    <input type="text" id="srfEmailAddr" class="srf-input-clean text-center text-[#0563C1] underline" />
                   </td>
                   <td colspan="2" class="srf-yellow text-center">
-                    <input type="text" id="srfDeliveryAddress" value="BLK 3 LOT8 PHASE2 REMBERLAND DALIG TERESA RIZAL" class="srf-input-clean text-center font-bold text-[10.5px]" />
+                    <input type="text" id="srfDeliveryAddress" class="srf-input-clean text-center font-bold" />
                   </td>
                 </tr>
                 <tr>
-                  <td class="font-bold text-center">EXP. DELIVERY DATE:</td>
+                  <td class="text-center font-bold">EXP. DELIVERY DATE:</td>
                   <td class="text-center">
                     <input type="date" id="srfExpDeliveryDate" class="srf-input-clean text-center" />
                   </td>
-                  <td colspan="2" class="py-1 px-2">
+                  <td colspan="2">
                     <div class="flex flex-wrap items-center gap-1.5 text-[10.5px]">
-                      <span class="font-bold">City:</span>
-                      <input type="text" id="srfCity" value="TERESA" class="srf-yellow px-1.5 py-0.5 font-bold w-24 text-center border-0 outline-none" />
-                      <span class="font-bold">State:</span>
-                      <input type="text" id="srfState" value="RIZAL" class="srf-yellow px-1.5 py-0.5 font-bold w-24 text-center border-0 outline-none" />
-                      <span class="font-bold">P.Code:</span>
-                      <input type="text" id="srfPostalCode" value="1880" class="srf-yellow px-1.5 py-0.5 font-bold w-14 text-center border-0 outline-none" />
+                      <strong>City:</strong>
+                      <input type="text" id="srfCity" class="srf-yellow px-1.5 py-0.5 font-bold w-24 outline-none" />
+                      <strong>State:</strong>
+                      <input type="text" id="srfState" class="srf-yellow px-1.5 py-0.5 font-bold w-24 outline-none" />
+                      <strong>P.Code:</strong>
+                      <input type="text" id="srfPostalCode" class="srf-yellow px-1.5 py-0.5 font-bold w-14 outline-none" />
                     </div>
                   </td>
                 </tr>
               </tbody>
             </table>
 
-            <!-- ITEM DETAILS TABLE -->
-            <table class="srf-table" style="margin-top: -1px;">
+            <!-- ITEM DETAILS -->
+            <table class="srf-table" style="border-top: none;">
               <colgroup>
-                <col style="width: 15%;" />
+                <col style="width: 16%;" />
                 <col style="width: 24%;" />
+                <col style="width: 10%;" />
+                <col style="width: 10%;" />
                 <col style="width: 11%;" />
-                <col style="width: 11%;" />
-                <col style="width: 11%;" />
-                <col style="width: 28%;" />
+                <col style="width: 29%;" />
               </colgroup>
               <thead>
                 <tr>
-                  <th colspan="6" class="srf-sec-hdr">ITEM DETAILS</th>
+                  <td colspan="6" class="srf-sec-hdr" style="border-top: none;">ITEM DETAILS</td>
                 </tr>
-                <tr>
-                  <th rowspan="2" class="text-center font-bold bg-[#D9D9D9]">SKU CODE</th>
-                  <th rowspan="2" class="text-center font-bold bg-[#D9D9D9]">PRODUCT NAME</th>
-                  <th colspan="3" class="text-center font-bold bg-[#D9D9D9]">NO. OF UNITS</th>
-                  <th rowspan="2" class="text-center font-bold bg-[#D9D9D9]">REMARKS</th>
+                <tr style="background-color: #D9D9D9;">
+                  <th rowspan="2" class="text-center font-bold">SKU CODE</th>
+                  <th rowspan="2" class="text-center font-bold">PRODUCT NAME</th>
+                  <th colspan="3" class="text-center font-bold">NO. OF UNITS</th>
+                  <th rowspan="2" class="text-center font-bold">REMARKS</th>
                 </tr>
-                <tr>
-                  <th class="text-center font-bold bg-[#D9D9D9] text-[10px]">REQUESTED</th>
-                  <th class="text-center font-bold bg-[#D9D9D9] text-[10px]">APPROVED</th>
-                  <th class="text-center font-bold bg-[#D9D9D9] text-[10px]">ISSUED</th>
+                <tr style="background-color: #D9D9D9;">
+                  <th class="text-center font-bold text-[9.5px]">REQUESTED</th>
+                  <th class="text-center font-bold text-[9.5px]">APPROVED</th>
+                  <th class="text-center font-bold text-[9.5px]">ISSUED</th>
                 </tr>
               </thead>
               <tbody id="srfItemDetailsBody"></tbody>
             </table>
 
-            <!-- OTHER ITEMS TABLE -->
-            <table class="srf-table" style="margin-top: -1px;">
+            <!-- OTHER ITEMS -->
+            <table class="srf-table" style="border-top: none;">
               <colgroup>
-                <col style="width: 39%;" />
+                <col style="width: 40%;" />
+                <col style="width: 10%;" />
+                <col style="width: 10%;" />
                 <col style="width: 11%;" />
-                <col style="width: 11%;" />
-                <col style="width: 11%;" />
-                <col style="width: 28%;" />
+                <col style="width: 29%;" />
               </colgroup>
               <thead>
                 <tr>
-                  <th colspan="5" class="srf-sec-hdr">OTHER ITEMS</th>
+                  <td colspan="5" class="srf-sec-hdr" style="border-top: none;">OTHER ITEMS</td>
                 </tr>
-                <tr>
-                  <th rowspan="2" class="text-center font-bold bg-[#D9D9D9]">DESCRIPTION</th>
-                  <th colspan="3" class="text-center font-bold bg-[#D9D9D9]">NO. OF UNITS</th>
-                  <th rowspan="2" class="text-center font-bold bg-[#D9D9D9]">ISSUING WAREHOUSE'S REMARKS</th>
+                <tr style="background-color: #D9D9D9;">
+                  <th rowspan="2" class="text-center font-bold">DESCRIPTION</th>
+                  <th colspan="3" class="text-center font-bold">NO. OF UNITS</th>
+                  <th rowspan="2" class="text-center font-bold">ISSUING WAREHOUSE'S REMARKS</th>
                 </tr>
-                <tr>
-                  <th class="text-center font-bold bg-[#D9D9D9] text-[10px]">REQUESTED</th>
-                  <th class="text-center font-bold bg-[#D9D9D9] text-[10px]">APPROVED</th>
-                  <th class="text-center font-bold bg-[#D9D9D9] text-[10px]">ISSUED</th>
+                <tr style="background-color: #D9D9D9;">
+                  <th class="text-center font-bold text-[9.5px]">REQUESTED</th>
+                  <th class="text-center font-bold text-[9.5px]">APPROVED</th>
+                  <th class="text-center font-bold text-[9.5px]">ISSUED</th>
                 </tr>
               </thead>
               <tbody id="srfOtherItemsBody"></tbody>
             </table>
 
-            <!-- STOCK REQUEST APPROVALS & ISSUANCE APPROVALS -->
-            <table class="srf-table" style="margin-top: -1px;">
+            <!-- STOCK REQUEST APPROVALS -->
+            <table class="srf-table" style="border-top: none;">
               <colgroup>
-                <col style="width: 35%;" />
-                <col style="width: 32.5%;" />
-                <col style="width: 32.5%;" />
+                <col style="width: 34%;" />
+                <col style="width: 33%;" />
+                <col style="width: 33%;" />
               </colgroup>
               <tbody>
                 <tr>
-                  <td colspan="3" class="srf-appr-hdr">STOCK REQUEST APPROVALS</td>
-                </tr>
-                <tr style="vertical-align: top;">
-                  <td class="p-2 align-top">
-                    <div class="font-bold text-[10.5px] mb-10">PREPARED BY:</div>
-                    <div class="text-center space-y-0.5">
-                      <input type="text" id="srfPreparedByName" value="VERNELL GOBRES" class="srf-input-clean text-center font-bold uppercase" />
-                      <div class="border-t border-black pt-0.5 font-bold text-[10px]">Signature over Printed Name/Date</div>
-                      <input type="text" id="srfPreparedByTitle" value="REQUESTING DEPARTMENT STAFF-IN-CHARGE / LOGTECH" class="srf-input-clean text-center font-bold text-[9.5px] uppercase" />
-                    </div>
-                  </td>
-                  <td class="p-2 align-top">
-                    <div class="font-bold text-[10.5px] mb-10">REVIEWED &amp; APPROVED:</div>
-                    <div class="text-center space-y-0.5">
-                      <input type="text" id="srfReviewedByName" value="GLADIES MARIE CASTRO" class="srf-input-clean text-center font-bold uppercase" />
-                      <div class="border-t border-black pt-0.5 font-bold text-[10px]">Signature over Printed Name/Date</div>
-                      <input type="text" id="srfReviewedByTitle" value="REQUESTING HUB MANAGER" class="srf-input-clean text-center font-bold text-[9.5px] uppercase" />
-                    </div>
-                  </td>
-                  <td class="p-2 align-top">
-                    <div class="font-bold text-[10.5px] mb-10">APPROVED BY:</div>
-                    <div class="text-center space-y-0.5">
-                      <input type="text" id="srfApprovedByName" value="HANNA PARADO BUITIZON" class="srf-input-clean text-center font-bold uppercase" />
-                      <div class="border-t border-black pt-0.5 font-bold text-[10px]">Signature over Printed Name/Date</div>
-                      <input type="text" id="srfApprovedByTitle" value="REQUESTING DEPARTMENT HEAD / REGIONAL DIRECTOR" class="srf-input-clean text-center font-bold text-[9.5px] uppercase" />
-                    </div>
-                  </td>
-                </tr>
-
-                <!-- ISSUANCE APPROVALS -->
-                <tr>
-                  <td colspan="3" class="srf-appr-hdr">ISSUANCE APPROVALS</td>
+                  <td colspan="3" class="srf-appr-hdr" style="border-top: none;">STOCK REQUEST APPROVALS</td>
                 </tr>
                 <tr>
-                  <td rowspan="3" class="p-2 align-top">
-                    <div class="font-bold text-[10.5px] mb-10">RECEIVED &amp; APPROVED BY:</div>
-                    <div class="text-center space-y-0.5">
-                      <input type="text" id="srfIssuingHeadName" value="" placeholder="_________________________" class="srf-input-clean text-center font-bold uppercase" />
-                      <div class="border-t border-black pt-0.5 font-bold text-[10px]">Signature over Printed Name</div>
-                      <div class="font-bold text-[9.5px] uppercase">ISSUING WAREHOUSE HEAD</div>
+                  <td class="align-top p-2">
+                    <div class="font-bold text-[10px] mb-6">PREPARED BY:</div>
+                    <div class="text-center">
+                      <input type="text" id="srfPreparedByName" class="srf-input-clean text-center font-bold" />
+                      <div class="border-t border-black pt-0.5 text-[9px] font-bold">Signature over Printed Name/Date</div>
+                      <input type="text" id="srfPreparedByTitle" class="srf-input-clean text-center font-bold text-[8.5px]" />
                     </div>
                   </td>
-                  <td class="font-bold text-center">DATE RECEIVED:</td>
-                  <td><input type="date" id="srfDateReceived" class="srf-input-clean text-center" /></td>
-                </tr>
-                <tr>
-                  <td class="font-bold text-center">DATE APPROVED:</td>
-                  <td><input type="date" id="srfDateApproved" class="srf-input-clean text-center" /></td>
-                </tr>
-                <tr>
-                  <td class="font-bold text-center">DATE RELEASED:</td>
-                  <td><input type="date" id="srfDateReleased" class="srf-input-clean text-center" /></td>
+                  <td class="align-top p-2">
+                    <div class="font-bold text-[10px] mb-6">REVIEWED &amp; APPROVED:</div>
+                    <div class="text-center">
+                      <input type="text" id="srfReviewedByName" class="srf-input-clean text-center font-bold" />
+                      <div class="border-t border-black pt-0.5 text-[9px] font-bold">Signature over Printed Name/Date</div>
+                      <input type="text" id="srfReviewedByTitle" value="REQUESTING HUB MANAGER" class="srf-input-clean text-center font-bold text-[8.5px]" />
+                    </div>
+                  </td>
+                  <td class="align-top p-2">
+                    <div class="font-bold text-[10px] mb-6">APPROVED BY:</div>
+                    <div class="text-center">
+                      <input type="text" id="srfApprovedByName" value="HANNA PARADO BATIZON" class="srf-input-clean text-center font-bold" />
+                      <div class="border-t border-black pt-0.5 text-[9px] font-bold">Signature over Printed Name/Date</div>
+                      <input type="text" id="srfApprovedByTitle" value="REQUESTING DEPARTMENT HEAD / REGIONAL DIRECTOR" class="srf-input-clean text-center font-bold text-[8.5px]" />
+                    </div>
+                  </td>
                 </tr>
               </tbody>
             </table>
 
-            <!-- DOCUMENT FOOTER -->
-            <div class="flex items-center justify-between text-[10px] font-bold text-black mt-1.5 px-0.5">
+            <!-- ISSUANCE APPROVALS -->
+            <table class="srf-table" style="border-top: none;">
+              <colgroup>
+                <col style="width: 34%;" />
+                <col style="width: 33%;" />
+                <col style="width: 33%;" />
+              </colgroup>
+              <tbody>
+                <tr>
+                  <td colspan="3" class="srf-appr-hdr" style="border-top: none;">ISSUANCE APPROVALS</td>
+                </tr>
+                <tr>
+                  <td rowspan="3" class="align-top p-2">
+                    <div class="font-bold text-[10px] mb-5">RECEIVED &amp; APPROVED BY:</div>
+                    <div class="text-center">
+                      <input type="text" id="srfIssuingHeadName" placeholder="Printed Name" class="srf-input-clean text-center font-bold" />
+                      <div class="border-t border-black pt-0.5 text-[9px] font-bold">Signature over Printed Name</div>
+                      <div class="text-[8.5px] font-bold">ISSUING WAREHOUSE HEAD</div>
+                    </div>
+                  </td>
+                  <td class="text-center font-bold">DATE RECEIVED:</td>
+                  <td><input type="text" id="srfDateReceived" class="srf-input-clean text-center" /></td>
+                </tr>
+                <tr>
+                  <td class="text-center font-bold">DATE APPROVED:</td>
+                  <td><input type="text" id="srfDateApproved" class="srf-input-clean text-center" /></td>
+                </tr>
+                <tr>
+                  <td class="text-center font-bold">DATE RELEASED:</td>
+                  <td><input type="text" id="srfDateReleased" class="srf-input-clean text-center" /></td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="flex justify-between items-center text-[9.5px] font-bold mt-1.5">
               <span>FRM-SRF-005</span>
               <span>Rev5 Iss6 04-Dec-2021</span>
             </div>
@@ -497,111 +498,94 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- SHEET 2: HRFW / TARGET MEMO, WEEKLY SALES & AUTO NEED SRF CALCULATOR-->
+    <!-- SHEET 2: HRFW / TARGET MEMO & AUTO WEEKLY CARTON REPLENISHMENT      -->
     <!-- =================================================================== -->
-    <section id="view-hrfw" class="wb-section hidden space-y-4">
-      <div class="bg-white rounded-2xl border border-gray-200 p-4 shadow-2xs flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="text-sm font-extrabold text-gray-900">📋 Worksheet 2: Target Memo + Weekly Sales + Remaining Inv → Auto Need SRF</h2>
-          <p class="text-xs text-gray-500">I-input ang <strong>Monthly Target Memo</strong> at <strong>Sales Deducted (Sold)</strong> para makita ang <strong>Remaining Target</strong>, <strong>Weekly Run-Rate (pcs/wk)</strong>, <strong>Weeks of Stock Left</strong>, at <strong>Auto Weekly Need SRF (Cartons &amp; Units)</strong>!</p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <button type="button" onclick="syncFromHybridTrackLocalStorage(true)" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-2xs">
-            ↻ Auto-Pull Sold &amp; Remaining Inv (HybridTrack)
-          </button>
-          <button type="button" onclick="addNewSkuRowToWorkbook()" class="px-3.5 py-2 rounded-xl bg-[#1F2937] hover:bg-black text-white text-xs font-bold">
-            + Add SKU Row
-          </button>
-          <button type="button" onclick="switchWorkbookTab('srf1')" class="px-3.5 py-2 rounded-xl bg-[#F58220] hover:bg-[#D96B0E] text-white text-xs font-extrabold shadow-2xs">
-            Generate Weekly SRF-1 →
+    <section id="view-hrfw" class="wb-section hidden">
+      <div class="bg-white rounded-2xl border border-gray-200 p-4 sm:p-5 shadow-2xs space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-extrabold text-gray-900">📋 Worksheet 2: HRFW / Hub Manager Monthly Target Memo &amp; Auto Carton Replenishment</h2>
+            <p class="text-xs text-gray-500">I-input ang <strong>Monthly Target</strong> ni Hub Manager; ang <strong>Weekly Sales</strong> at <strong>Remaining Good SOH (WH1)</strong> ay live-synced mula sa HybridTrack ERP.</p>
+          </div>
+          <button type="button" onclick="switchWorkbookTab('srf1')" class="px-3.5 py-2 rounded-xl bg-[#F58220] hover:bg-[#D96B0E] text-white text-xs font-extrabold">
+            View SRF-1 Form →
           </button>
         </div>
-      </div>
 
-      <div class="bg-white rounded-2xl border border-gray-200 shadow-2xs overflow-hidden">
-        <div class="overflow-x-auto">
+        <div class="overflow-x-auto border border-gray-200 rounded-xl">
           <table class="w-full text-left border-collapse text-xs">
             <thead class="bg-[#18222F] text-white text-[10.5px] uppercase">
               <tr>
                 <th class="py-2.5 px-3">SKU Code</th>
                 <th class="py-2.5 px-3">Product Name</th>
                 <th class="py-2.5 px-2 text-center">Units / Ctn</th>
-                <th class="py-2.5 px-2 text-center bg-amber-900/70 text-amber-200">1. Monthly Target<br/><span class="text-[9px] font-normal">(From Hub Mgr)</span></th>
-                <th class="py-2.5 px-2 text-center bg-rose-900/70 text-rose-200">2. Weekly Sales<br/><span class="text-[9px] font-normal">(Deducted / Sold)</span></th>
-                <th class="py-2.5 px-2 text-center bg-slate-800 text-slate-200">3. Rem. Target<br/><span class="text-[9px] font-normal">(Target − Sold)</span></th>
-                <th class="py-2.5 px-2 text-center bg-emerald-900/80 text-emerald-200">4. Remaining Inv<br/><span class="text-[9px] font-normal">(HybridTrack SOH)</span></th>
+                <th class="py-2.5 px-2 text-center bg-amber-900/60">1. Monthly Target<br/><span class="text-[9px] text-amber-200">(From Hub Mgr)</span></th>
+                <th class="py-2.5 px-2 text-center bg-rose-900/60">2. Weekly Sales<br/><span class="text-[9px] text-rose-200">(Deducted / Sold)</span></th>
+                <th class="py-2.5 px-2 text-center bg-indigo-900/60">3. Rem. Target<br/><span class="text-[9px] text-indigo-200">(Target − Sold)</span></th>
+                <th class="py-2.5 px-2 text-center bg-emerald-900/60">4. Remaining Inv<br/><span class="text-[9px] text-emerald-200">(Good SOH Only)</span></th>
                 <th class="py-2.5 px-2 text-center">Weekly Pace &amp;<br/>Stock Cover</th>
-                <th class="py-2.5 px-3 text-center bg-[#D96B0E] text-white">5. Auto Need SRF<br/><span class="text-[9px] font-normal">(Weekly Cartons/Pcs)</span></th>
+                <th class="py-2.5 px-2 text-center bg-orange-900/60">5. Auto Need SRF<br/><span class="text-[9px] text-orange-200">(Weekly Cartons/Pcs)</span></th>
                 <th class="py-2.5 px-2 text-center">Remove</th>
               </tr>
             </thead>
             <tbody id="hrfwTableBody" class="divide-y divide-gray-200"></tbody>
-            <tfoot id="hrfwTableFoot" class="bg-gray-100 font-extrabold border-t-2 border-gray-300"></tfoot>
           </table>
         </div>
       </div>
     </section>
 
     <!-- =================================================================== -->
-    <!-- SHEET 3: REMAINING STOCKS IN HUB & LEAD TIME                        -->
+    <!-- SHEET 3: REMAINING GOOD STOCKS IN HUB (PHYSICAL SOH)                -->
     <!-- =================================================================== -->
-    <section id="view-rem" class="wb-section hidden space-y-4">
-      <div class="bg-white rounded-2xl border border-gray-200 p-4 shadow-2xs flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="text-sm font-extrabold text-gray-900">📦 Worksheet 3: Remaining Stocks in Hub (Physical SOH) &amp; Lead Time</h2>
-          <p class="text-xs text-gray-500">Ilagay ang actual remaining good stock per warehouse sa Hub (o i-click ang <strong>Auto-Pull from HybridTrack ERP</strong>).</p>
+    <section id="view-rem" class="wb-section hidden">
+      <div class="bg-white rounded-2xl border border-gray-200 p-4 sm:p-5 shadow-2xs space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-extrabold text-gray-900">📦 Worksheet 3: Remaining Good Stocks in Hub (Physical SOH — Good Category Only)</h2>
+            <p class="text-xs text-gray-500">Strictly <strong>Good / Brand-New (`IN_STOCK`)</strong> units only (hindi kasama ang Recondition, Imperfect/QA, o Warranty/Quarantine).</p>
+          </div>
+          <button type="button" onclick="syncFromHybridTrackLocalStorage(true)" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">
+            ↻ Pull Live Good SOH from HybridTrack ERP
+          </button>
         </div>
-        <button type="button" onclick="syncFromHybridTrackLocalStorage(true)" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
-          ↻ Pull Live SOH from HybridTrack ERP
-        </button>
-      </div>
 
-      <div class="bg-white rounded-2xl border border-gray-200 shadow-2xs overflow-hidden">
-        <div class="overflow-x-auto">
+        <div class="overflow-x-auto border border-gray-200 rounded-xl">
           <table class="w-full text-left border-collapse text-xs">
-            <thead class="bg-[#18222F] text-white text-[11px] uppercase">
+            <thead class="bg-[#18222F] text-white text-[10.5px] uppercase">
               <tr>
                 <th class="py-2.5 px-3">SKU Code</th>
                 <th class="py-2.5 px-3">Product Name</th>
-                <th class="py-2.5 px-3 text-center">WH 1 (Main Hub)</th>
-                <th class="py-2.5 px-3 text-center">WH 2</th>
-                <th class="py-2.5 px-3 text-center">WH 3</th>
-                <th class="py-2.5 px-3 text-center">WH 4</th>
-                <th class="py-2.5 px-3 text-center bg-emerald-900/70">Total Rem. SOH</th>
-                <th class="py-2.5 px-3 text-center">Incoming IWTF</th>
+                <th class="py-2.5 px-2 text-center bg-emerald-900/60">WH 1 (Main Hub)</th>
+                <th class="py-2.5 px-2 text-center">WH 2</th>
+                <th class="py-2.5 px-2 text-center">WH 3</th>
+                <th class="py-2.5 px-2 text-center">WH 4</th>
+                <th class="py-2.5 px-2 text-center bg-emerald-800">Total Good SOH</th>
+                <th class="py-2.5 px-2 text-center bg-purple-900/60">Incoming IWTF</th>
               </tr>
             </thead>
             <tbody id="remainingStocksBody" class="divide-y divide-gray-200"></tbody>
-            <tfoot id="remainingStocksFoot" class="bg-gray-100 font-extrabold border-t-2 border-gray-300"></tfoot>
           </table>
         </div>
       </div>
     </section>
 
     <!-- =================================================================== -->
-    <!-- SHEET 4: SRF TRANSACTION LOG (PREVENTS DUPLICATE SERIES NUMBERS)    -->
+    <!-- SHEET 4: SRF TRANSACTION LOG                                        -->
     <!-- =================================================================== -->
-    <section id="view-log" class="wb-section hidden space-y-4">
-      <div class="bg-white rounded-2xl border border-gray-200 p-4 shadow-2xs flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="text-sm font-extrabold text-gray-900">🗂️ Worksheet 4: SRF Transaction Log &amp; Series Number Registry</h2>
-          <p class="text-xs text-gray-500">Naka-record dito lahat ng na-generate na Stock Request Forms para hindi ma-duplicate ang SRF Series #.</p>
-        </div>
-      </div>
-
-      <div class="bg-white rounded-2xl border border-gray-200 shadow-2xs overflow-hidden">
-        <div class="overflow-x-auto">
+    <section id="view-log" class="wb-section hidden">
+      <div class="bg-white rounded-2xl border border-gray-200 p-4 sm:p-5 shadow-2xs space-y-4">
+        <h2 class="text-sm sm:text-base font-extrabold text-gray-900">🗂️ Saved SRF Transaction Log</h2>
+        <div class="overflow-x-auto border border-gray-200 rounded-xl">
           <table class="w-full text-left border-collapse text-xs">
-            <thead class="bg-[#18222F] text-white text-[11px] uppercase">
+            <thead class="bg-[#18222F] text-white text-[10.5px] uppercase">
               <tr>
                 <th class="py-2.5 px-3">SRF No.</th>
                 <th class="py-2.5 px-3">Date Requested</th>
-                <th class="py-2.5 px-3">Requesting Hub</th>
+                <th class="py-2.5 px-3">Hub</th>
                 <th class="py-2.5 px-3">Addressee</th>
                 <th class="py-2.5 px-3 text-center">Total Cartons</th>
                 <th class="py-2.5 px-3 text-center">Total Units</th>
-                <th class="py-2.5 px-3">Items Summary</th>
-                <th class="py-2.5 px-3 text-right">Load Form</th>
+                <th class="py-2.5 px-3 text-right">Action</th>
               </tr>
             </thead>
             <tbody id="srfLogTableBody" class="divide-y divide-gray-200"></tbody>
@@ -613,107 +597,90 @@
   </main>
 
   <script>
-    const WORKBOOK_STORAGE_KEY = 'HYBRIDTRACK_SRF_WORKBOOK_V3';
+    const PLANNER_STORAGE_KEY = 'HYBRIDTRACK_HO_SRF_PLANNER_V4';
+
+    const HUB_PRESETS = {
+      RIZAL1: {
+        reqDeptRed: 'RIZ1TER',
+        issuingWh: 'WH-EAS',
+        addressee: 'CHARMAINE ESPEJO',
+        contactNo: '0917-000-0001',
+        email: 'charmaine.espejo@hybridsolutions.asia',
+        address: 'BLK 3 LOT 8 PHASE 2 REMBERLAND DALIG TERESA RIZAL',
+        city: 'TERESA',
+        state: 'RIZAL',
+        postal: '1880'
+      },
+      QUEZON4: {
+        reqDeptRed: 'QUE4INF',
+        issuingWh: 'WH-EAS',
+        addressee: 'MA. JOAN GARILLO',
+        contactNo: '0917-000-0004',
+        email: 'joan.garillo@hybridsolutions.asia',
+        address: 'BRGY. POBLACION INFANTA QUEZON',
+        city: 'INFANTA',
+        state: 'QUEZON',
+        postal: '4336'
+      },
+      RIZAL2: {
+        reqDeptRed: 'RIZ2ANG',
+        issuingWh: 'WH-EAS',
+        addressee: 'JESSICA PARDALES',
+        contactNo: '0917-000-0002',
+        email: 'jessica.pardales@hybridsolutions.asia',
+        address: 'BRGY. SAN ISIDRO ANGONO RIZAL',
+        city: 'ANGONO',
+        state: 'RIZAL',
+        postal: '1930'
+      },
+      LAGUNA1: {
+        reqDeptRed: 'LAG1STC',
+        issuingWh: 'WH-EAS',
+        addressee: 'JG DATILES',
+        contactNo: '0917-000-0003',
+        email: 'jg.datiles@hybridsolutions.asia',
+        address: 'BRGY. PAGSILANGAN SANTA CRUZ LAGUNA',
+        city: 'SANTA CRUZ',
+        state: 'LAGUNA',
+        postal: '4009'
+      },
+      LAGUNA2: {
+        reqDeptRed: 'LAG2SIN',
+        issuingWh: 'WH-EAS',
+        addressee: 'AREA LOGTECH LAGUNA 2',
+        contactNo: '0917-000-0005',
+        email: 'laguna2.logtech@hybridsolutions.asia',
+        address: 'BRGY. POBLACION SINILOAN LAGUNA',
+        city: 'SINILOAN',
+        state: 'LAGUNA',
+        postal: '4019'
+      }
+    };
 
     const SKU_CATALOG = [
       { sku: '[SKHS431]', name: 'SKH+PRO', unitsPerCarton: 5 },
       { sku: '[SKLPR12]', name: 'SKBOOM2', unitsPerCarton: 10 },
-      { sku: '[SKHS411]', name: 'SKH-411 HOME SYSTEM', unitsPerCarton: 5 },
-      { sku: '[SKFN161]', name: 'SK SOLAR STAND FAN 16"', unitsPerCarton: 2 },
-      { sku: '[SKTV241]', name: 'SK SOLAR LED TV 24"', unitsPerCarton: 2 },
-      { sku: '[SKLN101]', name: 'SK PORTABLE SOLAR LANTERN', unitsPerCarton: 20 }
+      { sku: '[BLCKS11]', name: 'BIOLITE JIKO SAFI', unitsPerCarton: 5 },
+      { sku: '[BLHS431]', name: 'BIOLITE HOME 1550', unitsPerCarton: 5 },
+      { sku: '[BLLP011]', name: 'BIOLITE FLEX LIGHT', unitsPerCarton: 5 },
+      { sku: '[OVDSF11]', name: 'OMNI TABLE FAN', unitsPerCarton: 5 },
+      { sku: '[OVHS221]', name: 'OMNI LUMEN HOME420XR', unitsPerCarton: 5 },
+      { sku: '[OVHS321]', name: 'OMNI LUMEN HOME630XR', unitsPerCarton: 5 },
+      { sku: '[OVHS421]', name: 'OMNI LUMEN HOME1030XR', unitsPerCarton: 5 },
+      { sku: '[OVLPR11]', name: 'OMNI LUMEN SONIC', unitsPerCarton: 5 },
+      { sku: '[OVSTF22]', name: 'OMNI STANDFAN2', unitsPerCarton: 5 }
     ];
 
-    const HUB_PRESETS = {
-      RIZAL1: {
-        deptCode: 'WH-RIZ1TER',
-        prefix: 'WH-',
-        redCode: 'RIZ1TER',
-        addressee: '',
-        contact: '',
-        email: '',
-        address: 'BLK 3 LOT8 PHASE2 REMBERLAND DALIG TERESA RIZAL',
-        city: 'TERESA',
-        state: 'RIZAL',
-        postal: '1880',
-        preparedBy: '',
-        reviewedBy: '',
-        approvedBy: 'HANNA PARADO BUITIZON'
-      },
-      QUEZON4: {
-        deptCode: 'WH-QUE4INF',
-        prefix: 'WH-',
-        redCode: 'QUE4INF',
-        addressee: '',
-        contact: '',
-        email: '',
-        address: 'BRGY. POBLACION INFANTA QUEZON',
-        city: 'INFANTA',
-        state: 'QUEZON',
-        postal: '4336',
-        preparedBy: '',
-        reviewedBy: '',
-        approvedBy: 'HANNA PARADO BUITIZON'
-      },
-      RIZAL2: {
-        deptCode: 'WH-RIZ2ANG',
-        prefix: 'WH-',
-        redCode: 'RIZ2ANG',
-        addressee: '',
-        contact: '',
-        email: '',
-        address: 'ANGONO RIZAL HUB WAREHOUSE',
-        city: 'ANGONO',
-        state: 'RIZAL',
-        postal: '1930',
-        preparedBy: '',
-        reviewedBy: '',
-        approvedBy: 'HANNA PARADO BUITIZON'
-      },
-      LAGUNA1: {
-        deptCode: 'WH-LAG1STC',
-        prefix: 'WH-',
-        redCode: 'LAG1STC',
-        addressee: '',
-        contact: '',
-        email: '',
-        address: 'SANTA CRUZ LAGUNA HUB WAREHOUSE',
-        city: 'SANTA CRUZ',
-        state: 'LAGUNA',
-        postal: '4009',
-        preparedBy: '',
-        reviewedBy: '',
-        approvedBy: 'HANNA PARADO BUITIZON'
-      },
-      LAGUNA2: {
-        deptCode: 'WH-LAG2SIN',
-        prefix: 'WH-',
-        redCode: 'LAG2SIN',
-        addressee: '',
-        contact: '',
-        email: '',
-        address: 'SINILOAN LAGUNA HUB WAREHOUSE',
-        city: 'SINILOAN',
-        state: 'LAGUNA',
-        postal: '4019',
-        preparedBy: '',
-        reviewedBy: '',
-        approvedBy: 'HANNA PARADO BUITIZON'
-      }
-    };
-
     const DEFAULT_ITEMS = [
-      { sku: '[SKHS431]', name: 'SKH+PRO', unitsPerCarton: 5, targetMemo: 20, soldToDate: 0, wh1: 0, wh2: 0, wh3: 0, wh4: 0, incomingTransit: 0, approvedUnits: '', issuedUnits: '' },
-      { sku: '[SKLPR12]', name: 'SKBOOM2', unitsPerCarton: 10, targetMemo: 40, soldToDate: 0, wh1: 0, wh2: 0, wh3: 0, wh4: 0, incomingTransit: 0, approvedUnits: '', issuedUnits: '' }
+      { sku: '[SKHS431]', name: 'SKH+PRO', unitsPerCarton: 5, targetMemo: 0, soldToDate: 0, wh1: 0, wh2: 0, wh3: 0, wh4: 0, incomingTransit: 0, approvedUnits: '', issuedUnits: '' },
+      { sku: '[SKLPR12]', name: 'SKBOOM2', unitsPerCarton: 10, targetMemo: 0, soldToDate: 0, wh1: 0, wh2: 0, wh3: 0, wh4: 0, incomingTransit: 0, approvedUnits: '', issuedUnits: '' }
     ];
 
     let wbState = {
       hubId: 'RIZAL1',
       year: '2026',
       series: '054',
-      shipmentMode: 'LAND',
       hubItemsMap: {},
-      items: JSON.parse(JSON.stringify(DEFAULT_ITEMS)),
       otherItems: [
         { desc: '', req: '', app: '', iss: '', rem: '' },
         { desc: '', req: '', app: '', iss: '', rem: '' },
@@ -723,19 +690,39 @@
       srfLogs: []
     };
 
-    function getActiveHubItems() {
-      const hId = document.getElementById('hubSelect')?.value || wbState.hubId || 'RIZAL1';
-      if (!wbState.hubItemsMap) wbState.hubItemsMap = {};
-      if (!Array.isArray(wbState.hubItemsMap[hId]) || wbState.hubItemsMap[hId].length === 0) {
-        wbState.hubItemsMap[hId] = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
-      }
-      wbState.items = wbState.hubItemsMap[hId];
-      return wbState.items;
+    let mobileZoomMode = 'fit';
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatLongDate(d) {
+      return d.toLocaleDateString('en-US', {
+        weekday: 'long',
+        month: 'long',
+        day: 'numeric',
+        year: 'numeric'
+      });
+    }
+
+    function alertBoxToast(msg) {
+      const box = document.getElementById('toastBox');
+      if (!box) return;
+      const el = document.createElement('div');
+      el.className = 'bg-[#18222F] text-white border-l-4 border-[#F58220] px-4 py-2.5 rounded-xl shadow-xl text-xs font-bold pointer-events-auto transition-opacity duration-300';
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 350); }, 3200);
     }
 
     function loadWorkbookState() {
       try {
-        const raw = localStorage.getItem(WORKBOOK_STORAGE_KEY);
+        const raw = localStorage.getItem(PLANNER_STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && typeof parsed === 'object') {
@@ -743,38 +730,65 @@
           }
         }
       } catch (e) {}
+      if (!wbState.hubItemsMap || typeof wbState.hubItemsMap !== 'object') {
+        wbState.hubItemsMap = {};
+      }
+      if (!Array.isArray(wbState.otherItems)) {
+        wbState.otherItems = [
+          { desc: '', req: '', app: '', iss: '', rem: '' },
+          { desc: '', req: '', app: '', iss: '', rem: '' },
+          { desc: '', req: '', app: '', iss: '', rem: '' },
+          { desc: '', req: '', app: '', iss: '', rem: '' }
+        ];
+      }
+      if (!Array.isArray(wbState.srfLogs)) wbState.srfLogs = [];
     }
 
     function saveWorkbookState() {
       try {
-        localStorage.setItem(WORKBOOK_STORAGE_KEY, JSON.stringify(wbState));
+        localStorage.setItem(PLANNER_STORAGE_KEY, JSON.stringify(wbState));
       } catch (e) {}
     }
 
-    function formatLongDate(d) {
-      try {
-        return d.toLocaleDateString('en-US', {
-          weekday: 'long',
-          year: 'numeric',
-          month: 'long',
-          day: 'numeric'
-        });
-      } catch (e) {
-        return new Date().toDateString();
-      }
+    function extractBaseSkuCode(val) {
+      const str = String(val || '').trim().toUpperCase();
+      const bracketMatch = str.match(/\[([A-Z0-9_-]+)/);
+      if (bracketMatch && bracketMatch[1]) return bracketMatch[1];
+      return str.replace(/^\[+|\]+$/g, '').split(/\s+/)[0].trim();
     }
 
-    function alertBoxToast(msg) {
-      const box = document.getElementById('toastBox');
-      if (!box) return;
-      const div = document.createElement('div');
-      div.className = 'bg-[#18222F] text-white border-l-4 border-[#F58220] px-4 py-2.5 rounded-xl shadow-xl text-xs font-bold max-w-sm pointer-events-auto transition-opacity duration-300';
-      div.textContent = msg;
-      box.appendChild(div);
-      setTimeout(() => {
-        div.style.opacity = '0';
-        setTimeout(() => div.remove(), 350);
-      }, 3200);
+    function getActiveHubId() {
+      return document.getElementById('hubSelect')?.value || wbState.hubId || 'RIZAL1';
+    }
+
+    function getActiveHubItems() {
+      const hId = getActiveHubId();
+      if (!Array.isArray(wbState.hubItemsMap[hId]) || wbState.hubItemsMap[hId].length === 0) {
+        wbState.hubItemsMap[hId] = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+      }
+      return wbState.hubItemsMap[hId];
+    }
+
+    function getSrfDocNo() {
+      const red = document.getElementById('srfReqDeptRed')?.textContent || 'RIZ1TER';
+      const yr = (document.getElementById('srfYearInput')?.value || '2026').trim();
+      const ser = (document.getElementById('srfSeriesInput')?.value || '054').trim();
+      wbState.year = yr;
+      wbState.series = ser;
+      return `SRF-WH-${red}-${yr}-${ser}`;
+    }
+
+    function updateSrfDocNoDisplay() {
+      const docNo = getSrfDocNo();
+      const el = document.getElementById('srfDocNoField');
+      if (el) el.textContent = docNo;
+      const hint = document.getElementById('srfSeriesStatusHint');
+      const dup = (wbState.srfLogs || []).some(l => l.docNo === docNo);
+      if (hint) {
+        hint.className = dup ? 'text-[10px] font-bold text-rose-600 mt-1' : 'text-[10px] font-bold text-emerald-700 mt-1';
+        hint.textContent = dup ? `⚠️ Series # already used (${docNo})` : `✓ Unique Series # (${docNo})`;
+      }
+      saveWorkbookState();
     }
 
     function getErpHubStaffInfo(hubId) {
@@ -782,26 +796,11 @@
         const raw = localStorage.getItem('HYBRID_SOCIAL_SOLUTIONS_MULTI_HUB_V21');
         if (!raw) return null;
         const mainApp = JSON.parse(raw);
-        const staffList = Array.isArray(mainApp.staffMembers) ? mainApp.staffMembers : [];
-        const activeStaff = staffList[mainApp.activeStaffIndex];
-
-        // Find the active Area Logtech assigned to this Hub's Main Hub (WAREHOUSE1)
-        const areaLogtech = staffList.find(
-          s => s && s.status === 'ACTIVE' && s.hubId === hubId && String(s.role || '').toLowerCase() === 'area logtech'
-        );
-        // Find the active Hub Manager assigned to this Hub
-        const hubManager = staffList.find(
-          s => s && s.status === 'ACTIVE' && s.hubId === hubId && String(s.role || '').toLowerCase() === 'hub manager'
-        );
-        // Fallback to active logged-in staff if assigned to this Hub or Regional Logtech
-        const fallbackStaff = areaLogtech || (activeStaff && activeStaff.status === 'ACTIVE' ? activeStaff : null);
-
-        return {
-          areaLogtechName: fallbackStaff ? String(fallbackStaff.name || '').toUpperCase() : '',
-          areaLogtechEmail: fallbackStaff ? String(fallbackStaff.email || '').toLowerCase() : '',
-          areaLogtechPhone: fallbackStaff ? String(fallbackStaff.phone || '') : '',
-          hubManagerName: hubManager ? String(hubManager.name || '').toUpperCase() : ''
-        };
+        const staffList = Array.isArray(mainApp?.staffMembers) ? mainApp.staffMembers : [];
+        const activeList = staffList.filter(s => s && s.status === 'ACTIVE');
+        const areaLogtech = activeList.find(s => s.hubId === hubId && (s.role || '').toLowerCase() === 'area logtech');
+        const hubManager = activeList.find(s => s.hubId === hubId && (s.role || '').toLowerCase() === 'hub manager');
+        return { areaLogtech, hubManager };
       } catch (e) {
         return null;
       }
@@ -809,632 +808,86 @@
 
     function onSelectHubPreset(hubId) {
       wbState.hubId = hubId;
-      getActiveHubItems();
       const p = HUB_PRESETS[hubId] || HUB_PRESETS.RIZAL1;
       const erpStaff = getErpHubStaffInfo(hubId);
 
-      const resolvedName = (erpStaff && erpStaff.areaLogtechName) ? erpStaff.areaLogtechName : p.addressee;
-      const resolvedEmail = (erpStaff && erpStaff.areaLogtechEmail) ? erpStaff.areaLogtechEmail : p.email;
-      const resolvedPhone = (erpStaff && erpStaff.areaLogtechPhone) ? erpStaff.areaLogtechPhone : p.contact;
-      const resolvedMgr = (erpStaff && erpStaff.hubManagerName) ? erpStaff.hubManagerName : p.reviewedBy;
+      const redEl = document.getElementById('srfReqDeptRed');
+      if (redEl) redEl.textContent = p.reqDeptRed;
+      const issEl = document.getElementById('srfIssuingWhInput');
+      if (issEl) issEl.value = p.issuingWh;
 
-      document.getElementById('srfReqDeptPrefix').textContent = p.prefix;
-      document.getElementById('srfReqDeptRed').textContent = p.redCode;
-      document.getElementById('srfAddressee').value = resolvedName;
-      document.getElementById('srfContactNo').value = resolvedPhone;
-      document.getElementById('srfEmailAddr').value = resolvedEmail;
+      const addrName = erpStaff?.areaLogtech?.name ? erpStaff.areaLogtech.name.toUpperCase() : p.addressee;
+      const addrEmail = erpStaff?.areaLogtech?.email || p.email;
+      const mgrName = erpStaff?.hubManager?.name ? erpStaff.hubManager.name.toUpperCase() : '';
+
+      document.getElementById('srfAddressee').value = addrName;
+      document.getElementById('srfContactNo').value = p.contactNo;
+      document.getElementById('srfEmailAddr').value = addrEmail;
       document.getElementById('srfDeliveryAddress').value = p.address;
       document.getElementById('srfCity').value = p.city;
       document.getElementById('srfState').value = p.state;
       document.getElementById('srfPostalCode').value = p.postal;
-      document.getElementById('srfPreparedByName').value = resolvedName;
-      document.getElementById('srfReviewedByName').value = resolvedMgr;
-      document.getElementById('srfApprovedByName').value = p.approvedBy;
 
-      const usedSeries = (wbState.srfLogs || [])
-        .filter(l => l.hubId === hubId)
-        .map(l => parseInt(l.series, 10))
-        .filter(n => !isNaN(n));
-      if (usedSeries.length > 0) {
-        const nextNum = Math.max(...usedSeries) + 1;
-        document.getElementById('srfSeriesInput').value = String(nextNum).padStart(3, '0');
-      }
+      document.getElementById('srfPreparedByName').value = addrName;
+      document.getElementById('srfPreparedByTitle').value = 'REQUESTING DEPARTMENT STAFF-IN-CHARGE / LOGTECH';
+      document.getElementById('srfReviewedByName').value = mgrName;
 
       updateSrfDocNoDisplay();
-      syncFromHybridTrackLocalStorage(false);
-      saveWorkbookState();
-    }
-
-    function getSrfDocNo() {
-      const hubId = document.getElementById('hubSelect')?.value || wbState.hubId || 'RIZAL1';
-      const p = HUB_PRESETS[hubId] || HUB_PRESETS.RIZAL1;
-      const yr = (document.getElementById('srfYearInput')?.value || '2026').trim();
-      const ser = (document.getElementById('srfSeriesInput')?.value || '054').trim().padStart(3, '0');
-      return `SRF-${p.deptCode}-${yr}-${ser}`;
-    }
-
-    function updateSrfDocNoDisplay() {
-      const docNo = getSrfDocNo();
-      const fld = document.getElementById('srfDocNoField');
-      if (fld) fld.value = docNo;
-      wbState.year = document.getElementById('srfYearInput')?.value || '2026';
-      wbState.series = document.getElementById('srfSeriesInput')?.value || '054';
-
-      const isDup = (wbState.srfLogs || []).some(l => l.docNo === docNo);
-      const hint = document.getElementById('srfSeriesStatusHint');
-      if (hint) {
-        if (isDup) {
-          hint.className = 'text-[10px] font-bold text-rose-600 mt-1';
-          hint.textContent = `⚠️ Duplicate Series # (${docNo}) already logged!`;
-        } else {
-          hint.className = 'text-[10px] font-bold text-emerald-700 mt-1';
-          hint.textContent = `✓ Unique Series # (${docNo})`;
-        }
-      }
-      saveWorkbookState();
-    }
-
-    function selectShipmentMode(mode) {
-      wbState.shipmentMode = mode;
-      document.getElementById('chkShipLand').checked = mode === 'LAND';
-      document.getElementById('chkShipSea').checked = mode === 'SEA';
-      document.getElementById('chkShipAir').checked = mode === 'AIR';
-      saveWorkbookState();
-    }
-
-    function computeRowForecast(item) {
-      const covDays = Number(document.getElementById('coverageDaysSelect')?.value || 7);
-      const bufPct = Number(document.getElementById('safetyBufferSelect')?.value || 20);
-      const monthlyTarget = Math.max(0, Number(item.targetMemo || 0));
-      const soldToDate = Math.max(0, Number(item.soldToDate || 0));
-      const remainingTarget = Math.max(0, monthlyTarget - soldToDate);
-      const remSoh = Number(item.wh1 || 0) + Number(item.wh2 || 0) + Number(item.wh3 || 0) + Number(item.wh4 || 0);
-      const inTransit = Number(item.incomingTransit || 0);
-      const unitsPerCtn = Math.max(1, Number(item.unitsPerCarton || 1));
-
-      const weeklyRate = Number(((monthlyTarget / 30) * 7).toFixed(1));
-      const weeksCover = weeklyRate > 0 ? Number(((remSoh + inTransit) / weeklyRate).toFixed(1)) : 0;
-
-      const basePeriodDemand = remainingTarget > 0
-        ? Math.min(remainingTarget, (monthlyTarget / 30) * covDays)
-        : (monthlyTarget / 30) * covDays;
-
-      const grossNeed = Math.ceil(basePeriodDemand * (1 + bufPct / 100));
-      const netShortage = Math.max(0, grossNeed - remSoh - inTransit);
-      const wholeCartons = netShortage > 0 ? Math.ceil(netShortage / unitsPerCtn) : 0;
-      const requestedUnits = wholeCartons * unitsPerCtn;
-
-      return {
-        monthlyTarget,
-        soldToDate,
-        remainingTarget,
-        remSoh,
-        inTransit,
-        weeklyRate,
-        weeksCover,
-        grossNeed,
-        netShortage,
-        wholeCartons,
-        requestedUnits,
-        unitsPerCtn,
-        covDays
-      };
-    }
-
-    function renderSrfTable() {
-      const tbody = document.getElementById('srfItemDetailsBody');
-      if (!tbody) return;
-
-      const allItems = getActiveHubItems();
-      const dynamicCatalog = getMergedSkuCatalog();
-      // Only show SKUs with Requested Units > 0 on SRF-1 so the official form stays concise and clean
-      const srfItems = allItems
-        .map((it, origIdx) => ({ it, origIdx, calc: computeRowForecast(it) }))
-        .filter(x => x.calc.requestedUnits > 0);
-      const totalRows = Math.max(10, srfItems.length);
-      let rowsHtml = '';
-
-      for (let i = 0; i < totalRows; i++) {
-        const entry = srfItems[i];
-        if (entry) {
-          const { it, origIdx, calc } = entry;
-          const autoRem = `${calc.wholeCartons} Ctn x ${calc.unitsPerCtn} pcs = ${calc.requestedUnits} pcs (${calc.covDays}d | RemTgt: ${calc.remainingTarget} | Good SOH: ${calc.remSoh})`;
-
-          const skuOpts = dynamicCatalog.map(c =>
-            `<option value="${c.sku}" ${c.sku === it.sku ? 'selected' : ''}>${c.sku}</option>`
-          ).join('') + (!dynamicCatalog.some(c => c.sku === it.sku) ? `<option value="${it.sku}" selected>${it.sku}</option>` : '');
-
-          rowsHtml += `
-            <tr>
-              <td class="srf-yellow p-0.5 text-center">
-                <div class="flex items-center justify-between">
-                  <select onchange="onSelectSrfSkuDropdown(${origIdx}, this.value)" class="srf-sku-select">${skuOpts}</select>
-                  <button type="button" onclick="removeSkuRowFromWorkbook(${origIdx})" title="Remove Row" class="no-print text-[10px] text-rose-600 font-bold px-1 hover:bg-rose-100 rounded">✕</button>
-                </div>
-              </td>
-              <td class="srf-yellow text-center font-bold">
-                <input type="text" value="${it.name}" onchange="updateItemField(${origIdx}, 'name', this.value)" class="srf-input-clean text-center font-bold uppercase" />
-              </td>
-              <td class="text-center font-bold">
-                <input type="number" min="0" value="${calc.requestedUnits}" onchange="overrideRequestedUnits(${origIdx}, this.value)" class="srf-input-clean text-center font-bold" />
-              </td>
-              <td class="srf-green text-center">
-                <input type="text" value="${it.approvedUnits || ''}" onchange="updateItemField(${origIdx}, 'approvedUnits', this.value)" class="srf-input-clean text-center font-bold" />
-              </td>
-              <td class="text-center">
-                <input type="text" value="${it.issuedUnits || ''}" onchange="updateItemField(${origIdx}, 'issuedUnits', this.value)" class="srf-input-clean text-center font-bold" />
-              </td>
-              <td class="text-[10px]">
-                <input type="text" value="${it.customRemark !== undefined ? it.customRemark : autoRem}" onchange="updateItemField(${origIdx}, 'customRemark', this.value)" class="srf-input-clean text-[10px]" />
-              </td>
-            </tr>
-          `;
-        } else {
-          rowsHtml += `
-            <tr style="height: 21px;">
-              <td class="srf-yellow"></td>
-              <td class="srf-yellow"></td>
-              <td></td>
-              <td class="srf-green"></td>
-              <td></td>
-              <td></td>
-            </tr>
-          `;
-        }
-      }
-      tbody.innerHTML = rowsHtml;
-
-      const otherBody = document.getElementById('srfOtherItemsBody');
-      if (otherBody) {
-        otherBody.innerHTML = (wbState.otherItems || []).map((o, idx) => `
-          <tr style="height: 21px;">
-            <td class="srf-yellow"><input type="text" value="${o.desc || ''}" onchange="updateOtherItem(${idx}, 'desc', this.value)" class="srf-input-clean" /></td>
-            <td><input type="text" value="${o.req || ''}" onchange="updateOtherItem(${idx}, 'req', this.value)" class="srf-input-clean text-center" /></td>
-            <td class="srf-green"><input type="text" value="${o.app || ''}" onchange="updateOtherItem(${idx}, 'app', this.value)" class="srf-input-clean text-center" /></td>
-            <td><input type="text" value="${o.iss || ''}" onchange="updateOtherItem(${idx}, 'iss', this.value)" class="srf-input-clean text-center" /></td>
-            <td><input type="text" value="${o.rem || ''}" onchange="updateOtherItem(${idx}, 'rem', this.value)" class="srf-input-clean" /></td>
-          </tr>
-        `).join('');
-      }
-    }
-
-    function renderHrfwTable() {
-      const tbody = document.getElementById('hrfwTableBody');
-      const tfoot = document.getElementById('hrfwTableFoot');
-      if (!tbody) return;
-
-      const items = getActiveHubItems();
-      const dynamicCatalog = getMergedSkuCatalog();
-      let sumTarget = 0, sumSold = 0, sumRemTgt = 0, sumSoh = 0, sumCtn = 0, sumReq = 0;
-
-      tbody.innerHTML = items.map((it, idx) => {
-        const c = computeRowForecast(it);
-        sumTarget += c.monthlyTarget;
-        sumSold += c.soldToDate;
-        sumRemTgt += c.remainingTarget;
-        sumSoh += c.remSoh;
-        sumCtn += c.wholeCartons;
-        sumReq += c.requestedUnits;
-
-        const skuOpts = dynamicCatalog.map(cat =>
-          `<option value="${cat.sku}" ${cat.sku === it.sku ? 'selected' : ''}>${cat.sku}</option>`
-        ).join('') + (!dynamicCatalog.some(cat => cat.sku === it.sku) ? `<option value="${it.sku}" selected>${it.sku}</option>` : '');
-
-        const lowStockAlert = c.monthlyTarget > 0 && c.weeksCover < 1.0;
-
-        return `
-          <tr class="${lowStockAlert ? 'bg-rose-50/40' : ''}">
-            <td class="py-2 px-3">
-              <select onchange="onSelectSrfSkuDropdown(${idx}, this.value)" class="px-2 py-1 border border-gray-300 rounded-lg mono font-bold bg-white text-xs">${skuOpts}</select>
-            </td>
-            <td class="py-2 px-3">
-              <input type="text" value="${it.name}" onchange="updateItemField(${idx}, 'name', this.value)" class="w-36 px-2 py-1 border border-gray-300 rounded-lg font-bold uppercase text-xs" />
-            </td>
-            <td class="py-2 px-2 text-center">
-              <input type="number" min="1" value="${it.unitsPerCarton}" onchange="updateItemField(${idx}, 'unitsPerCarton', this.value)" class="w-14 px-1.5 py-1 border border-gray-300 rounded-lg text-center mono font-bold" />
-            </td>
-            <td class="py-2 px-2 text-center bg-amber-50/60">
-              <input type="number" min="0" value="${it.targetMemo}" onchange="updateItemField(${idx}, 'targetMemo', this.value)" placeholder="Target" class="w-16 px-1.5 py-1 border-2 border-amber-400 bg-white rounded-lg text-center mono font-extrabold text-gray-900" />
-            </td>
-            <td class="py-2 px-2 text-center bg-rose-50/60">
-              <input type="number" min="0" value="${c.soldToDate}" onchange="updateItemField(${idx}, 'soldToDate', this.value)" placeholder="Sold" class="w-16 px-1.5 py-1 border-2 border-rose-300 bg-white rounded-lg text-center mono font-extrabold text-rose-800" />
-            </td>
-            <td class="py-2 px-2 text-center mono font-extrabold text-slate-800 bg-slate-50">${c.remainingTarget}</td>
-            <td class="py-2 px-2 text-center bg-emerald-50/60">
-              <input type="number" min="0" value="${c.remSoh}" onchange="updateDirectRemainingSoh(${idx}, this.value)" placeholder="SOH" class="w-16 px-1.5 py-1 border-2 border-emerald-500 bg-white rounded-lg text-center mono font-extrabold text-emerald-900" />
-            </td>
-            <td class="py-2 px-2 text-center">
-              <div class="mono font-bold text-gray-800">${c.weeklyRate} pcs/wk</div>
-              <div class="text-[10px] font-bold ${lowStockAlert ? 'text-rose-600' : 'text-emerald-700'}">
-                ${c.monthlyTarget > 0 ? (lowStockAlert ? `⚠️ ${c.weeksCover} wk left` : `✓ ${c.weeksCover} wks cover`) : '—'}
-              </div>
-            </td>
-            <td class="py-2 px-3 text-center bg-orange-50/70">
-              <div class="mono font-black text-sm ${c.requestedUnits > 0 ? 'text-[#D96B0E]' : 'text-emerald-700'}">
-                ${c.requestedUnits > 0 ? `${c.requestedUnits} pcs` : '0 pcs (OK)'}
-              </div>
-              <div class="text-[10px] font-bold text-gray-600">${c.wholeCartons} carton(s)</div>
-            </td>
-            <td class="py-2 px-2 text-center">
-              <button type="button" onclick="removeSkuRowFromWorkbook(${idx})" class="px-2 py-1 rounded bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white font-bold">✕</button>
-            </td>
-          </tr>
-        `;
-      }).join('');
-
-      if (tfoot) {
-        tfoot.innerHTML = `
-          <tr>
-            <td colspan="3" class="py-2.5 px-3">TOTAL WEEKLY FORECAST &amp; REPLENISHMENT SUMMARY</td>
-            <td class="py-2.5 px-2 text-center mono">${sumTarget}</td>
-            <td class="py-2.5 px-2 text-center mono text-rose-700">-${sumSold}</td>
-            <td class="py-2.5 px-2 text-center mono text-slate-900">${sumRemTgt}</td>
-            <td class="py-2.5 px-2 text-center mono text-emerald-800">${sumSoh}</td>
-            <td class="py-2.5 px-2 text-center text-[10px] text-gray-500">Auto-Rounded</td>
-            <td class="py-2.5 px-3 text-center mono text-[#D96B0E]">${sumReq} pcs (${sumCtn} ctns)</td>
-            <td></td>
-          </tr>
-        `;
-      }
-    }
-
-    function renderRemainingStocksTable() {
-      const tbody = document.getElementById('remainingStocksBody');
-      const tfoot = document.getElementById('remainingStocksFoot');
-      if (!tbody) return;
-
-      const items = getActiveHubItems();
-      let sumW1 = 0, sumW2 = 0, sumW3 = 0, sumW4 = 0, sumSoh = 0, sumTr = 0;
-
-      tbody.innerHTML = items.map((it, idx) => {
-        const w1 = Number(it.wh1 || 0), w2 = Number(it.wh2 || 0), w3 = Number(it.wh3 || 0), w4 = Number(it.wh4 || 0);
-        const soh = w1 + w2 + w3 + w4;
-        const tr = Number(it.incomingTransit || 0);
-        sumW1 += w1; sumW2 += w2; sumW3 += w3; sumW4 += w4; sumSoh += soh; sumTr += tr;
-
-        return `
-          <tr>
-            <td class="py-2 px-3 mono font-bold">${it.sku}</td>
-            <td class="py-2 px-3 font-semibold">${it.name}</td>
-            <td class="py-2 px-3 text-center"><input type="number" min="0" value="${w1}" onchange="updateItemField(${idx}, 'wh1', this.value)" class="w-16 px-2 py-1 border border-gray-300 rounded text-center mono font-bold" /></td>
-            <td class="py-2 px-3 text-center"><input type="number" min="0" value="${w2}" onchange="updateItemField(${idx}, 'wh2', this.value)" class="w-16 px-2 py-1 border border-gray-300 rounded text-center mono" /></td>
-            <td class="py-2 px-3 text-center"><input type="number" min="0" value="${w3}" onchange="updateItemField(${idx}, 'wh3', this.value)" class="w-16 px-2 py-1 border border-gray-300 rounded text-center mono" /></td>
-            <td class="py-2 px-3 text-center"><input type="number" min="0" value="${w4}" onchange="updateItemField(${idx}, 'wh4', this.value)" class="w-16 px-2 py-1 border border-gray-300 rounded text-center mono" /></td>
-            <td class="py-2 px-3 text-center mono font-black text-emerald-800">${soh}</td>
-            <td class="py-2 px-3 text-center"><input type="number" min="0" value="${tr}" onchange="updateItemField(${idx}, 'incomingTransit', this.value)" class="w-16 px-2 py-1 border border-purple-300 bg-purple-50 rounded text-center mono font-bold" /></td>
-          </tr>
-        `;
-      }).join('');
-
-      if (tfoot) {
-        tfoot.innerHTML = `
-          <tr>
-            <td colspan="2" class="py-2.5 px-3">TOTAL REMAINING HUB STOCKS (SOH)</td>
-            <td class="py-2.5 px-3 text-center mono">${sumW1}</td>
-            <td class="py-2.5 px-3 text-center mono">${sumW2}</td>
-            <td class="py-2.5 px-3 text-center mono">${sumW3}</td>
-            <td class="py-2.5 px-3 text-center mono">${sumW4}</td>
-            <td class="py-2.5 px-3 text-center mono text-emerald-800">${sumSoh}</td>
-            <td class="py-2.5 px-3 text-center mono text-purple-800">${sumTr}</td>
-          </tr>
-        `;
-      }
-    }
-
-    function renderSrfLogTable() {
-      const tbody = document.getElementById('srfLogTableBody');
-      if (!tbody) return;
-      const logs = wbState.srfLogs || [];
-      tbody.innerHTML = logs.length === 0
-        ? `<tr><td colspan="8" class="py-8 text-center text-gray-400">No SRF transactions saved yet. Click "Save to SRF Log &amp; Advance Series #" after preparing your form.</td></tr>`
-        : logs.map((l, idx) => `
-          <tr>
-            <td class="py-2.5 px-3 mono font-extrabold text-[#0070C0]">${l.docNo}</td>
-            <td class="py-2.5 px-3">${l.dateRequested}</td>
-            <td class="py-2.5 px-3 font-bold">${l.hubId}</td>
-            <td class="py-2.5 px-3">${l.addressee}</td>
-            <td class="py-2.5 px-3 text-center mono font-bold">${l.totalCartons}</td>
-            <td class="py-2.5 px-3 text-center mono font-extrabold text-[#D96B0E]">${l.totalUnits}</td>
-            <td class="py-2.5 px-3 text-[11px] mono">${l.summary}</td>
-            <td class="py-2.5 px-3 text-right">
-              <button type="button" onclick="loadSrfFromLog(${idx})" class="px-2.5 py-1 rounded-lg bg-[#1F2937] hover:bg-[#F58220] text-white font-bold text-[11px]">Load Form</button>
-            </td>
-          </tr>
-        `).join('');
-    }
-
-    function updateItemField(idx, field, val) {
-      const items = getActiveHubItems();
-      if (!items[idx]) return;
-      if (['unitsPerCarton', 'targetMemo', 'soldToDate', 'wh1', 'wh2', 'wh3', 'wh4', 'incomingTransit'].includes(field)) {
-        items[idx][field] = Math.max(0, Number(val || 0));
-      } else {
-        items[idx][field] = val;
-      }
-      saveWorkbookState();
       recomputeAllSheets();
     }
 
-    function updateDirectRemainingSoh(idx, totalSohVal) {
-      const items = getActiveHubItems();
-      if (!items[idx]) return;
-      const cleanVal = Math.max(0, Number(totalSohVal || 0));
-      items[idx].wh1 = cleanVal;
-      items[idx].wh2 = 0;
-      items[idx].wh3 = 0;
-      items[idx].wh4 = 0;
-      saveWorkbookState();
-      recomputeAllSheets();
-    }
-
-    function overrideRequestedUnits(idx, newUnitsVal) {
-      const items = getActiveHubItems();
-      const it = items[idx];
-      if (!it) return;
-      const units = Math.max(0, Number(newUnitsVal || 0));
-      const upc = Math.max(1, Number(it.unitsPerCarton || 1));
-      const ctns = Math.ceil(units / upc);
-      const roundedUnits = ctns * upc;
-      it.customRemark = `${ctns} Ctn x ${upc} pcs = ${roundedUnits} pcs (Manual Override)`;
-      const c = computeRowForecast(it);
-      it.targetMemo = c.remSoh + c.inTransit + roundedUnits;
-      saveWorkbookState();
-      recomputeAllSheets();
-      if (units !== roundedUnits) {
-        alertBoxToast(`Auto-rounded ${units} pcs to ${roundedUnits} pcs (${ctns} whole cartons of ${upc}).`);
-      }
-    }
-
-    function updateOtherItem(idx, field, val) {
-      if (!wbState.otherItems[idx]) return;
-      wbState.otherItems[idx][field] = val;
-      saveWorkbookState();
-    }
-
-    function onSelectSrfSkuDropdown(idx, selectedSku) {
-      const items = getActiveHubItems();
-      const it = items[idx];
-      if (!it) return;
-      const dynamicCatalog = getMergedSkuCatalog();
-      const found = dynamicCatalog.find(c => c.sku === selectedSku);
-      it.sku = selectedSku;
-      if (found) {
-        it.name = found.name;
-        it.unitsPerCarton = found.unitsPerCarton;
-      }
-      delete it.customRemark;
-      saveWorkbookState();
-      recomputeAllSheets();
-    }
-
-    function addNewSkuRowToWorkbook() {
-      const items = getActiveHubItems();
-      const dynamicCatalog = getMergedSkuCatalog();
-      const nextCat = dynamicCatalog.find(c => !items.some(it => extractBaseSkuCode(it.sku) === extractBaseSkuCode(c.sku))) || dynamicCatalog[0];
-      items.push({
-        sku: nextCat.sku,
-        name: nextCat.name,
-        unitsPerCarton: nextCat.unitsPerCarton,
-        targetMemo: 0,
-        soldToDate: 0,
-        wh1: 0,
-        wh2: 0,
-        wh3: 0,
-        wh4: 0,
-        incomingTransit: 0,
-        approvedUnits: '',
-        issuedUnits: ''
+    function switchWorkbookTab(sheetId) {
+      document.querySelectorAll('.wb-section').forEach(s => s.classList.add('hidden'));
+      document.getElementById('view-' + sheetId)?.classList.remove('hidden');
+      document.querySelectorAll('.wb-tab').forEach(btn => {
+        const active = btn.getAttribute('data-sheet') === sheetId;
+        btn.classList.toggle('bg-[#F58220]', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('font-extrabold', active);
+        btn.classList.toggle('text-gray-600', !active);
       });
-      saveWorkbookState();
-      recomputeAllSheets();
-      alertBoxToast(`Added SKU row: ${nextCat.sku} (${nextCat.name})`);
+      if (sheetId === 'srf1') applyMobileSrfScale();
     }
-
-    function removeSkuRowFromWorkbook(idx) {
-      const items = getActiveHubItems();
-      if (items.length <= 1) return alertBoxToast('At least 1 SKU row must remain.');
-      items.splice(idx, 1);
-      saveWorkbookState();
-      recomputeAllSheets();
-    }
-
-    function recomputeAllSheets() {
-      const items = getActiveHubItems();
-      renderSrfTable();
-      renderHrfwTable();
-      renderRemainingStocksTable();
-      renderSrfLogTable();
-
-      let totReq = 0, totTgt = 0, totSoh = 0;
-      items.forEach(it => {
-        const c = computeRowForecast(it);
-        totReq += c.requestedUnits;
-        totTgt += c.remainingTarget;
-        totSoh += c.remSoh;
-      });
-      document.getElementById('badgeSrfUnits').textContent = `${totReq} units`;
-      document.getElementById('badgeTargetUnits').textContent = `${totTgt} rem tgt`;
-      document.getElementById('badgeSohUnits').textContent = `${totSoh} SOH`;
-      document.getElementById('badgeLogCount').textContent = `${(wbState.srfLogs || []).length} SRFs`;
-      applyMobileSrfScale();
-    }
-
-    let mobileSrfZoomMode = 'fit';
 
     function setMobileSrfZoom(mode) {
-      mobileSrfZoomMode = mode;
+      mobileZoomMode = mode;
       const fitBtn = document.getElementById('btnMobileFitMode');
       const scrBtn = document.getElementById('btnMobileScrollMode');
       if (fitBtn && scrBtn) {
-        if (mode === 'fit') {
-          fitBtn.className = 'px-2.5 py-1 rounded-lg bg-[#F58220] text-white font-extrabold shadow-2xs';
-          scrBtn.className = 'px-2.5 py-1 rounded-lg bg-white border border-gray-300 text-gray-700 font-bold';
-        } else {
-          scrBtn.className = 'px-2.5 py-1 rounded-lg bg-[#F58220] text-white font-extrabold shadow-2xs';
-          fitBtn.className = 'px-2.5 py-1 rounded-lg bg-white border border-gray-300 text-gray-700 font-bold';
-        }
+        fitBtn.className = mode === 'fit' ? 'px-2.5 py-1 rounded-lg bg-[#F58220] text-white font-extrabold shadow-2xs' : 'px-2.5 py-1 rounded-lg bg-white border border-gray-300 text-gray-700 font-bold';
+        scrBtn.className = mode === 'scroll' ? 'px-2.5 py-1 rounded-lg bg-[#F58220] text-white font-extrabold shadow-2xs' : 'px-2.5 py-1 rounded-lg bg-white border border-gray-300 text-gray-700 font-bold';
       }
       applyMobileSrfScale();
     }
 
     function applyMobileSrfScale() {
       const wrap = document.getElementById('srfMobileScalerWrap');
-      const sheet = document.getElementById('srfSheetPrintable');
-      if (!wrap || !sheet) return;
-
-      const isMobileScreen = window.innerWidth <= 768;
-      if (!isMobileScreen || mobileSrfZoomMode === 'scroll') {
-        sheet.style.transform = '';
-        sheet.style.transformOrigin = '';
-        sheet.style.width = isMobileScreen ? '762px' : '';
-        wrap.style.height = '';
-        wrap.style.overflowX = isMobileScreen ? 'auto' : 'visible';
-        wrap.style.overflowY = 'visible';
-        return;
-      }
-
-      wrap.style.overflowX = 'hidden';
-      wrap.style.overflowY = 'hidden';
-      sheet.style.width = '762px';
-      sheet.style.transformOrigin = 'top left';
-      sheet.style.transform = 'scale(1)';
-
-      const availableW = Math.max(240, wrap.clientWidth - 2);
-      const targetW = 762;
-      if (availableW < targetW) {
-        const scale = availableW / targetW;
-        sheet.style.transform = `scale(${scale.toFixed(4)})`;
-        const naturalH = sheet.scrollHeight || sheet.offsetHeight || 1050;
-        wrap.style.height = `${Math.ceil(naturalH * scale) + 6}px`;
+      const canvas = document.getElementById('srfSheetPrintable');
+      if (!wrap || !canvas) return;
+      const availW = wrap.clientWidth;
+      if (window.innerWidth >= 768 || mobileZoomMode === 'scroll' || availW >= 762) {
+        canvas.style.transform = 'none';
+        canvas.style.width = window.innerWidth >= 768 ? '100%' : '762px';
+        wrap.style.height = 'auto';
+        wrap.style.overflowX = window.innerWidth < 768 ? 'auto' : 'visible';
       } else {
-        sheet.style.transform = '';
-        wrap.style.height = '';
+        canvas.style.width = '762px';
+        const scale = Math.max(0.4, availW / 762);
+        canvas.style.transform = `scale(${scale})`;
+        wrap.style.height = `${Math.ceil(canvas.offsetHeight * scale)}px`;
+        wrap.style.overflowX = 'hidden';
       }
     }
 
-    function switchWorkbookTab(sheetId) {
-      document.querySelectorAll('.wb-section').forEach(s => s.classList.add('hidden'));
-      document.getElementById('view-' + sheetId)?.classList.remove('hidden');
-
-      document.querySelectorAll('.wb-tab').forEach(btn => {
-        const active = btn.getAttribute('data-sheet') === sheetId;
-        btn.className = active
-          ? 'wb-tab px-4 py-2 rounded-xl font-extrabold bg-[#F58220] text-white transition'
-          : 'wb-tab px-4 py-2 rounded-xl font-bold text-gray-600 hover:bg-gray-100 transition';
-      });
-
-      if (sheetId === 'srf1') {
-        applyMobileSrfScale();
-      }
-    }
-
-    function saveCurrentSrfToLog() {
-      const docNo = getSrfDocNo();
-      const hubId = document.getElementById('hubSelect')?.value || wbState.hubId || 'RIZAL1';
-      const items = getActiveHubItems().filter(it => computeRowForecast(it).requestedUnits > 0);
-      if (items.length === 0) {
-        return alertBoxToast('⚠️ Walang SKU na may Requested Units (> 0) para i-save sa SRF Log.');
-      }
-
-      let totalCartons = 0;
-      let totalUnits = 0;
-      const summaryParts = [];
-      items.forEach(it => {
-        const c = computeRowForecast(it);
-        totalCartons += c.wholeCartons;
-        totalUnits += c.requestedUnits;
-        summaryParts.push(`${it.sku}: ${c.wholeCartons} ctn (${c.requestedUnits} pcs)`);
-      });
-
-      const entry = {
-        docNo,
-        hubId,
-        year: document.getElementById('srfYearInput')?.value || '2026',
-        series: document.getElementById('srfSeriesInput')?.value || '054',
-        dateRequested: document.getElementById('srfDateRequested')?.value || formatLongDate(new Date()),
-        addressee: document.getElementById('srfAddressee')?.value || '',
-        totalCartons,
-        totalUnits,
-        summary: summaryParts.join(', '),
-        itemsSnapshot: JSON.parse(JSON.stringify(getActiveHubItems()))
-      };
-
-      if (!Array.isArray(wbState.srfLogs)) wbState.srfLogs = [];
-      const existingIdx = wbState.srfLogs.findIndex(l => l.docNo === docNo);
-      if (existingIdx >= 0) {
-        wbState.srfLogs[existingIdx] = entry;
-      } else {
-        wbState.srfLogs.unshift(entry);
-      }
-
-      const nextSeries = (parseInt(entry.series, 10) || 1) + 1;
-      document.getElementById('srfSeriesInput').value = String(nextSeries).padStart(3, '0');
-      updateSrfDocNoDisplay();
-      saveWorkbookState();
-      recomputeAllSheets();
-      alertBoxToast(`✓ Saved ${docNo} to SRF Log & advanced Series # to ${String(nextSeries).padStart(3, '0')}!`);
-    }
-
-    function loadSrfFromLog(idx) {
-      const entry = (wbState.srfLogs || [])[idx];
-      if (!entry) return;
-      if (entry.hubId && HUB_PRESETS[entry.hubId]) {
-        document.getElementById('hubSelect').value = entry.hubId;
-        onSelectHubPreset(entry.hubId);
-      }
-      document.getElementById('srfYearInput').value = entry.year || '2026';
-      document.getElementById('srfSeriesInput').value = entry.series || '054';
-      document.getElementById('srfDateRequested').value = entry.dateRequested || '';
-      if (Array.isArray(entry.itemsSnapshot)) {
-        wbState.hubItemsMap[entry.hubId] = JSON.parse(JSON.stringify(entry.itemsSnapshot));
-        getActiveHubItems();
-      }
-      updateSrfDocNoDisplay();
-      recomputeAllSheets();
-      switchWorkbookTab('srf1');
-      alertBoxToast(`Loaded ${entry.docNo} into SRF-1!`);
-    }
-
-    function extractBaseSkuCode(rawVal) {
-      let s = String(rawVal || '').trim().toUpperCase();
-      if (!s) return '';
-      // If formatted like "[BLCKS11] BL SAFI]" or "[BLCKS11] BL SAFI", extract the bracketed code first
-      const bracketMatch = s.match(/^\[+([^\]]+)\]+/);
-      if (bracketMatch && bracketMatch[1]) {
-        s = bracketMatch[1].trim();
-      } else {
-        s = s.replace(/^\[+|\]+$/g, '').trim();
-        if (s.includes(']')) {
-          s = s.split(']')[0].replace(/^\[+/, '').trim();
-        }
-      }
-      return s;
-    }
-
-    function getMergedSkuCatalog() {
-      const map = new Map();
-      SKU_CATALOG.forEach(c => {
-        const base = extractBaseSkuCode(c.sku);
-        if (base) map.set(base, { sku: `[${base}]`, name: c.name, unitsPerCarton: c.unitsPerCarton });
-      });
-      try {
-        const raw = localStorage.getItem('HYBRID_SOCIAL_SOLUTIONS_MULTI_HUB_V21');
-        if (raw) {
-          const mainApp = JSON.parse(raw);
-          (mainApp.skuMaster || []).forEach(m => {
-            const base = extractBaseSkuCode(m.sku);
-            if (base) {
-              const existing = map.get(base);
-              map.set(base, {
-                sku: `[${base}]`,
-                name: m.name || (existing ? existing.name : base),
-                unitsPerCarton: existing ? existing.unitsPerCarton : 5
-              });
-            }
-          });
-        }
-      } catch (e) {}
-      return Array.from(map.values());
+    function isGoodCategorySerial(s) {
+      if (!s || s.status !== 'IN_STOCK') return false;
+      const ser = String(s.serial || '').toUpperCase();
+      const wh = String(s.warehouse || '').toUpperCase();
+      const ref = String(s.lastDocRef || '').toUpperCase();
+      if (ser.startsWith('RECOND-')) return false;
+      if (wh.includes('QUARANTINE') || wh.includes('SERVICE') || wh.includes('REPAIR') || wh.includes('DEFECT') || wh.includes('WARRANTY')) return false;
+      if (ref.startsWith('CST-') || ref.startsWith('REC-') || ref.startsWith('RECOND-')) return false;
+      return true;
     }
 
     function syncFromHybridTrackLocalStorage(notify = false) {
@@ -1442,122 +895,93 @@
         const raw = localStorage.getItem('HYBRID_SOCIAL_SOLUTIONS_MULTI_HUB_V21');
         const badge = document.getElementById('liveErpSyncBadge');
         if (!raw) {
-          if (badge) {
-            badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span><span>ERP Standby (No Local Data Yet)</span>`;
-          }
-          if (notify) {
-            alertBoxToast('⚠️ Walang nahanap na HybridTrack ERP data sa browser na ito. Buksan muna ang index.html at mag-encode ng stock.');
-          }
+          if (badge) badge.innerHTML = '<span>ERP Standby (No Local Data Yet)</span>';
+          if (notify) alertBoxToast('⚠️ Walang nahanap na HybridTrack ERP data sa browser na ito.');
           return;
         }
         const mainApp = JSON.parse(raw);
         const erpSkuMaster = Array.isArray(mainApp.skuMaster) ? mainApp.skuMaster : [];
-        const allHubIds = Object.keys(HUB_PRESETS);
 
-        // Strictly GOOD / BRAND-NEW category only (excludes RECONDITIONED, IMPERFECT_QA, DEFECTIVE, WARRANTY, QA)
-        const isGoodStockOnly = (s) => {
-          if (!s || String(s.status || '').trim().toUpperCase() !== 'IN_STOCK') return false;
-          const ser = String(s.serial || '').toUpperCase();
-          const wh = String(s.warehouse || '').toUpperCase();
-          const doc = String(s.lastDocRef || '').toUpperCase();
-          if (ser.startsWith('RECOND-') || ser.includes('RECOND') || ser.includes('DEFECT')) return false;
-          if (/QUARANTINE|WARRANTY|IMPERFECT|RECOND|\bQA\b|ADVANCE|REPAIR|SERVICE/.test(wh)) return false;
-          if (/RECOND|IMPERFECT|\bQA\b|CST-|WARRANTY/.test(doc)) return false;
-          return true;
-        };
-
-        allHubIds.forEach(hId => {
+        Object.keys(HUB_PRESETS).forEach(hId => {
           const erpHub = mainApp?.hubs?.[hId];
           if (!erpHub) return;
-
-          if (!wbState.hubItemsMap) wbState.hubItemsMap = {};
           if (!Array.isArray(wbState.hubItemsMap[hId])) {
-            wbState.hubItemsMap[hId] = [];
+            wbState.hubItemsMap[hId] = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
           }
+          const hubRows = wbState.hubItemsMap[hId];
+          const hubSerials = Array.isArray(erpHub.serials) ? erpHub.serials : [];
+          const whList = Array.isArray(erpHub.warehouses) ? erpHub.warehouses : [];
 
-          const whList = Array.isArray(erpHub.warehouses) ? erpHub.warehouses.map(w => String(w || '').trim()) : [];
-          const rawSerials = Array.isArray(erpHub.serials) ? erpHub.serials : [];
-
-          // Deduplicate physical serials by serial number so no unit is ever counted twice
-          const seenSerialSet = new Set();
-          const hubSerials = [];
-          rawSerials.forEach(s => {
-            const serKey = String(s?.serial || '').trim().toUpperCase();
-            if (serKey && !seenSerialSet.has(serKey)) {
-              seenSerialSet.add(serKey);
-              hubSerials.push(s);
-            }
+          // Deduplicate rows by clean base SKU code
+          const deduped = [];
+          const seenCodes = new Set();
+          hubRows.forEach(r => {
+            const base = extractBaseSkuCode(r.sku);
+            if (!base || seenCodes.has(base)) return;
+            seenCodes.add(base);
+            r.sku = `[${base}]`;
+            deduped.push(r);
           });
+          wbState.hubItemsMap[hId] = deduped;
+          const cleanRows = wbState.hubItemsMap[hId];
 
-          // Build clean unique SKU list from ERP SKU Master + Good/Sold serials
-          const activeErpSkus = new Set([
+          // Auto-add SKUs from ERP that have Good Stock or Sales
+          const activeErpBases = new Set([
             ...erpSkuMaster.map(m => extractBaseSkuCode(m.sku)),
-            ...hubSerials.filter(s => isGoodStockOnly(s) || String(s.status || '').toUpperCase() === 'SOLD').map(s => extractBaseSkuCode(s.sku))
+            ...hubSerials.map(s => extractBaseSkuCode(s.sku))
           ].filter(Boolean));
 
-          // Deduplicate existing rows in wbState.hubItemsMap[hId] by clean base SKU code
-          const dedupedMap = new Map();
-          wbState.hubItemsMap[hId].forEach(r => {
-            const base = extractBaseSkuCode(r.sku);
-            if (!base) return;
-            // Skip unused hardcoded defaults when real ERP SKUs exist
-            if (activeErpSkus.size > 0 && (base === 'SKHS431' || base === 'SKLPR12') && Number(r.targetMemo || 0) <= 40 && !activeErpSkus.has(base)) {
-              return;
-            }
-            const masterInfo = erpSkuMaster.find(m => extractBaseSkuCode(m.sku) === base);
-            const catMatch = SKU_CATALOG.find(c => extractBaseSkuCode(c.sku) === base);
-            if (!dedupedMap.has(base)) {
-              dedupedMap.set(base, {
-                ...r,
-                sku: `[${base}]`,
-                name: masterInfo ? masterInfo.name : (catMatch ? catMatch.name : (r.name || base)),
-                unitsPerCarton: r.unitsPerCarton || (catMatch ? catMatch.unitsPerCarton : 5)
-              });
-            } else {
-              const prev = dedupedMap.get(base);
-              prev.targetMemo = Math.max(Number(prev.targetMemo || 0), Number(r.targetMemo || 0));
-            }
-          });
-
-          activeErpSkus.forEach(base => {
-            if (!dedupedMap.has(base)) {
-              const masterInfo = erpSkuMaster.find(m => extractBaseSkuCode(m.sku) === base);
-              const catMatch = SKU_CATALOG.find(c => extractBaseSkuCode(c.sku) === base);
-              dedupedMap.set(base, {
-                sku: `[${base}]`,
-                name: masterInfo ? masterInfo.name : (catMatch ? catMatch.name : base),
-                unitsPerCarton: catMatch ? catMatch.unitsPerCarton : 5,
+          activeErpBases.forEach(baseCode => {
+            const hasGoodOrSold = hubSerials.some(s => extractBaseSkuCode(s.sku) === baseCode && (isGoodCategorySerial(s) || s.status === 'SOLD'));
+            if (hasGoodOrSold && !seenCodes.has(baseCode)) {
+              seenCodes.add(baseCode);
+              const mInfo = erpSkuMaster.find(m => extractBaseSkuCode(m.sku) === baseCode);
+              const catInfo = SKU_CATALOG.find(c => extractBaseSkuCode(c.sku) === baseCode);
+              cleanRows.push({
+                sku: `[${baseCode}]`,
+                name: mInfo ? mInfo.name : (catInfo ? catInfo.name : baseCode),
+                unitsPerCarton: catInfo ? catInfo.unitsPerCarton : 5,
                 targetMemo: 0,
                 soldToDate: 0,
-                wh1: 0, wh2: 0, wh3: 0, wh4: 0, incomingTransit: 0,
-                approvedUnits: '', issuedUnits: ''
+                wh1: 0,
+                wh2: 0,
+                wh3: 0,
+                wh4: 0,
+                incomingTransit: 0,
+                approvedUnits: '',
+                issuedUnits: ''
               });
             }
           });
 
-          const hubRows = Array.from(dedupedMap.values());
-          wbState.hubItemsMap[hId] = hubRows;
+          // Count strictly Good Category units into WH 1..4 (WAREHOUSE1 prioritized into WH 1)
+          cleanRows.forEach(it => {
+            const targetBase = extractBaseSkuCode(it.sku);
+            const seenSerials = new Set();
+            const goodMatching = hubSerials.filter(s => {
+              if (!isGoodCategorySerial(s)) return false;
+              if (extractBaseSkuCode(s.sku) !== targetBase) return false;
+              const serKey = String(s.serial || '').toUpperCase();
+              if (seenSerials.has(serKey)) return false;
+              seenSerials.add(serKey);
+              return true;
+            });
 
-          hubRows.forEach(it => {
-            const base = extractBaseSkuCode(it.sku);
-            const matching = hubSerials.filter(s => isGoodStockOnly(s) && extractBaseSkuCode(s.sku) === base);
-            const soldMatching = hubSerials.filter(s => String(s.status || '').trim().toUpperCase() === 'SOLD' && extractBaseSkuCode(s.sku) === base);
+            const soldMatching = hubSerials.filter(s => s.status === 'SOLD' && extractBaseSkuCode(s.sku) === targetBase);
             it.soldToDate = soldMatching.length;
 
             let w1 = 0, w2 = 0, w3 = 0, w4 = 0;
-            matching.forEach(s => {
-              const sWh = String(s.warehouse || '').trim().toUpperCase();
-              const whIdx = whList.findIndex(w => w.toUpperCase() === sWh);
-              if (/^WAREHOUSE\s*1\b|^WH\s*1\b|\(HUB\)/.test(sWh) || whIdx === 0) {
+            goodMatching.forEach(s => {
+              const wName = String(s.warehouse || '').trim().toUpperCase();
+              const idx = whList.findIndex(w => String(w || '').trim().toUpperCase() === wName);
+              if (/^WAREHOUSE\s*1\b/.test(wName) || /^WH\s*1\b/.test(wName) || wName.includes('(HUB)') || idx === 0 || idx < 0) {
                 w1++;
-              } else if (/^WAREHOUSE\s*2\b|^WH\s*2\b/.test(sWh) || whIdx === 1) {
+              } else if (idx === 1 || /^WAREHOUSE\s*2\b/.test(wName)) {
                 w2++;
-              } else if (/^WAREHOUSE\s*3\b|^WH\s*3\b/.test(sWh) || whIdx === 2) {
+              } else if (idx === 2 || /^WAREHOUSE\s*3\b/.test(wName)) {
                 w3++;
-              } else if (/^WAREHOUSE\s*[4-9]\b|^WH\s*[4-9]\b/.test(sWh) || whIdx >= 3) {
-                w4++;
               } else {
-                w1++;
+                w4++;
               }
             });
 
@@ -1568,87 +992,375 @@
           });
         });
 
-        getActiveHubItems();
         saveWorkbookState();
         recomputeAllSheets();
 
-        const activeHubId = document.getElementById('hubSelect')?.value || wbState.hubId || 'RIZAL1';
         const activeRows = getActiveHubItems();
-        const activeSohSum = activeRows.reduce((a, r) => a + Number(r.wh1 || 0) + Number(r.wh2 || 0) + Number(r.wh3 || 0) + Number(r.wh4 || 0), 0);
-        const activeSoldSum = activeRows.reduce((a, r) => a + Number(r.soldToDate || 0), 0);
-
+        const activeSohSum = activeRows.reduce((a, it) => a + Number(it.wh1 || 0) + Number(it.wh2 || 0) + Number(it.wh3 || 0) + Number(it.wh4 || 0), 0);
         if (badge) {
-          const nowT = new Date().toLocaleTimeString('en-PH', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-          badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span><span>Live Good SOH Synced (${activeHubId}: ${activeSohSum} Good • ${nowT})</span>`;
+          badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>Live ERP Synced (${getActiveHubId()}: ${activeSohSum} Good SOH)</span>`;
         }
-        if (notify) {
-          alertBoxToast(`✓ Synced ${activeHubId}: ${activeSohSum} Good Category SOH (WH 1) & ${activeSoldSum} Sold!`);
-        }
-      } catch (e) {
-        if (notify) alertBoxToast('⚠️ Error syncing from HybridTrack ERP.');
+        if (notify) alertBoxToast(`✓ Synced Good SOH (${activeSohSum} units) for ${getActiveHubId()}!`);
+      } catch (err) {
+        if (notify) alertBoxToast('⚠️ Error syncing HybridTrack data.');
       }
+    }
+
+    function computeRowForecast(it) {
+      const unitsPerCtn = Math.max(1, Number(it.unitsPerCarton || 5));
+      const targetMemo = Math.max(0, Number(it.targetMemo || 0));
+      const soldToDate = Math.max(0, Number(it.soldToDate || 0));
+      const remTarget = Math.max(0, targetMemo - soldToDate);
+      const soh = Number(it.wh1 || 0) + Number(it.wh2 || 0) + Number(it.wh3 || 0) + Number(it.wh4 || 0);
+      const incoming = Math.max(0, Number(it.incomingTransit || 0));
+
+      const covDays = Number(document.getElementById('coverageDaysSelect')?.value || 7);
+      const bufPct = Number(document.getElementById('safetyBufferSelect')?.value || 20);
+      const effectiveBase = Math.max(remTarget, soldToDate > 0 ? Math.round((soldToDate / 7) * 30) : targetMemo);
+      const weeklyPace = effectiveBase / 4.33;
+      const dailyRate = effectiveBase / 30;
+      const grossNeed = dailyRate * covDays * (1 + bufPct / 100);
+      const netNeed = Math.max(0, Math.ceil(grossNeed - soh - incoming));
+      const wholeCartons = netNeed > 0 ? Math.ceil(netNeed / unitsPerCtn) : 0;
+      const requestedUnits = wholeCartons * unitsPerCtn;
+      const weeksLeft = weeklyPace > 0 ? soh / weeklyPace : 99;
+
+      return { unitsPerCtn, targetMemo, soldToDate, remTarget, soh, weeklyPace, weeksLeft, wholeCartons, requestedUnits };
+    }
+
+    function getSkuDropdownOptions(selectedSku) {
+      const baseSel = extractBaseSkuCode(selectedSku);
+      const merged = new Map();
+      SKU_CATALOG.forEach(c => merged.set(extractBaseSkuCode(c.sku), { sku: `[${extractBaseSkuCode(c.sku)}]`, name: c.name }));
+      try {
+        const raw = localStorage.getItem('HYBRID_SOCIAL_SOLUTIONS_MULTI_HUB_V21');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          (parsed.skuMaster || []).forEach(m => {
+            const b = extractBaseSkuCode(m.sku);
+            if (b) merged.set(b, { sku: `[${b}]`, name: m.name });
+          });
+        }
+      } catch (e) {}
+      if (baseSel && !merged.has(baseSel)) {
+        merged.set(baseSel, { sku: `[${baseSel}]`, name: baseSel });
+      }
+      return Array.from(merged.values()).map(opt =>
+        `<option value="${escapeHtml(opt.sku)}" ${extractBaseSkuCode(opt.sku) === baseSel ? 'selected' : ''}>${escapeHtml(opt.sku)}</option>`
+      ).join('');
+    }
+
+    function updateItemField(idx, field, val) {
+      const items = getActiveHubItems();
+      if (!items[idx]) return;
+      items[idx][field] = val;
+      saveWorkbookState();
+      recomputeAllSheets();
+    }
+
+    function updateOtherItemField(idx, field, val) {
+      if (!wbState.otherItems[idx]) wbState.otherItems[idx] = { desc: '', req: '', app: '', iss: '', rem: '' };
+      wbState.otherItems[idx][field] = val;
+      saveWorkbookState();
+    }
+
+    function onChangeRowSku(idx, newSku) {
+      const items = getActiveHubItems();
+      if (!items[idx]) return;
+      const base = extractBaseSkuCode(newSku);
+      const cat = SKU_CATALOG.find(c => extractBaseSkuCode(c.sku) === base);
+      items[idx].sku = `[${base}]`;
+      if (cat) {
+        items[idx].name = cat.name;
+        items[idx].unitsPerCarton = cat.unitsPerCarton;
+      }
+      saveWorkbookState();
+      syncFromHybridTrackLocalStorage(false);
+    }
+
+    function addNewSkuRowToWorkbook() {
+      const items = getActiveHubItems();
+      items.push({ sku: '[NEW-SKU]', name: 'NEW PRODUCT', unitsPerCarton: 5, targetMemo: 0, soldToDate: 0, wh1: 0, wh2: 0, wh3: 0, wh4: 0, incomingTransit: 0, approvedUnits: '', issuedUnits: '' });
+      saveWorkbookState();
+      recomputeAllSheets();
+    }
+
+    function removeSkuRowFromWorkbook(idx) {
+      const items = getActiveHubItems();
+      items.splice(idx, 1);
+      saveWorkbookState();
+      recomputeAllSheets();
+    }
+
+    function recomputeAllSheets() {
+      const items = getActiveHubItems();
+      let totReq = 0, totTarget = 0, totSoh = 0;
+      items.forEach(it => {
+        const c = computeRowForecast(it);
+        totReq += c.requestedUnits;
+        totTarget += c.remTarget;
+        totSoh += c.soh;
+      });
+      const b1 = document.getElementById('badgeSrfUnits');
+      if (b1) b1.textContent = `${totReq} units`;
+      const b2 = document.getElementById('badgeTargetUnits');
+      if (b2) b2.textContent = `${totTarget} rem tgt`;
+      const b3 = document.getElementById('badgeSohUnits');
+      if (b3) b3.textContent = `${totSoh} SOH`;
+      const b4 = document.getElementById('badgeLogCount');
+      if (b4) b4.textContent = `${(wbState.srfLogs || []).length} SRFs`;
+
+      renderSrfTable();
+      renderHrfwTable();
+      renderRemainingStocksTable();
+      renderSrfLogTable();
+    }
+
+    function renderSrfTable() {
+      const tbody = document.getElementById('srfItemDetailsBody');
+      if (!tbody) return;
+      const items = getActiveHubItems();
+      const srfItems = items
+        .map((it, origIdx) => ({ it, origIdx, calc: computeRowForecast(it) }))
+        .filter(x => x.calc.requestedUnits > 0);
+
+      const minRows = Math.max(10, srfItems.length);
+      let rowsHtml = '';
+      for (let i = 0; i < minRows; i++) {
+        const entry = srfItems[i];
+        if (entry) {
+          const { it, origIdx, calc } = entry;
+          const remText = it.customRemark !== undefined
+            ? it.customRemark
+            : `${calc.wholeCartons} Ctn x ${calc.unitsPerCtn} pcs = ${calc.requestedUnits} pcs`;
+          rowsHtml += `
+            <tr style="height: 22px;">
+              <td class="srf-yellow text-center">
+                <div class="flex items-center justify-between gap-1">
+                  <select onchange="onChangeRowSku(${origIdx}, this.value)" class="srf-sku-select">
+                    ${getSkuDropdownOptions(it.sku)}
+                  </select>
+                  <button type="button" onclick="removeSkuRowFromWorkbook(${origIdx})" title="Remove Row" class="no-print text-[10px] font-bold text-rose-600 px-1 hover:bg-rose-100 rounded">✕</button>
+                </div>
+              </td>
+              <td class="srf-yellow text-center">
+                <input type="text" value="${escapeHtml(it.name)}" onchange="updateItemField(${origIdx}, 'name', this.value)" class="srf-input-clean text-center font-bold" />
+              </td>
+              <td class="text-center font-bold">
+                <input type="number" min="0" value="${calc.requestedUnits}" onchange="updateItemField(${origIdx}, 'targetMemo', Number(this.value))" class="srf-input-clean text-center font-bold" />
+              </td>
+              <td class="srf-green text-center">
+                <input type="text" value="${escapeHtml(it.approvedUnits || '')}" onchange="updateItemField(${origIdx}, 'approvedUnits', this.value)" class="srf-input-clean text-center font-bold" />
+              </td>
+              <td class="text-center">
+                <input type="text" value="${escapeHtml(it.issuedUnits || '')}" onchange="updateItemField(${origIdx}, 'issuedUnits', this.value)" class="srf-input-clean text-center font-bold" />
+              </td>
+              <td>
+                <input type="text" value="${escapeHtml(remText)}" onchange="updateItemField(${origIdx}, 'customRemark', this.value)" class="srf-input-clean text-[10px]" />
+              </td>
+            </tr>
+          `;
+        } else {
+          rowsHtml += `
+            <tr style="height: 22px;">
+              <td class="srf-yellow">&nbsp;</td>
+              <td class="srf-yellow">&nbsp;</td>
+              <td>&nbsp;</td>
+              <td class="srf-green">&nbsp;</td>
+              <td>&nbsp;</td>
+              <td>&nbsp;</td>
+            </tr>
+          `;
+        }
+      }
+      tbody.innerHTML = rowsHtml;
+
+      const otherBody = document.getElementById('srfOtherItemsBody');
+      if (otherBody) {
+        otherBody.innerHTML = (wbState.otherItems || []).slice(0, 4).map((o, idx) => `
+          <tr style="height: 21px;">
+            <td class="srf-yellow"><input type="text" value="${escapeHtml(o.desc || '')}" onchange="updateOtherItemField(${idx}, 'desc', this.value)" class="srf-input-clean" /></td>
+            <td><input type="text" value="${escapeHtml(o.req || '')}" onchange="updateOtherItemField(${idx}, 'req', this.value)" class="srf-input-clean text-center" /></td>
+            <td class="srf-green"><input type="text" value="${escapeHtml(o.app || '')}" onchange="updateOtherItemField(${idx}, 'app', this.value)" class="srf-input-clean text-center" /></td>
+            <td><input type="text" value="${escapeHtml(o.iss || '')}" onchange="updateOtherItemField(${idx}, 'iss', this.value)" class="srf-input-clean text-center" /></td>
+            <td><input type="text" value="${escapeHtml(o.rem || '')}" onchange="updateOtherItemField(${idx}, 'rem', this.value)" class="srf-input-clean" /></td>
+          </tr>
+        `).join('');
+      }
+      applyMobileSrfScale();
+    }
+
+    function renderHrfwTable() {
+      const tbody = document.getElementById('hrfwTableBody');
+      if (!tbody) return;
+      const items = getActiveHubItems();
+      tbody.innerHTML = items.map((it, idx) => {
+        const c = computeRowForecast(it);
+        return `
+          <tr>
+            <td class="py-2 px-3">
+              <select onchange="onChangeRowSku(${idx}, this.value)" class="px-2 py-1 border border-gray-300 rounded-lg mono font-bold bg-white">
+                ${getSkuDropdownOptions(it.sku)}
+              </select>
+            </td>
+            <td class="py-2 px-3">
+              <input type="text" value="${escapeHtml(it.name)}" onchange="updateItemField(${idx}, 'name', this.value)" class="w-40 px-2 py-1 border border-gray-300 rounded-lg font-semibold" />
+            </td>
+            <td class="py-2 px-2 text-center">
+              <input type="number" min="1" value="${c.unitsPerCtn}" onchange="updateItemField(${idx}, 'unitsPerCarton', Number(this.value))" class="w-14 px-2 py-1 border border-gray-300 rounded-lg text-center mono font-bold" />
+            </td>
+            <td class="py-2 px-2 text-center bg-amber-50/50">
+              <input type="number" min="0" value="${c.targetMemo}" onchange="updateItemField(${idx}, 'targetMemo', Number(this.value))" class="w-16 px-2 py-1 border-2 border-amber-400 rounded-lg text-center mono font-extrabold bg-white" />
+            </td>
+            <td class="py-2 px-2 text-center bg-rose-50/40">
+              <input type="number" min="0" value="${c.soldToDate}" onchange="updateItemField(${idx}, 'soldToDate', Number(this.value))" class="w-16 px-2 py-1 border border-rose-300 rounded-lg text-center mono font-bold bg-white" />
+            </td>
+            <td class="py-2 px-2 text-center mono font-extrabold text-indigo-800 bg-indigo-50/40">${c.remTarget}</td>
+            <td class="py-2 px-2 text-center mono font-extrabold text-emerald-700 bg-emerald-50/40">${c.soh}</td>
+            <td class="py-2 px-2 text-center text-[11px]">
+              <div class="mono font-bold text-gray-800">${c.weeklyPace.toFixed(1)} pcs/wk</div>
+              <div class="text-[10px] ${c.weeksLeft < 1 ? 'text-rose-600 font-bold' : 'text-emerald-700'}">${c.weeksLeft >= 99 ? '∞' : c.weeksLeft.toFixed(1) + ' wk left'}</div>
+            </td>
+            <td class="py-2 px-2 text-center bg-orange-50/60">
+              <div class="mono font-black text-[#D96B0E]">${c.requestedUnits} pcs</div>
+              <div class="text-[10px] font-bold text-gray-600">${c.wholeCartons} carton(s)</div>
+            </td>
+            <td class="py-2 px-2 text-center">
+              <button type="button" onclick="removeSkuRowFromWorkbook(${idx})" class="px-2 py-1 rounded bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white font-bold">✕</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderRemainingStocksTable() {
+      const tbody = document.getElementById('remainingStocksBody');
+      if (!tbody) return;
+      const items = getActiveHubItems();
+      tbody.innerHTML = items.map((it, idx) => {
+        const c = computeRowForecast(it);
+        return `
+          <tr>
+            <td class="py-2.5 px-3 mono font-bold text-gray-900">${escapeHtml(it.sku)}</td>
+            <td class="py-2.5 px-3 font-semibold text-gray-800">${escapeHtml(it.name)}</td>
+            <td class="py-2 px-2 text-center"><input type="number" min="0" value="${Number(it.wh1 || 0)}" onchange="updateItemField(${idx}, 'wh1', Number(this.value))" class="w-16 px-2 py-1 border border-emerald-300 bg-emerald-50/40 rounded-lg text-center mono font-extrabold text-emerald-900" /></td>
+            <td class="py-2 px-2 text-center"><input type="number" min="0" value="${Number(it.wh2 || 0)}" onchange="updateItemField(${idx}, 'wh2', Number(this.value))" class="w-16 px-2 py-1 border border-gray-300 rounded-lg text-center mono font-bold" /></td>
+            <td class="py-2 px-2 text-center"><input type="number" min="0" value="${Number(it.wh3 || 0)}" onchange="updateItemField(${idx}, 'wh3', Number(this.value))" class="w-16 px-2 py-1 border border-gray-300 rounded-lg text-center mono font-bold" /></td>
+            <td class="py-2 px-2 text-center"><input type="number" min="0" value="${Number(it.wh4 || 0)}" onchange="updateItemField(${idx}, 'wh4', Number(this.value))" class="w-16 px-2 py-1 border border-gray-300 rounded-lg text-center mono font-bold" /></td>
+            <td class="py-2 px-2 text-center mono font-black text-emerald-800 bg-emerald-50/50">${c.soh}</td>
+            <td class="py-2 px-2 text-center bg-purple-50/40"><input type="number" min="0" value="${Number(it.incomingTransit || 0)}" onchange="updateItemField(${idx}, 'incomingTransit', Number(this.value))" class="w-16 px-2 py-1 border border-purple-300 rounded-lg text-center mono font-bold" /></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderSrfLogTable() {
+      const tbody = document.getElementById('srfLogTableBody');
+      if (!tbody) return;
+      const logs = wbState.srfLogs || [];
+      tbody.innerHTML = logs.length === 0
+        ? `<tr><td colspan="7" class="py-6 text-center text-gray-400">No SRF entries saved in log yet.</td></tr>`
+        : logs.map((l, idx) => `
+          <tr>
+            <td class="py-2.5 px-3 mono font-extrabold text-[#0070C0]">${escapeHtml(l.docNo)}</td>
+            <td class="py-2.5 px-3">${escapeHtml(l.dateRequested)}</td>
+            <td class="py-2.5 px-3 font-bold">${escapeHtml(l.hubId)}</td>
+            <td class="py-2.5 px-3">${escapeHtml(l.addressee)}</td>
+            <td class="py-2.5 px-3 text-center mono font-bold">${l.totalCartons}</td>
+            <td class="py-2.5 px-3 text-center mono font-extrabold text-[#D96B0E]">${l.totalUnits}</td>
+            <td class="py-2.5 px-3 text-right">
+              <button type="button" onclick="deleteSrfLogEntry(${idx})" class="text-rose-600 font-bold hover:underline">Delete</button>
+            </td>
+          </tr>
+        `).join('');
+    }
+
+    function saveCurrentSrfToLog() {
+      const docNo = getSrfDocNo();
+      const hubId = getActiveHubId();
+      const items = getActiveHubItems();
+      let totalUnits = 0, totalCartons = 0;
+      items.forEach(it => {
+        const c = computeRowForecast(it);
+        totalUnits += c.requestedUnits;
+        totalCartons += c.wholeCartons;
+      });
+      wbState.srfLogs.unshift({
+        docNo,
+        dateRequested: document.getElementById('srfDateRequested')?.value || formatLongDate(new Date()),
+        hubId,
+        addressee: document.getElementById('srfAddressee')?.value || '',
+        totalCartons,
+        totalUnits
+      });
+      const nextSeries = String(Number(wbState.series || '054') + 1).padStart(3, '0');
+      wbState.series = nextSeries;
+      const serInp = document.getElementById('srfSeriesInput');
+      if (serInp) serInp.value = nextSeries;
+      updateSrfDocNoDisplay();
+      saveWorkbookState();
+      recomputeAllSheets();
+      alertBoxToast(`✓ Saved ${docNo} to log & advanced series to ${nextSeries}!`);
+    }
+
+    function deleteSrfLogEntry(idx) {
+      wbState.srfLogs.splice(idx, 1);
+      saveWorkbookState();
+      recomputeAllSheets();
     }
 
     function exportSrfCsv() {
       const docNo = getSrfDocNo();
-      const rows = [
-        ['STOCK REQUEST FORM (FRM-SRF-005)', docNo],
-        ['DATE REQUESTED', document.getElementById('srfDateRequested').value],
-        ['REQUESTING DEPT/WAREHOUSE', `${document.getElementById('srfReqDeptPrefix').textContent}${document.getElementById('srfReqDeptRed').textContent}`],
-        ['ISSUING WAREHOUSE CODE', document.getElementById('srfIssuingWhInput').value],
-        ['ADDRESSEE', document.getElementById('srfAddressee').value],
-        ['DELIVERY ADDRESS', `${document.getElementById('srfDeliveryAddress').value}, ${document.getElementById('srfCity').value}, ${document.getElementById('srfState').value} ${document.getElementById('srfPostalCode').value}`],
-        [],
-        ['SKU CODE', 'PRODUCT NAME', 'UNITS/CTN', 'WHOLE CARTONS', 'REQUESTED UNITS', 'REMARKS']
-      ];
-      getActiveHubItems().forEach(it => {
+      const items = getActiveHubItems().filter(it => computeRowForecast(it).requestedUnits > 0);
+      const rows = [['SRF NO', 'SKU CODE', 'PRODUCT NAME', 'REQUESTED UNITS', 'CARTONS', 'REMARKS']];
+      items.forEach(it => {
         const c = computeRowForecast(it);
-        rows.push([it.sku, it.name, c.unitsPerCtn, c.wholeCartons, c.requestedUnits, `${c.wholeCartons} Ctn x ${c.unitsPerCtn} pcs`]);
+        rows.push([docNo, it.sku, it.name, c.requestedUnits, c.wholeCartons, `${c.wholeCartons} Ctn x ${c.unitsPerCtn} pcs = ${c.requestedUnits} pcs`]);
       });
-      const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\r\n');
       const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = `${docNo}.csv`;
       a.click();
-      alertBoxToast(`Downloaded ${docNo}.csv!`);
+      alertBoxToast(`⬇ Exported ${docNo}.csv!`);
     }
 
     function buildFormattedSrfExportHtml() {
       const docNo = getSrfDocNo();
-      const reqPrefix = document.getElementById('srfReqDeptPrefix').textContent || 'WH-';
-      const reqRed = document.getElementById('srfReqDeptRed').textContent || 'RIZ1TER';
-      const issuingWh = document.getElementById('srfIssuingWhInput').value || 'WH-EAS';
-      const dateReq = document.getElementById('srfDateRequested').value || '';
-      const topRem = document.getElementById('srfTopRemarks').value || '';
-      const addressee = document.getElementById('srfAddressee').value || '';
-      const contactNo = document.getElementById('srfContactNo').value || '';
-      const emailAddr = document.getElementById('srfEmailAddr').value || '';
-      const expDate = document.getElementById('srfExpDeliveryDate').value || '';
-      const delivAddr = document.getElementById('srfDeliveryAddress').value || '';
-      const city = document.getElementById('srfCity').value || '';
-      const state = document.getElementById('srfState').value || '';
-      const postal = document.getElementById('srfPostalCode').value || '';
+      const reqPrefix = document.getElementById('srfReqDeptPrefix')?.textContent || 'WH-';
+      const reqRed = document.getElementById('srfReqDeptRed')?.textContent || 'RIZ1TER';
+      const issuingWh = document.getElementById('srfIssuingWhInput')?.value || 'WH-EAS';
+      const dateReq = document.getElementById('srfDateRequested')?.value || '';
+      const topRem = document.getElementById('srfTopRemarks')?.value || '';
+      const addressee = document.getElementById('srfAddressee')?.value || '';
+      const contactNo = document.getElementById('srfContactNo')?.value || '';
+      const emailAddr = document.getElementById('srfEmailAddr')?.value || '';
+      const expDate = document.getElementById('srfExpDeliveryDate')?.value || '';
+      const delivAddr = document.getElementById('srfDeliveryAddress')?.value || '';
+      const city = document.getElementById('srfCity')?.value || '';
+      const state = document.getElementById('srfState')?.value || '';
+      const postal = document.getElementById('srfPostalCode')?.value || '';
 
-      const shipLand = document.getElementById('chkShipLand').checked ? '☑' : '☐';
-      const shipSea = document.getElementById('chkShipSea').checked ? '☑' : '☐';
-      const shipAir = document.getElementById('chkShipAir').checked ? '☑' : '☐';
+      const shipLand = document.getElementById('chkShipLand')?.checked ? '&#9745;' : '&#9744;';
+      const shipSea = document.getElementById('chkShipSea')?.checked ? '&#9745;' : '&#9744;';
+      const shipAir = document.getElementById('chkShipAir')?.checked ? '&#9745;' : '&#9744;';
 
-      const prepName = document.getElementById('srfPreparedByName').value || '';
-      const prepTitle = document.getElementById('srfPreparedByTitle').value || '';
-      const revName = document.getElementById('srfReviewedByName').value || '';
-      const revTitle = document.getElementById('srfReviewedByTitle').value || '';
-      const appName = document.getElementById('srfApprovedByName').value || '';
-      const appTitle = document.getElementById('srfApprovedByTitle').value || '';
-      const issHead = document.getElementById('srfIssuingHeadName').value || '';
-      const dtRec = document.getElementById('srfDateReceived').value || '';
-      const dtApp = document.getElementById('srfDateApproved').value || '';
-      const dtRel = document.getElementById('srfDateReleased').value || '';
+      const prepName = document.getElementById('srfPreparedByName')?.value || '';
+      const prepTitle = document.getElementById('srfPreparedByTitle')?.value || '';
+      const revName = document.getElementById('srfReviewedByName')?.value || '';
+      const revTitle = document.getElementById('srfReviewedByTitle')?.value || '';
+      const appName = document.getElementById('srfApprovedByName')?.value || '';
+      const appTitle = document.getElementById('srfApprovedByTitle')?.value || '';
+      const issHead = document.getElementById('srfIssuingHeadName')?.value || '';
+      const dtRec = document.getElementById('srfDateReceived')?.value || '';
+      const dtApp = document.getElementById('srfDateApproved')?.value || '';
+      const dtRel = document.getElementById('srfDateReleased')?.value || '';
 
       const items = getActiveHubItems().filter(it => computeRowForecast(it).requestedUnits > 0);
-      const totalItemRows = Math.max(12, items.length);
+      const minRows = Math.max(10, items.length);
       let itemRowsHtml = '';
-      for (let i = 0; i < totalItemRows; i++) {
+      for (let i = 0; i < minRows; i++) {
         const it = items[i];
         if (it) {
           const c = computeRowForecast(it);
@@ -1656,18 +1368,18 @@
             ? it.customRemark
             : `${c.wholeCartons} Ctn x ${c.unitsPerCtn} pcs = ${c.requestedUnits} pcs`;
           itemRowsHtml += `
-            <tr>
-              <td style="border:1px solid #000;background:#FFF2CC;text-align:center;font-weight:bold;padding:3px 4px;">${it.sku}</td>
-              <td style="border:1px solid #000;background:#FFF2CC;text-align:center;font-weight:bold;padding:3px 4px;">${it.name}</td>
-              <td style="border:1px solid #000;text-align:center;font-weight:bold;padding:3px 4px;">${c.requestedUnits}</td>
-              <td style="border:1px solid #000;background:#E2EFDA;text-align:center;font-weight:bold;padding:3px 4px;">${it.approvedUnits || ''}</td>
-              <td style="border:1px solid #000;text-align:center;font-weight:bold;padding:3px 4px;">${it.issuedUnits || ''}</td>
-              <td style="border:1px solid #000;font-size:9.5px;padding:3px 4px;">${remText}</td>
+            <tr style="height:20px;">
+              <td style="border:1px solid #000;background:#FFF2CC;font-weight:bold;text-align:center;">${escapeHtml(it.sku)}</td>
+              <td style="border:1px solid #000;background:#FFF2CC;font-weight:bold;text-align:center;">${escapeHtml(it.name)}</td>
+              <td style="border:1px solid #000;font-weight:bold;text-align:center;">${c.requestedUnits}</td>
+              <td style="border:1px solid #000;background:#E2EFDA;font-weight:bold;text-align:center;">${escapeHtml(it.approvedUnits || '')}</td>
+              <td style="border:1px solid #000;font-weight:bold;text-align:center;">${escapeHtml(it.issuedUnits || '')}</td>
+              <td style="border:1px solid #000;padding-left:6px;">${escapeHtml(remText)}</td>
             </tr>
           `;
         } else {
           itemRowsHtml += `
-            <tr style="height:17px;">
+            <tr style="height:20px;">
               <td style="border:1px solid #000;background:#FFF2CC;">&nbsp;</td>
               <td style="border:1px solid #000;background:#FFF2CC;">&nbsp;</td>
               <td style="border:1px solid #000;">&nbsp;</td>
@@ -1679,164 +1391,186 @@
         }
       }
 
-      const otherRowsHtml = (wbState.otherItems || []).map(o => `
-        <tr style="height:17px;">
-          <td colspan="2" style="border:1px solid #000;background:#FFF2CC;padding:3px 4px;">${o.desc || '&nbsp;'}</td>
-          <td style="border:1px solid #000;text-align:center;padding:3px 4px;">${o.req || '&nbsp;'}</td>
-          <td style="border:1px solid #000;background:#E2EFDA;text-align:center;padding:3px 4px;">${o.app || '&nbsp;'}</td>
-          <td style="border:1px solid #000;text-align:center;padding:3px 4px;">${o.iss || '&nbsp;'}</td>
-          <td style="border:1px solid #000;padding:3px 4px;">${o.rem || '&nbsp;'}</td>
+      const otherRowsHtml = (wbState.otherItems || []).slice(0, 4).map(o => `
+        <tr style="height:20px;">
+          <td colspan="2" style="border:1px solid #000;background:#FFF2CC;padding-left:6px;">${escapeHtml(o.desc || '')}</td>
+          <td style="border:1px solid #000;text-align:center;">${escapeHtml(o.req || '')}</td>
+          <td style="border:1px solid #000;background:#E2EFDA;text-align:center;">${escapeHtml(o.app || '')}</td>
+          <td style="border:1px solid #000;text-align:center;">${escapeHtml(o.iss || '')}</td>
+          <td style="border:1px solid #000;padding-left:6px;">${escapeHtml(o.rem || '')}</td>
         </tr>
       `).join('');
 
       return `
-        <table style="width:100%;max-width:860px;margin:0 auto;border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:10px;color:#000;">
-          <colgroup>
-            <col style="width:15%;" />
-            <col style="width:24%;" />
-            <col style="width:11%;" />
-            <col style="width:11%;" />
-            <col style="width:11%;" />
-            <col style="width:28%;" />
-          </colgroup>
-          <tr>
-            <td colspan="6" style="border:none;text-align:center;padding:4px 0 8px 0;">
-              <div style="font-size:15px;font-weight:900;letter-spacing:3px;color:#636466;"><span style="color:#F58220;">H</span>YBRID</div>
-              <div style="font-size:8px;font-weight:bold;letter-spacing:2px;color:#636466;">SOCIAL SOLUTIONS INC.</div>
-              <div style="font-size:13px;font-weight:900;color:#000;margin-top:4px;">STOCK REQUEST FORM</div>
-            </td>
-          </tr>
-          <tr>
-            <th colspan="2" style="border:1px solid #000;text-align:center;font-weight:bold;padding:4px;">REQUESTING DEPT./WAREHOUSE</th>
-            <th colspan="2" style="border:1px solid #000;text-align:center;font-weight:bold;padding:4px;">ISSUING WAREHOUSE CODE</th>
-            <td style="border:1px solid #000;font-weight:bold;padding:4px;">SRF NO.:</td>
-            <td style="border:1px solid #000;font-weight:bold;color:#0070C0;padding:4px;">${docNo}</td>
-          </tr>
-          <tr>
-            <td colspan="2" rowspan="2" style="border:1px solid #000;text-align:center;font-weight:bold;font-size:11px;">${reqPrefix}<span style="color:#C00000;">${reqRed}</span></td>
-            <td colspan="2" rowspan="2" style="border:1px solid #000;text-align:center;font-weight:bold;font-size:11px;color:#0070C0;">${issuingWh}</td>
-            <td style="border:1px solid #000;font-weight:bold;padding:4px;">DATE REQUESTED:</td>
-            <td style="border:1px solid #000;color:#0070C0;padding:4px;">${dateReq}</td>
-          </tr>
-          <tr>
-            <td style="border:1px solid #000;font-weight:bold;padding:4px;">REMARKS:</td>
-            <td style="border:1px solid #000;padding:4px;">${topRem}</td>
-          </tr>
-          <tr>
-            <td colspan="6" style="border:1px solid #000;background:#A6A6A6;font-weight:bold;text-align:center;padding:4px;">DELIVERY INFORMATION DETAILS</td>
-          </tr>
-          <tr>
-            <td style="border:1px solid #000;font-weight:bold;text-align:center;padding:4px;">ADDRESSEE:</td>
-            <td style="border:1px solid #000;background:#FFF2CC;font-weight:bold;text-align:center;color:#385723;padding:4px;">${addressee}</td>
-            <td colspan="2" style="border:1px solid #000;font-weight:bold;text-align:center;padding:4px;">MODE OF SHIPMENT:</td>
-            <td colspan="2" style="border:1px solid #000;font-weight:bold;padding:4px 8px;">
-              ${shipLand} LAND &nbsp;&nbsp;&nbsp; ${shipSea} SEA &nbsp;&nbsp;&nbsp; ${shipAir} AIR
-            </td>
-          </tr>
-          <tr>
-            <td style="border:1px solid #000;font-weight:bold;text-align:center;padding:4px;">CONTACT NUMBER:</td>
-            <td style="border:1px solid #000;background:#FFF2CC;font-weight:bold;text-align:center;padding:4px;">${contactNo}</td>
-            <td colspan="2" style="border:1px solid #000;font-weight:bold;text-align:center;padding:4px;">DELIVERY ADDRESS:</td>
-            <td colspan="2" style="border:1px solid #000;padding:4px;">&nbsp;</td>
-          </tr>
-          <tr>
-            <td style="border:1px solid #000;font-weight:bold;text-align:center;padding:4px;">EMAIL ADDRESS:</td>
-            <td style="border:1px solid #000;background:#FFF2CC;text-align:center;color:#0563C1;text-decoration:underline;padding:4px;">${emailAddr}</td>
-            <td colspan="4" style="border:1px solid #000;background:#FFF2CC;font-weight:bold;text-align:center;padding:4px;">${delivAddr}</td>
-          </tr>
-          <tr>
-            <td style="border:1px solid #000;font-weight:bold;text-align:center;padding:4px;">EXP. DELIVERY DATE:</td>
-            <td style="border:1px solid #000;text-align:center;padding:4px;">${expDate}</td>
-            <td colspan="4" style="border:1px solid #000;padding:4px 6px;">
-              <strong>City:</strong> <span style="background:#FFF2CC;padding:1px 6px;font-weight:bold;">${city}</span>
-              &nbsp;&nbsp;<strong>State:</strong> <span style="background:#FFF2CC;padding:1px 6px;font-weight:bold;">${state}</span>
-              &nbsp;&nbsp;<strong>P.Code:</strong> <span style="background:#FFF2CC;padding:1px 6px;font-weight:bold;">${postal}</span>
-            </td>
-          </tr>
-          <tr>
-            <td colspan="6" style="border:1px solid #000;background:#A6A6A6;font-weight:bold;text-align:center;padding:4px;">ITEM DETAILS</td>
-          </tr>
-          <tr>
-            <th rowspan="2" style="border:1px solid #000;background:#D9D9D9;text-align:center;font-weight:bold;padding:4px;">SKU CODE</th>
-            <th rowspan="2" style="border:1px solid #000;background:#D9D9D9;text-align:center;font-weight:bold;padding:4px;">PRODUCT NAME</th>
-            <th colspan="3" style="border:1px solid #000;background:#D9D9D9;text-align:center;font-weight:bold;padding:3px;">NO. OF UNITS</th>
-            <th rowspan="2" style="border:1px solid #000;background:#D9D9D9;text-align:center;font-weight:bold;padding:4px;">REMARKS</th>
-          </tr>
-          <tr>
-            <th style="border:1px solid #000;background:#D9D9D9;text-align:center;font-weight:bold;font-size:9px;padding:3px;">REQUESTED</th>
-            <th style="border:1px solid #000;background:#D9D9D9;text-align:center;font-weight:bold;font-size:9px;padding:3px;">APPROVED</th>
-            <th style="border:1px solid #000;background:#D9D9D9;text-align:center;font-weight:bold;font-size:9px;padding:3px;">ISSUED</th>
-          </tr>
-          ${itemRowsHtml}
-          <tr>
-            <td colspan="6" style="border:1px solid #000;background:#A6A6A6;font-weight:bold;text-align:center;padding:4px;">OTHER ITEMS</td>
-          </tr>
-          <tr>
-            <th colspan="2" rowspan="2" style="border:1px solid #000;background:#D9D9D9;text-align:center;font-weight:bold;padding:4px;">DESCRIPTION</th>
-            <th colspan="3" style="border:1px solid #000;background:#D9D9D9;text-align:center;font-weight:bold;padding:3px;">NO. OF UNITS</th>
-            <th rowspan="2" style="border:1px solid #000;background:#D9D9D9;text-align:center;font-weight:bold;padding:4px;">ISSUING WAREHOUSE'S REMARKS</th>
-          </tr>
-          <tr>
-            <th style="border:1px solid #000;background:#D9D9D9;text-align:center;font-weight:bold;font-size:9px;padding:3px;">REQUESTED</th>
-            <th style="border:1px solid #000;background:#D9D9D9;text-align:center;font-weight:bold;font-size:9px;padding:3px;">APPROVED</th>
-            <th style="border:1px solid #000;background:#D9D9D9;text-align:center;font-weight:bold;font-size:9px;padding:3px;">ISSUED</th>
-          </tr>
-          ${otherRowsHtml}
-          <tr>
-            <td colspan="6" style="border:1px solid #000;background:#F8CBAD;font-weight:bold;text-align:center;padding:4px;">STOCK REQUEST APPROVALS</td>
-          </tr>
-          <tr>
-            <td colspan="2" style="border-left:1px solid #000;border-right:1px solid #000;border-top:1px solid #000;border-bottom:none;font-weight:bold;text-align:left;padding:4px 6px 2px 6px;">PREPARED BY:</td>
-            <td colspan="3" style="border-left:1px solid #000;border-right:1px solid #000;border-top:1px solid #000;border-bottom:none;font-weight:bold;text-align:left;padding:4px 6px 2px 6px;">REVIEWED &amp; APPROVED:</td>
-            <td style="border-left:1px solid #000;border-right:1px solid #000;border-top:1px solid #000;border-bottom:none;font-weight:bold;text-align:left;padding:4px 6px 2px 6px;">APPROVED BY:</td>
-          </tr>
-          <tr style="height:36px;">
-            <td colspan="2" style="border-left:1px solid #000;border-right:1px solid #000;border-top:none;border-bottom:none;">&nbsp;</td>
-            <td colspan="3" style="border-left:1px solid #000;border-right:1px solid #000;border-top:none;border-bottom:none;">&nbsp;</td>
-            <td style="border-left:1px solid #000;border-right:1px solid #000;border-top:none;border-bottom:none;">&nbsp;</td>
-          </tr>
-          <tr>
-            <td colspan="2" style="border-left:1px solid #000;border-right:1px solid #000;border-top:none;border-bottom:none;font-weight:bold;text-align:center;padding:2px 6px;">${prepName}</td>
-            <td colspan="3" style="border-left:1px solid #000;border-right:1px solid #000;border-top:none;border-bottom:none;font-weight:bold;text-align:center;padding:2px 6px;">${revName}</td>
-            <td style="border-left:1px solid #000;border-right:1px solid #000;border-top:none;border-bottom:none;font-weight:bold;text-align:center;padding:2px 6px;">${appName}</td>
-          </tr>
-          <tr>
-            <td colspan="2" style="border-left:1px solid #000;border-right:1px solid #000;border-top:none;border-bottom:none;font-weight:bold;text-align:center;text-decoration:overline;font-size:9px;padding:2px 6px;">Signature over Printed Name/Date</td>
-            <td colspan="3" style="border-left:1px solid #000;border-right:1px solid #000;border-top:none;border-bottom:none;font-weight:bold;text-align:center;text-decoration:overline;font-size:9px;padding:2px 6px;">Signature over Printed Name/Date</td>
-            <td style="border-left:1px solid #000;border-right:1px solid #000;border-top:none;border-bottom:none;font-weight:bold;text-align:center;text-decoration:overline;font-size:9px;padding:2px 6px;">Signature over Printed Name/Date</td>
-          </tr>
-          <tr>
-            <td colspan="2" style="border-left:1px solid #000;border-right:1px solid #000;border-top:none;border-bottom:1px solid #000;font-weight:bold;text-align:center;font-size:8.5px;padding:2px 6px 6px 6px;vertical-align:top;">${prepTitle}</td>
-            <td colspan="3" style="border-left:1px solid #000;border-right:1px solid #000;border-top:none;border-bottom:1px solid #000;font-weight:bold;text-align:center;font-size:8.5px;padding:2px 6px 6px 6px;vertical-align:top;">${revTitle}</td>
-            <td style="border-left:1px solid #000;border-right:1px solid #000;border-top:none;border-bottom:1px solid #000;font-weight:bold;text-align:center;font-size:8.5px;padding:2px 6px 6px 6px;vertical-align:top;">${appTitle}</td>
-          </tr>
-          <tr>
-            <td colspan="6" style="border:1px solid #000;background:#F8CBAD;font-weight:bold;text-align:center;padding:4px;">ISSUANCE APPROVALS</td>
-          </tr>
-          <tr>
-            <td colspan="2" rowspan="3" style="border:1px solid #000;vertical-align:top;padding:5px 6px;text-align:center;">
-              <div style="font-weight:bold;text-align:left;">RECEIVED &amp; APPROVED BY:</div>
-              <br/><br/><br/>
-              <div style="font-weight:bold;">${issHead || '&nbsp;'}</div>
-              <div style="font-weight:bold;text-decoration:overline;font-size:9px;">Signature over Printed Name</div>
-              <div style="font-weight:bold;font-size:9px;">ISSUING WAREHOUSE HEAD</div>
-            </td>
-            <td colspan="3" style="border:1px solid #000;font-weight:bold;text-align:center;padding:4px;">DATE RECEIVED:</td>
-            <td style="border:1px solid #000;text-align:center;padding:4px;">${dtRec}</td>
-          </tr>
-          <tr>
-            <td colspan="3" style="border:1px solid #000;font-weight:bold;text-align:center;padding:4px;">DATE APPROVED:</td>
-            <td style="border:1px solid #000;text-align:center;padding:4px;">${dtApp}</td>
-          </tr>
-          <tr>
-            <td colspan="3" style="border:1px solid #000;font-weight:bold;text-align:center;padding:4px;">DATE RELEASED:</td>
-            <td style="border:1px solid #000;text-align:center;padding:4px;">${dtRel}</td>
-          </tr>
-          <tr>
-            <td colspan="3" style="border:none;font-weight:bold;font-size:9px;padding-top:4px;">FRM-SRF-005</td>
-            <td colspan="3" style="border:none;font-weight:bold;font-size:9px;text-align:right;padding-top:4px;">Rev5 Iss6 04-Dec-2021</td>
-          </tr>
-        </table>
+        <div style="width:710px;max-width:100%;margin:0 auto;border:1.5px solid #000000;padding:12px 14px 10px 14px;background:#FFFFFF;font-family:Arial,Helvetica,sans-serif;color:#000000;box-sizing:border-box;">
+          <table style="width:100%;border-collapse:collapse;table-layout:fixed;font-family:Arial,Helvetica,sans-serif;font-size:10.5px;color:#000;">
+            <colgroup>
+              <col style="width:16%;"/>
+              <col style="width:24%;"/>
+              <col style="width:10%;"/>
+              <col style="width:10%;"/>
+              <col style="width:12%;"/>
+              <col style="width:28%;"/>
+            </colgroup>
+            <tr>
+              <td colspan="6" align="center" style="border:none;text-align:center;height:44px;vertical-align:middle;padding:6px 0 2px 0;">
+                <!--[if gte mso 9]>
+                <v:group style="width:28pt;height:28pt;margin-left:472pt;margin-top:2pt;" coordsize="120,120">
+                  <v:rect style="position:absolute;left:18;top:6;width:28;height:108;" fillcolor="#F58220" stroked="f"/>
+                  <v:rect style="position:absolute;left:46;top:48;width:16;height:16;" fillcolor="#F58220" stroked="f"/>
+                  <v:rect style="position:absolute;left:74;top:6;width:28;height:108;" fillcolor="#636466" stroked="f"/>
+                  <v:rect style="position:absolute;left:58;top:64;width:16;height:16;" fillcolor="#636466" stroked="f"/>
+                </v:group>
+                <![endif]-->
+                <!--[if !mso]><!-->
+                <svg viewBox="0 0 120 120" width="36" height="36" style="display:inline-block;vertical-align:middle;">
+                  <path d="M18 6 H46 V48 H62 V64 H46 V114 H18 Z" fill="#F58220"/>
+                  <path d="M102 6 H74 V64 H58 V80 H74 V114 H102 Z" fill="#636466"/>
+                </svg>
+                <!--<![endif]-->
+              </td>
+            </tr>
+            <tr>
+              <td colspan="6" align="center" style="border:none;text-align:center;vertical-align:middle;padding:2px 0 8px 0;">
+                <div align="center" style="text-align:center;font-size:13px;font-weight:900;letter-spacing:4px;color:#636466;">HYBRID</div>
+                <div align="center" style="text-align:center;font-size:8.5px;font-weight:bold;letter-spacing:2px;color:#636466;">SOCIAL SOLUTIONS INC.</div>
+                <div align="center" style="text-align:center;font-size:13.5px;font-weight:900;color:#000000;margin-top:5px;">STOCK REQUEST FORM</div>
+              </td>
+            </tr>
+            <tr>
+              <th colspan="2" style="border:1px solid #000;text-align:center;font-weight:bold;padding:5px;">REQUESTING<br/>DEPT./WAREHOUSE</th>
+              <th colspan="2" style="border:1px solid #000;text-align:center;font-weight:bold;padding:5px;">ISSUING<br/>WAREHOUSE CODE</th>
+              <td style="border:1px solid #000;font-weight:bold;padding:5px;">SRF NO.:</td>
+              <td style="border:1px solid #000;font-weight:bold;color:#0070C0;padding:5px;">${escapeHtml(docNo)}</td>
+            </tr>
+            <tr>
+              <td colspan="2" rowspan="2" style="border:1px solid #000;text-align:center;font-weight:bold;font-size:11.5px;">${escapeHtml(reqPrefix)}<span style="color:#C00000;">${escapeHtml(reqRed)}</span></td>
+              <td colspan="2" rowspan="2" style="border:1px solid #000;text-align:center;font-weight:bold;font-size:11.5px;color:#0070C0;">${escapeHtml(issuingWh)}</td>
+              <td style="border:1px solid #000;font-weight:bold;padding:4px 5px;">DATE REQUESTED:</td>
+              <td style="border:1px solid #000;color:#0070C0;padding:4px 5px;">${escapeHtml(dateReq)}</td>
+            </tr>
+            <tr>
+              <td style="border:1px solid #000;font-weight:bold;padding:4px 5px;">REMARKS:</td>
+              <td style="border:1px solid #000;padding:4px 5px;">${escapeHtml(topRem)}</td>
+            </tr>
+            <tr>
+              <td colspan="6" style="border:1px solid #000;background:#A6A6A6;font-weight:bold;text-align:center;padding:5px;">DELIVERY INFORMATION DETAILS</td>
+            </tr>
+            <tr>
+              <td style="border:1px solid #000;font-weight:bold;text-align:center;padding:5px;">ADDRESSEE:</td>
+              <td style="border:1px solid #000;background:#FFF2CC;font-weight:bold;text-align:center;color:#385723;padding:5px;">${escapeHtml(addressee)}</td>
+              <td colspan="2" style="border:1px solid #000;font-weight:bold;text-align:center;padding:5px;">MODE OF<br/>SHIPMENT:</td>
+              <td colspan="2" style="border:1px solid #000;font-weight:bold;padding:4px 8px;line-height:1.45;">
+                ${shipLand} LAND<br/>
+                ${shipSea} SEA<br/>
+                ${shipAir} AIR
+              </td>
+            </tr>
+            <tr>
+              <td style="border:1px solid #000;font-weight:bold;text-align:center;padding:5px;">CONTACT<br/>NUMBER:</td>
+              <td style="border:1px solid #000;background:#FFF2CC;font-weight:bold;text-align:center;padding:5px;">${escapeHtml(contactNo)}</td>
+              <td colspan="2" style="border:1px solid #000;font-weight:bold;text-align:center;padding:5px;">DELIVERY ADDRESS:</td>
+              <td colspan="2" style="border:1px solid #000;padding:5px;">&nbsp;</td>
+            </tr>
+            <tr>
+              <td style="border:1px solid #000;font-weight:bold;text-align:center;padding:5px;">EMAIL ADDRESS:</td>
+              <td style="border:1px solid #000;background:#FFF2CC;text-align:center;color:#0563C1;text-decoration:underline;padding:5px;">${escapeHtml(emailAddr)}</td>
+              <td colspan="4" style="border:1px solid #000;background:#FFF2CC;font-weight:bold;text-align:center;padding:5px;">${escapeHtml(delivAddr)}</td>
+            </tr>
+            <tr>
+              <td style="border:1px solid #000;font-weight:bold;text-align:center;padding:5px;">EXP. DELIVERY<br/>DATE:</td>
+              <td style="border:1px solid #000;text-align:center;padding:5px;">${escapeHtml(expDate)}</td>
+              <td colspan="4" style="border:1px solid #000;padding:5px 8px;">
+                <strong>City:</strong> <span style="background:#FFF2CC;padding:2px 8px;font-weight:bold;">${escapeHtml(city)}</span>
+                &nbsp;&nbsp;<strong>State:</strong> <span style="background:#FFF2CC;padding:2px 8px;font-weight:bold;">${escapeHtml(state)}</span>
+                &nbsp;&nbsp;<strong>P.Code:</strong> <span style="background:#FFF2CC;padding:2px 8px;font-weight:bold;">${escapeHtml(postal)}</span>
+              </td>
+            </tr>
+            <tr>
+              <td colspan="6" style="border:1px solid #000;background:#A6A6A6;font-weight:bold;text-align:center;padding:5px;">ITEM DETAILS</td>
+            </tr>
+            <tr>
+              <th rowspan="2" style="border:1px solid #000;background:#D9D9D9;text-align:center;font-weight:bold;padding:4px;">SKU CODE</th>
+              <th rowspan="2" style="border:1px solid #000;background:#D9D9D9;text-align:center;font-weight:bold;padding:4px;">PRODUCT NAME</th>
+              <th colspan="3" style="border:1px solid #000;background:#D9D9D9;text-align:center;font-weight:bold;padding:3px;">NO. OF UNITS</th>
+              <th rowspan="2" style="border:1px solid #000;background:#D9D9D9;text-align:center;font-weight:bold;padding:4px;">REMARKS</th>
+            </tr>
+            <tr>
+              <th style="border:1px solid #000;background:#D9D9D9;text-align:center;font-weight:bold;font-size:9px;padding:3px;">REQUESTED</th>
+              <th style="border:1px solid #000;background:#D9D9D9;text-align:center;font-weight:bold;font-size:9px;padding:3px;">APPROVED</th>
+              <th style="border:1px solid #000;background:#D9D9D9;text-align:center;font-weight:bold;font-size:9px;padding:3px;">ISSUED</th>
+            </tr>
+            ${itemRowsHtml}
+            <tr>
+              <td colspan="6" style="border:1px solid #000;background:#A6A6A6;font-weight:bold;text-align:center;padding:5px;">OTHER ITEMS</td>
+            </tr>
+            <tr>
+              <th colspan="2" rowspan="2" style="border:1px solid #000;background:#D9D9D9;text-align:center;font-weight:bold;padding:4px;">DESCRIPTION</th>
+              <th colspan="3" style="border:1px solid #000;background:#D9D9D9;text-align:center;font-weight:bold;padding:3px;">NO. OF UNITS</th>
+              <th rowspan="2" style="border:1px solid #000;background:#D9D9D9;text-align:center;font-weight:bold;padding:4px;">ISSUING WAREHOUSE'S REMARKS</th>
+            </tr>
+            <tr>
+              <th style="border:1px solid #000;background:#D9D9D9;text-align:center;font-weight:bold;font-size:9px;padding:3px;">REQUESTED</th>
+              <th style="border:1px solid #000;background:#D9D9D9;text-align:center;font-weight:bold;font-size:9px;padding:3px;">APPROVED</th>
+              <th style="border:1px solid #000;background:#D9D9D9;text-align:center;font-weight:bold;font-size:9px;padding:3px;">ISSUED</th>
+            </tr>
+            ${otherRowsHtml}
+            <tr>
+              <td colspan="6" style="border:1px solid #000;background:#F8CBAD;font-weight:bold;text-align:center;padding:4px;">STOCK REQUEST APPROVALS</td>
+            </tr>
+            <tr>
+              <td colspan="2" style="border-left:1px solid #000;border-right:1px solid #000;border-top:1px solid #000;border-bottom:none;font-weight:bold;text-align:left;padding:4px 6px 2px 6px;">PREPARED BY:</td>
+              <td colspan="3" style="border-left:1px solid #000;border-right:1px solid #000;border-top:1px solid #000;border-bottom:none;font-weight:bold;text-align:left;padding:4px 6px 2px 6px;">REVIEWED &amp; APPROVED:</td>
+              <td style="border-left:1px solid #000;border-right:1px solid #000;border-top:1px solid #000;border-bottom:none;font-weight:bold;text-align:left;padding:4px 6px 2px 6px;">APPROVED BY:</td>
+            </tr>
+            <tr style="height:34px;">
+              <td colspan="2" style="border-left:1px solid #000;border-right:1px solid #000;border-top:none;border-bottom:none;">&nbsp;</td>
+              <td colspan="3" style="border-left:1px solid #000;border-right:1px solid #000;border-top:none;border-bottom:none;">&nbsp;</td>
+              <td style="border-left:1px solid #000;border-right:1px solid #000;border-top:none;border-bottom:none;">&nbsp;</td>
+            </tr>
+            <tr>
+              <td colspan="2" style="border-left:1px solid #000;border-right:1px solid #000;border-top:none;border-bottom:none;font-weight:bold;text-align:center;padding:2px 6px;">${escapeHtml(prepName)}</td>
+              <td colspan="3" style="border-left:1px solid #000;border-right:1px solid #000;border-top:none;border-bottom:none;font-weight:bold;text-align:center;padding:2px 6px;">${escapeHtml(revName)}</td>
+              <td style="border-left:1px solid #000;border-right:1px solid #000;border-top:none;border-bottom:none;font-weight:bold;text-align:center;padding:2px 6px;">${escapeHtml(appName)}</td>
+            </tr>
+            <tr>
+              <td colspan="2" style="border-left:1px solid #000;border-right:1px solid #000;border-top:none;border-bottom:none;font-weight:bold;text-align:center;text-decoration:overline;font-size:9px;padding:2px 6px;">Signature over Printed Name/Date</td>
+              <td colspan="3" style="border-left:1px solid #000;border-right:1px solid #000;border-top:none;border-bottom:none;font-weight:bold;text-align:center;text-decoration:overline;font-size:9px;padding:2px 6px;">Signature over Printed Name/Date</td>
+              <td style="border-left:1px solid #000;border-right:1px solid #000;border-top:none;border-bottom:none;font-weight:bold;text-align:center;text-decoration:overline;font-size:9px;padding:2px 6px;">Signature over Printed Name/Date</td>
+            </tr>
+            <tr>
+              <td colspan="2" style="border-left:1px solid #000;border-right:1px solid #000;border-top:none;border-bottom:1px solid #000;font-weight:bold;text-align:center;font-size:8.5px;padding:2px 6px 6px 6px;vertical-align:top;">${escapeHtml(prepTitle)}</td>
+              <td colspan="3" style="border-left:1px solid #000;border-right:1px solid #000;border-top:none;border-bottom:1px solid #000;font-weight:bold;text-align:center;font-size:8.5px;padding:2px 6px 6px 6px;vertical-align:top;">${escapeHtml(revTitle)}</td>
+              <td style="border-left:1px solid #000;border-right:1px solid #000;border-top:none;border-bottom:1px solid #000;font-weight:bold;text-align:center;font-size:8.5px;padding:2px 6px 6px 6px;vertical-align:top;">${escapeHtml(appTitle)}</td>
+            </tr>
+            <tr>
+              <td colspan="6" style="border:1px solid #000;background:#F8CBAD;font-weight:bold;text-align:center;padding:4px;">ISSUANCE APPROVALS</td>
+            </tr>
+            <tr>
+              <td colspan="2" rowspan="3" style="border:1px solid #000;vertical-align:top;padding:5px 6px;text-align:center;">
+                <div style="font-weight:bold;text-align:left;">RECEIVED &amp; APPROVED BY:</div>
+                <br/><br/><br/>
+                <div style="font-weight:bold;">${escapeHtml(issHead) || '&nbsp;'}</div>
+                <div style="font-weight:bold;text-decoration:overline;font-size:9px;">Signature over Printed Name</div>
+                <div style="font-weight:bold;font-size:9px;">ISSUING WAREHOUSE HEAD</div>
+              </td>
+              <td colspan="3" style="border:1px solid #000;font-weight:bold;text-align:center;padding:4px;">DATE RECEIVED:</td>
+              <td style="border:1px solid #000;text-align:center;padding:4px;">${escapeHtml(dtRec)}</td>
+            </tr>
+            <tr>
+              <td colspan="3" style="border:1px solid #000;font-weight:bold;text-align:center;padding:4px;">DATE APPROVED:</td>
+              <td style="border:1px solid #000;text-align:center;padding:4px;">${escapeHtml(dtApp)}</td>
+            </tr>
+            <tr>
+              <td colspan="3" style="border:1px solid #000;font-weight:bold;text-align:center;padding:4px;">DATE RELEASED:</td>
+              <td style="border:1px solid #000;text-align:center;padding:4px;">${escapeHtml(dtRel)}</td>
+            </tr>
+            <tr>
+              <td colspan="3" style="border:none;font-weight:bold;font-size:9.5px;padding-top:6px;">FRM-SRF-005</td>
+              <td colspan="3" style="border:none;font-weight:bold;font-size:9.5px;text-align:right;padding-top:6px;">Rev5 Iss6 04-Dec-2021</td>
+            </tr>
+          </table>
+        </div>
       `;
     }
 
@@ -1844,16 +1578,43 @@
       const docNo = getSrfDocNo();
       const bodyHtml = buildFormattedSrfExportHtml();
       const excelHtml = `
-        <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+        <html xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
         <head>
           <meta charset="UTF-8" />
+          <style>
+            v\\:* { behavior: url(#default#VML); display: inline-block; }
+            @page {
+              size: A4 portrait;
+              margin: 0.35in 0.35in 0.35in 0.35in;
+              mso-header-margin: 0.15in;
+              mso-footer-margin: 0.15in;
+              mso-page-orientation: portrait;
+            }
+            body { margin: 0; padding: 0; background: #FFFFFF; }
+            table { mso-displayed-decimal-separator:"\."; mso-displayed-thousand-separator:"\,"; }
+          </style>
           <!--[if gte mso 9]>
           <xml>
             <x:ExcelWorkbook>
               <x:ExcelWorksheets>
                 <x:ExcelWorksheet>
                   <x:Name>SRF-1</x:Name>
-                  <x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions>
+                  <x:WorksheetOptions>
+                    <x:DisplayGridlines/>
+                    <x:FitToPage/>
+                    <x:Print>
+                      <x:ValidPrinterInfo/>
+                      <x:PaperSizeIndex>9</x:PaperSizeIndex>
+                      <x:HorizontalResolution>600</x:HorizontalResolution>
+                      <x:VerticalResolution>600</x:VerticalResolution>
+                      <x:FitWidth>1</x:FitWidth>
+                      <x:FitHeight>1</x:FitHeight>
+                    </x:Print>
+                    <x:PageSetup>
+                      <x:Layout x:Orientation="Portrait" x:CenterHorizontal="1"/>
+                      <x:PageMargins x:Bottom="0.35" x:Left="0.35" x:Right="0.35" x:Top="0.35"/>
+                    </x:PageSetup>
+                  </x:WorksheetOptions>
                 </x:ExcelWorksheet>
               </x:ExcelWorksheets>
             </x:ExcelWorkbook>
@@ -1871,7 +1632,7 @@
       document.body.appendChild(a);
       a.click();
       setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 1500);
-      alertBoxToast(`📊 Downloaded exact formatted Excel sheet: ${docNo}.xls!`);
+      alertBoxToast(`📊 Downloaded ready-to-print Excel sheet: ${docNo}.xls!`);
     }
 
     function printOfficialSrf() {
