@@ -6229,13 +6229,60 @@
       div.innerHTML = `
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2">
           <select onchange="onModalSourceWarehouseChange()" class="tx-line-sku w-full min-w-0 flex-1 px-2.5 py-2 border border-gray-300 rounded-lg bg-white font-bold">${skuOpts}</select>
-          <button type="button" onclick="openCameraBarcodeScanner('LINE', '${rowId}')" class="w-full sm:w-auto px-3 py-2 rounded-lg bg-[#1F2937] hover:bg-[#F58220] text-white font-bold text-xs whitespace-nowrap flex-shrink-0">📷 Scan CP Cam</button>
+          <div class="flex items-center gap-1.5 flex-shrink-0">
+            <input type="number" min="1" max="500" value="1" title="Qty for Auto-Generated Serials" class="tx-line-gen-qty w-16 px-2 py-2 border border-indigo-300 bg-indigo-50/60 rounded-lg text-center mono font-extrabold text-indigo-900 text-xs" />
+            <button type="button" onclick="autoGenerateSerialsForLine('${rowId}')" title="Auto-Generate unique serials for non-serialized items (Spareparts, Battery, IC Board, Freebies)" class="px-2.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs whitespace-nowrap flex-shrink-0">⚡ Auto-Gen</button>
+            <button type="button" onclick="openCameraBarcodeScanner('LINE', '${rowId}')" class="px-2.5 py-2 rounded-lg bg-[#1F2937] hover:bg-[#F58220] text-white font-bold text-xs whitespace-nowrap flex-shrink-0">📷 Scan</button>
+          </div>
         </div>
-        <textarea id="${rowId}" oninput="updateTotalSerialCounter()" rows="2" placeholder="Scan or paste Serial Numbers here (1 per line or comma-separated)..." class="tx-line-serials w-full min-w-0 px-2.5 py-1.5 border border-gray-300 rounded-lg bg-white mono uppercase text-xs"></textarea>
+        <textarea id="${rowId}" oninput="updateTotalSerialCounter()" rows="2" placeholder="Scan, paste, or click ⚡ Auto-Gen for non-serialized items (1 per line)..." class="tx-line-serials w-full min-w-0 px-2.5 py-1.5 border border-gray-300 rounded-lg bg-white mono uppercase text-xs"></textarea>
         <div class="tx-line-chips flex flex-wrap gap-1"></div>
       `;
       container.appendChild(div);
       onModalSourceWarehouseChange();
+    }
+
+    /**
+     * Auto-generates unique serial numbers based on the selected SKU Code
+     * for non-serialized items (e.g., Spare Parts, Battery, IC Board, Freebies).
+     */
+    function autoGenerateSerialsForLine(taId) {
+      const ta = document.getElementById(taId);
+      if (!ta) return;
+      const row = ta.closest('.tx-line-row');
+      const sku = row?.querySelector('.tx-line-sku')?.value || 'ITEM';
+      const qtyInp = row?.querySelector('.tx-line-gen-qty');
+      const qty = Math.max(1, Math.min(500, Number(qtyInp?.value || 1)));
+
+      const cleanSku = String(sku).replace(/[^A-Z0-9]/gi, '').toUpperCase().slice(0, 12) || 'ITEM';
+      const dateStamp = todayIso().replace(/-/g, '');
+      const prefix = `${cleanSku}-${dateStamp}-`;
+
+      // Gather existing serials across all hubs and current textarea to avoid duplicates
+      const existingSet = new Set();
+      Object.values(appState.hubs || {}).forEach(h => {
+        (h.serials || []).forEach(s => existingSet.add(String(s.serial || '').toUpperCase()));
+      });
+      document.querySelectorAll('.tx-line-serials').forEach(el => {
+        el.value.split(/[\n,]+/).map(x => x.trim().toUpperCase()).filter(Boolean).forEach(x => existingSet.add(x));
+      });
+
+      const currentList = ta.value.split(/[\n,]+/).map(x => x.trim().toUpperCase()).filter(Boolean);
+      const generated = [];
+      let seq = 1;
+
+      while (generated.length < qty && seq < 99999) {
+        const candidate = `${prefix}${String(seq).padStart(3, '0')}`;
+        if (!existingSet.has(candidate)) {
+          existingSet.add(candidate);
+          generated.push(candidate);
+        }
+        seq++;
+      }
+
+      ta.value = [...currentList, ...generated].join('\n');
+      updateTotalSerialCounter();
+      showToast(`⚡ Generated ${generated.length} unique serial(s) for ${sku}!`);
     }
 
     function onModalSourceWarehouseChange() {
