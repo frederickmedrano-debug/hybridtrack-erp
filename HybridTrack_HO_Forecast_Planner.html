@@ -119,18 +119,23 @@
   <!-- TOP NAVIGATION & EXPORT TOOLBAR                                       -->
   <!-- ===================================================================== -->
   <header class="sticky top-0 z-40 bg-[#18222F] text-white border-b-4 border-[#F58220] shadow-lg no-print">
-    <div class="max-w-[1440px] mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="bg-white px-2.5 py-1 rounded-md shadow-xs flex items-center gap-1.5">
-          <svg viewBox="0 0 120 120" class="w-5 h-5 flex-shrink-0">
-            <path d="M22 10 H48 V48 H64 V64 H48 V110 H22 Z" fill="#F58220"/>
-            <path d="M98 10 H72 V48 H56 V64 H72 V110 H98 Z" fill="#636466"/>
-          </svg>
-          <span class="font-extrabold text-xs tracking-[0.18em] text-[#636466]">HYBRID</span>
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5 sm:gap-3">
+      <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 min-w-0">
+        <div class="flex items-center justify-between sm:justify-start gap-2">
+          <button type="button" onclick="returnToHybridTrackApp()" class="px-3 py-1.5 rounded-lg bg-[#F58220] hover:bg-[#D96B0E] text-white text-xs font-extrabold flex items-center gap-1 shadow-xs transition flex-shrink-0">
+            <span>← Back to HybridTrack</span>
+          </button>
+          <div class="bg-white px-2.5 py-1 rounded-md shadow-xs flex items-center gap-1.5 flex-shrink-0">
+            <svg viewBox="0 0 120 120" class="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0">
+              <path d="M22 10 H48 V48 H64 V64 H48 V110 H22 Z" fill="#F58220"/>
+              <path d="M98 10 H72 V48 H56 V64 H72 V110 H98 Z" fill="#636466"/>
+            </svg>
+            <span class="font-extrabold text-[11px] sm:text-xs tracking-[0.18em] text-[#636466]">HYBRID</span>
+          </div>
         </div>
-        <div>
-          <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white">Official Stock Request Form (FRM-SRF-005) &amp; Carton Forecast</h1>
-          <p class="text-[11px] text-orange-300 font-medium">Per-Hub Independent SRF • Live ERP Sales &amp; Good SOH Sync • Whole-Carton Rounding</p>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white leading-snug">Official Stock Request Form (FRM-SRF-005) &amp; Carton Forecast</h1>
+          <p class="text-[11px] text-orange-300 font-medium leading-snug">Per-Hub Independent SRF • Live ERP Sales &amp; Good SOH Sync • Whole-Carton Rounding</p>
         </div>
       </div>
 
@@ -791,24 +796,111 @@
       saveWorkbookState();
     }
 
-    function getErpHubStaffInfo(hubId) {
+    function returnToHybridTrackApp() {
+      if (window.opener && !window.opener.closed) {
+        try {
+          window.opener.focus();
+          window.close();
+          return;
+        } catch (e) {}
+      }
+      const isSandbox = window.location.protocol === 'blob:' || window.location.protocol === 'about:' || window.self !== window.top;
+      if (isSandbox) {
+        alertBoxToast('💡 Sa live GitHub Pages website, babalik ito sa HybridTrack ERP (index.html).');
+        return;
+      }
+      try {
+        window.location.href = './index.html';
+      } catch (e) {
+        alertBoxToast('💡 Cannot navigate directly in this preview. Open index.html manually.');
+      }
+    }
+
+    function getAllAvailableHubsMap() {
+      const merged = {};
+      Object.keys(HUB_PRESETS).forEach(k => {
+        merged[k] = { ...HUB_PRESETS[k], id: k, regionGroup: 'SOLZ-A' };
+      });
       try {
         const raw = localStorage.getItem('HYBRID_SOCIAL_SOLUTIONS_MULTI_HUB_V21');
-        if (!raw) return null;
-        const mainApp = JSON.parse(raw);
-        const staffList = Array.isArray(mainApp?.staffMembers) ? mainApp.staffMembers : [];
-        const activeList = staffList.filter(s => s && s.status === 'ACTIVE');
-        const areaLogtech = activeList.find(s => s.hubId === hubId && (s.role || '').toLowerCase() === 'area logtech');
-        const hubManager = activeList.find(s => s.hubId === hubId && (s.role || '').toLowerCase() === 'hub manager');
-        return { areaLogtech, hubManager };
-      } catch (e) {
-        return null;
+        if (raw) {
+          const mainApp = JSON.parse(raw);
+          if (mainApp && mainApp.hubs && typeof mainApp.hubs === 'object') {
+            Object.entries(mainApp.hubs).forEach(([hId, hObj]) => {
+              const key = String(hId || '').toUpperCase();
+              if (!key) return;
+              const basePreset = HUB_PRESETS[key] || {};
+              const shortCode = basePreset.reqDeptRed || key.replace(/[^A-Z0-9]/g, '').slice(0, 7) || key;
+              merged[key] = {
+                id: key,
+                regionGroup: hObj.regionGroup || basePreset.regionGroup || 'SOLZ-A',
+                regionName: hObj.region || basePreset.city || key,
+                reqDeptRed: shortCode,
+                issuingWh: basePreset.issuingWh || 'WH-EAS',
+                addressee: basePreset.addressee || `AREA LOGTECH ${key}`,
+                contactNo: basePreset.contactNo || '',
+                email: basePreset.email || '',
+                address: basePreset.address || hObj.region || '',
+                city: basePreset.city || '',
+                state: basePreset.state || hObj.regionGroup || '',
+                postal: basePreset.postal || ''
+              };
+            });
+          }
+        }
+      } catch (e) {}
+      return merged;
+    }
+
+    function populateHubSelectDropdown(selectedHubId) {
+      const sel = document.getElementById('hubSelect');
+      if (!sel) return;
+      const allHubs = getAllAvailableHubsMap();
+      const keys = Object.keys(allHubs);
+      if (keys.length === 0) return;
+
+      sel.innerHTML = keys.map(k => {
+        const h = allHubs[k];
+        const label = `WH-${h.reqDeptRed} — ${h.id}${h.regionGroup ? ' (' + h.regionGroup + ')' : ''}`;
+        return `<option value="${escapeHtml(h.id)}">${escapeHtml(label)}</option>`;
+      }).join('');
+
+      if (selectedHubId && allHubs[selectedHubId]) {
+        sel.value = selectedHubId;
       }
+    }
+
+    /**
+     * Reads active Area Logtech and Hub Manager info for a given hub
+     * from the main HybridTrack ERP state in localStorage.
+     */
+    function getErpHubStaffInfo(hubId) {
+      const result = { areaLogtech: null, hubManager: null };
+      try {
+        const raw = localStorage.getItem('HYBRID_SOCIAL_SOLUTIONS_MULTI_HUB_V21');
+        if (!raw) return result;
+        const mainApp = JSON.parse(raw);
+        const list = Array.isArray(mainApp?.staffMembers) ? mainApp.staffMembers : [];
+        const targetHub = String(hubId || '').toUpperCase();
+
+        list.forEach(st => {
+          if (!st || st.status !== 'ACTIVE') return;
+          if (String(st.hubId || '').toUpperCase() !== targetHub) return;
+          const role = String(st.role || '').toLowerCase();
+          if (role === 'area logtech' && !result.areaLogtech) {
+            result.areaLogtech = st;
+          } else if (role === 'hub manager' && !result.hubManager) {
+            result.hubManager = st;
+          }
+        });
+      } catch (e) {}
+      return result;
     }
 
     function onSelectHubPreset(hubId) {
       wbState.hubId = hubId;
-      const p = HUB_PRESETS[hubId] || HUB_PRESETS.RIZAL1;
+      const allHubs = getAllAvailableHubsMap();
+      const p = allHubs[hubId] || HUB_PRESETS[hubId] || HUB_PRESETS.RIZAL1;
       const erpStaff = getErpHubStaffInfo(hubId);
 
       const redEl = document.getElementById('srfReqDeptRed');
@@ -901,8 +993,9 @@
         }
         const mainApp = JSON.parse(raw);
         const erpSkuMaster = Array.isArray(mainApp.skuMaster) ? mainApp.skuMaster : [];
+        const allHubIds = Object.keys(getAllAvailableHubsMap());
 
-        Object.keys(HUB_PRESETS).forEach(hId => {
+        allHubIds.forEach(hId => {
           const erpHub = mainApp?.hubs?.[hId];
           if (!erpHub) return;
           if (!Array.isArray(wbState.hubItemsMap[hId])) {
@@ -1402,20 +1495,20 @@
       `).join('');
 
       return `
-        <div style="width:710px;max-width:100%;margin:0 auto;border:1.5px solid #000000;padding:12px 14px 10px 14px;background:#FFFFFF;font-family:Arial,Helvetica,sans-serif;color:#000000;box-sizing:border-box;">
-          <table style="width:100%;border-collapse:collapse;table-layout:fixed;font-family:Arial,Helvetica,sans-serif;font-size:10.5px;color:#000;">
+        <div style="width:700px;max-width:100%;margin:0 auto;border:1.5px solid #000000;padding:8px 10px;background:#FFFFFF;font-family:Arial,Helvetica,sans-serif;color:#000000;box-sizing:border-box;">
+          <table width="700" style="width:700px;max-width:100%;border-collapse:collapse;table-layout:fixed;font-family:Arial,Helvetica,sans-serif;font-size:10px;color:#000;">
             <colgroup>
-              <col style="width:16%;"/>
-              <col style="width:24%;"/>
-              <col style="width:10%;"/>
-              <col style="width:10%;"/>
-              <col style="width:12%;"/>
-              <col style="width:28%;"/>
+              <col width="112" style="width:112px;"/>
+              <col width="168" style="width:168px;"/>
+              <col width="70" style="width:70px;"/>
+              <col width="70" style="width:70px;"/>
+              <col width="84" style="width:84px;"/>
+              <col width="196" style="width:196px;"/>
             </colgroup>
             <tr>
               <td colspan="6" align="center" style="border:none;text-align:center;height:44px;vertical-align:middle;padding:6px 0 2px 0;">
                 <!--[if gte mso 9]>
-                <v:group style="width:28pt;height:28pt;margin-left:472pt;margin-top:2pt;" coordsize="120,120">
+                <v:group style="width:28pt;height:28pt;margin-left:248pt;margin-top:2pt;" coordsize="120,120">
                   <v:rect style="position:absolute;left:18;top:6;width:28;height:108;" fillcolor="#F58220" stroked="f"/>
                   <v:rect style="position:absolute;left:46;top:48;width:16;height:16;" fillcolor="#F58220" stroked="f"/>
                   <v:rect style="position:absolute;left:74;top:6;width:28;height:108;" fillcolor="#636466" stroked="f"/>
@@ -1585,9 +1678,9 @@
             v\\:* { behavior: url(#default#VML); display: inline-block; }
             @page {
               size: A4 portrait;
-              margin: 0.35in 0.35in 0.35in 0.35in;
-              mso-header-margin: 0.15in;
-              mso-footer-margin: 0.15in;
+              margin: 0.25in 0.25in 0.25in 0.25in;
+              mso-header-margin: 0.1in;
+              mso-footer-margin: 0.1in;
               mso-page-orientation: portrait;
             }
             body { margin: 0; padding: 0; background: #FFFFFF; }
@@ -1600,7 +1693,7 @@
                 <x:ExcelWorksheet>
                   <x:Name>SRF-1</x:Name>
                   <x:WorksheetOptions>
-                    <x:DisplayGridlines/>
+                    <x:DoNotDisplayGridlines/>
                     <x:FitToPage/>
                     <x:Print>
                       <x:ValidPrinterInfo/>
@@ -1611,8 +1704,8 @@
                       <x:FitHeight>1</x:FitHeight>
                     </x:Print>
                     <x:PageSetup>
-                      <x:Layout x:Orientation="Portrait" x:CenterHorizontal="1"/>
-                      <x:PageMargins x:Bottom="0.35" x:Left="0.35" x:Right="0.35" x:Top="0.35"/>
+                      <x:Layout x:Orientation="Portrait" x:CenterHorizontal="1" x:CenterVertical="0"/>
+                      <x:PageMargins x:Bottom="0.25" x:Left="0.25" x:Right="0.25" x:Top="0.25"/>
                     </x:PageSetup>
                   </x:WorksheetOptions>
                 </x:ExcelWorksheet>
@@ -1953,8 +2046,9 @@
       loadWorkbookState();
       const params = new URLSearchParams(window.location.search);
       const urlHub = (params.get('hub') || '').toUpperCase();
-      const initialHub = (urlHub && HUB_PRESETS[urlHub]) ? urlHub : (wbState.hubId || 'RIZAL1');
-      document.getElementById('hubSelect').value = initialHub;
+      const allHubs = getAllAvailableHubsMap();
+      const initialHub = (urlHub && allHubs[urlHub]) ? urlHub : ((wbState.hubId && allHubs[wbState.hubId]) ? wbState.hubId : Object.keys(allHubs)[0] || 'RIZAL1');
+      populateHubSelectDropdown(initialHub);
       document.getElementById('srfYearInput').value = wbState.year || '2026';
       document.getElementById('srfSeriesInput').value = wbState.series || '054';
       document.getElementById('srfDateRequested').value = formatLongDate(new Date());
