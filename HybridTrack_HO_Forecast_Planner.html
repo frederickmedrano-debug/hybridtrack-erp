@@ -120,12 +120,12 @@
   <!-- ===================================================================== -->
   <header class="sticky top-0 z-40 bg-[#18222F] text-white border-b-4 border-[#F58220] shadow-lg no-print">
     <div class="max-w-[1440px] mx-auto px-3 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5 sm:gap-3">
-      <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 min-w-0">
-        <div class="flex items-center justify-between sm:justify-start gap-2">
-          <button type="button" onclick="returnToHybridTrackApp()" class="px-3 py-1.5 rounded-lg bg-[#F58220] hover:bg-[#D96B0E] text-white text-xs font-extrabold flex items-center gap-1 shadow-xs transition flex-shrink-0">
+      <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+        <div class="flex items-center justify-between sm:justify-start gap-2 flex-shrink-0">
+          <button type="button" onclick="returnToHybridTrackApp()" class="px-3 py-1.5 rounded-lg bg-[#F58220] hover:bg-[#D96B0E] text-white text-xs font-extrabold flex items-center gap-1 shadow-xs transition flex-shrink-0 whitespace-nowrap">
             <span>← Back to HybridTrack</span>
           </button>
-          <div class="bg-white px-2.5 py-1 rounded-md shadow-xs flex items-center gap-1.5 flex-shrink-0">
+          <div class="bg-white px-2.5 py-1 rounded-md shadow-xs flex items-center gap-1.5 flex-shrink-0 whitespace-nowrap">
             <svg viewBox="0 0 120 120" class="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0">
               <path d="M22 10 H48 V48 H64 V64 H48 V110 H22 Z" fill="#F58220"/>
               <path d="M98 10 H72 V48 H56 V64 H72 V110 H98 Z" fill="#636466"/>
@@ -133,13 +133,13 @@
             <span class="font-extrabold text-[11px] sm:text-xs tracking-[0.18em] text-[#636466]">HYBRID</span>
           </div>
         </div>
-        <div class="min-w-0">
+        <div class="min-w-0 flex-1">
           <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white leading-snug">Official Stock Request Form (FRM-SRF-005) &amp; Carton Forecast</h1>
           <p class="text-[11px] text-orange-300 font-medium leading-snug">Per-Hub Independent SRF • Live ERP Sales &amp; Good SOH Sync • Whole-Carton Rounding</p>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2 flex-shrink-0">
         <div id="liveErpSyncBadge" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#243040] border border-emerald-500/40 text-emerald-300 text-[11px] font-bold">
           <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
           <span>Live ERP Sync: ON</span>
