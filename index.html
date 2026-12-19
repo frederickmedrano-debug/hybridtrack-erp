@@ -1238,28 +1238,45 @@
         <div class="bg-white rounded-xl border border-gray-200 p-5 shadow-2xs space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 class="text-sm font-bold text-gray-900">🔐 Change Logtech Admin Security PIN</h3>
-              <p class="text-xs text-gray-500">Palitan ang default PIN (<code class="mono font-bold text-gray-700">2026</code>) na ginagamit sa <em>Reset Demo / Fresh Start</em> at <em>Logtech Serial Correction (ICF #)</em>.</p>
+              <h3 class="text-sm font-bold text-gray-900">☁️ Online Cloud Sync (Google Sheets Web App) &amp; Dual JSON Backup (Per-Hub vs. Full)</h3>
+              <p class="text-xs text-gray-500">All transactions &amp; Team Chat messages auto-save offline first. Use <strong>Per-Hub JSON</strong> so restoring one hub will <strong>NEVER overwrite</strong> other hubs.</p>
             </div>
-            <span id="pinStatusBadge" class="px-2.5 py-1 rounded-full bg-orange-50 border border-orange-200 text-[#D96B0E] font-mono text-[11px] font-bold">DEFAULT PIN ACTIVE</span>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs items-end">
-            <div>
-              <label class="block font-semibold text-gray-700 mb-1">Current PIN *</label>
-              <input type="password" id="currentPinInput" autocomplete="new-password" inputmode="numeric" maxlength="12" placeholder="Enter current PIN" class="w-full px-3 py-2 border border-gray-300 rounded-lg mono" />
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input type="url" id="hubSyncUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-xs mono" />
+            <button type="button" onclick="saveHubSyncUrl()" class="px-4 py-2 rounded-lg bg-[#F58220] hover:bg-[#D96B0E] text-white text-xs font-bold">Save Sync URL</button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-gray-100">
+            <!-- OPTION 1: PER-HUB BACKUP & RESTORE (SAFE / ISOLATED) -->
+            <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-emerald-950">Option 1: Per-Hub JSON (Isolated / Safe)</span>
+                <span id="perHubBackupBadge" class="px-2 py-0.5 rounded bg-emerald-200 text-emerald-900 font-mono text-[10px] font-bold">QUEZON4</span>
+              </div>
+              <p class="text-[11px] text-emerald-900/80">Para sa kanya-kanyang Area Logtech. Hindi maaapektuhan ang ibang hubs pag nag-restore.</p>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="exportActiveHubBackup()" class="flex-1 px-3 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">⬇ Export Active Hub</button>
+                <label class="flex-1 px-3 py-2 rounded-lg bg-white hover:bg-emerald-100 border border-emerald-300 text-emerald-900 text-xs font-bold cursor-pointer text-center">
+                  ⬆ Restore Hub Only
+                  <input type="file" accept=".json" onchange="importSingleHubBackup(event)" class="hidden" />
+                </label>
+              </div>
             </div>
-            <div>
-              <label class="block font-semibold text-gray-700 mb-1">New Security PIN *</label>
-              <input type="password" id="newPinInput" autocomplete="new-password" inputmode="numeric" maxlength="12" placeholder="Min 4 digits/chars" class="w-full px-3 py-2 border border-gray-300 rounded-lg mono" />
-            </div>
-            <div>
-              <label class="block font-semibold text-gray-700 mb-1">Confirm New PIN *</label>
-              <input type="password" id="confirmNewPinInput" autocomplete="new-password" inputmode="numeric" maxlength="12" placeholder="Re-type new PIN" class="w-full px-3 py-2 border border-gray-300 rounded-lg mono" />
-            </div>
-            <div>
-              <button type="button" onclick="changeLogtechAdminPin()" class="w-full py-2 px-4 rounded-lg bg-[#1F2937] hover:bg-black text-white font-bold transition shadow-xs">
-                Save New Admin PIN
-              </button>
+
+            <!-- OPTION 2: FULL REGIONAL BACKUP & RESTORE -->
+            <div class="p-3 rounded-xl bg-gray-50 border border-gray-200 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-gray-900">Option 2: Full Regional JSON (All Hubs)</span>
+                <span class="px-2 py-0.5 rounded bg-gray-200 text-gray-800 font-mono text-[10px] font-bold">OWNER / ALL</span>
+              </div>
+              <p class="text-[11px] text-gray-600">Kumpletong backup ng lahat ng Regions, Hubs, Staff, at SKUs (pang-kalahatan).</p>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="exportFullBackup()" class="flex-1 px-3 py-2 rounded-lg bg-[#1F2937] hover:bg-black text-white text-xs font-bold">⬇ Export Full Backup</button>
+                <label class="flex-1 px-3 py-2 rounded-lg bg-white hover:bg-gray-200 border border-gray-300 text-gray-800 text-xs font-bold cursor-pointer text-center">
+                  ⬆ Restore Full JSON
+                  <input type="file" accept=".json" onchange="importFullBackup(event)" class="hidden" />
+                </label>
+              </div>
             </div>
           </div>
         </div>
@@ -5743,7 +5760,8 @@
       const hub = getActiveHub();
       const idBadge = document.getElementById('hubSetupActiveId');
       if (idBadge) idBadge.textContent = `${hub.regionGroup || 'SOLZ-A'} • ${hub.id}`;
-
+      const perHubBadge = document.getElementById('perHubBackupBadge');
+      if (perHubBadge) perHubBadge.textContent = hub.id;
       const whListBox = document.getElementById('hubWarehousesList');
       if (whListBox) {
         const list = hub.warehouses || [];
@@ -5909,55 +5927,63 @@
       if (!hub.mfiPartners.includes(val)) hub.mfiPartners.push(val);
       inp.value = '';
       saveState();
-      renderHubsConfigTab();
       renderAllViews();
       showToast(`Added MFI Partner: ${val}`);
     }
 
-    function removeMfiPartner(idx) {
+    function exportActiveHubBackup() {
       const hub = getActiveHub();
-      if (!hub.mfiPartners) hub.mfiPartners = [...DEFAULT_MFI_PARTNERS];
-      const removed = hub.mfiPartners[idx];
-      hub.mfiPartners.splice(idx, 1);
-      saveState();
-      renderHubsConfigTab();
-      renderAllViews();
-      showToast(`Removed MFI Partner: ${removed}`);
-    }
-
-    function quickAddMfiFromModal(inputId) {
-      const inp = document.getElementById(inputId);
-      const val = (inp?.value || '').trim().toUpperCase();
-      if (!val) return showToast('Type the new MFI Partner name in the box first, then click + Add MFI.', 'warning');
-      const hub = getActiveHub();
-      if (!hub.mfiPartners) hub.mfiPartners = [...DEFAULT_MFI_PARTNERS];
-      if (!hub.mfiPartners.includes(val)) {
-        hub.mfiPartners.push(val);
-        saveState();
-        renderAllViews();
-        showToast(`Added MFI Partner: ${val}`);
-      } else {
-        showToast(`${val} is already in MFI list.`);
-      }
-    }
-
-    function saveMedalRules() {
-      appState.medalRules = {
-        platinum: Number(document.getElementById('medalPlatinumMin')?.value || 60),
-        gold: Number(document.getElementById('medalGoldMin')?.value || 45),
-        silver: Number(document.getElementById('medalSilverMin')?.value || 34),
-        bronze: Number(document.getElementById('medalBronzeMin')?.value || 25)
+      if (!hub) return;
+      const payload = {
+        backupType: 'HYBRIDTRACK_SINGLE_HUB',
+        exportedAt: nowStamp(),
+        exportedBy: getActiveStaff()?.name || 'Staff',
+        hubId: hub.id,
+        regionGroup: hub.regionGroup || 'SOLZ-A',
+        hubData: hub
       };
-      saveState();
-      renderSolaristaAudit();
-      showToast('Saved Medal Tier Thresholds!');
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `HybridTrack_HUB_${hub.id}_${todayIso()}.json`;
+      a.click();
+      showToast(`⬇ Exported Per-Hub JSON for ${hub.id} only!`);
     }
 
-    function saveHubSyncUrl() {
-      const url = (document.getElementById('hubSyncUrlInput')?.value || '').trim();
-      Object.values(appState.hubs).forEach(h => { h.syncUrl = url; });
-      saveState();
-      showToast('Saved Google Sheets Sync URL across all hubs!');
+    function importSingleHubBackup(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (parsed && parsed.backupType === 'HYBRIDTRACK_SINGLE_HUB' && parsed.hubId && parsed.hubData) {
+            const targetId = String(parsed.hubId).toUpperCase();
+            appState.hubs[targetId] = parsed.hubData;
+            appState.activeHubId = targetId;
+            if (parsed.hubData.regionGroup) appState.activeRegionGroup = parsed.hubData.regionGroup;
+            saveState();
+            renderAllViews();
+            showToast(`✅ Restored Hub ${targetId} only! Hindi naapektuhan ang ibang hubs.`);
+          } else if (parsed && parsed.hubs) {
+            const activeId = getActiveHub().id;
+            if (parsed.hubs[activeId]) {
+              appState.hubs[activeId] = parsed.hubs[activeId];
+              saveState();
+              renderAllViews();
+              showToast(`✅ Extracted & restored ONLY ${activeId} from Full JSON! Hindi naapektuhan ang ibang hubs.`);
+            } else {
+              showToast(`⚠️ Hub ${activeId} was not found in the selected JSON file.`, 'warning');
+            }
+          } else {
+            showToast('Invalid Per-Hub JSON backup file.', 'error');
+          }
+        } catch (err) {
+          showToast('Invalid JSON backup file.', 'error');
+        }
+        e.target.value = '';
+      };
+      reader.readAsText(file);
     }
 
     function exportFullBackup() {
@@ -6230,8 +6256,10 @@
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2">
           <select onchange="onModalSourceWarehouseChange()" class="tx-line-sku w-full min-w-0 flex-1 px-2.5 py-2 border border-gray-300 rounded-lg bg-white font-bold">${skuOpts}</select>
           <div class="flex items-center gap-1.5 flex-shrink-0">
-            <input type="number" min="1" max="500" value="1" title="Qty for Auto-Generated Serials" class="tx-line-gen-qty w-16 px-2 py-2 border border-indigo-300 bg-indigo-50/60 rounded-lg text-center mono font-extrabold text-indigo-900 text-xs" />
-            <button type="button" onclick="autoGenerateSerialsForLine('${rowId}')" title="Auto-Generate unique serials for non-serialized items (Spareparts, Battery, IC Board, Freebies)" class="px-2.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs whitespace-nowrap flex-shrink-0">⚡ Auto-Gen</button>
+            <div class="tx-line-autogen-wrap flex items-center gap-1.5">
+              <input type="number" min="1" max="500" value="1" title="Qty for Auto-Generated Serials" class="tx-line-gen-qty w-16 px-2 py-2 border border-indigo-300 bg-indigo-50/60 rounded-lg text-center mono font-extrabold text-indigo-900 text-xs" />
+              <button type="button" onclick="autoGenerateSerialsForLine('${rowId}')" title="Auto-Generate unique serials for non-serialized items (Spareparts, Battery, IC Board, Freebies)" class="px-2.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs whitespace-nowrap flex-shrink-0">⚡ Auto-Gen</button>
+            </div>
             <button type="button" onclick="openCameraBarcodeScanner('LINE', '${rowId}')" class="px-2.5 py-2 rounded-lg bg-[#1F2937] hover:bg-[#F58220] text-white font-bold text-xs whitespace-nowrap flex-shrink-0">📷 Scan</button>
           </div>
         </div>
@@ -6292,6 +6320,13 @@
         renderRepairSparePartChips();
         return;
       }
+
+      // Show Qty + Auto-Gen ONLY on Stock IN (RR #), hide on DR / SALES / ISRIF / IWTF
+      document.querySelectorAll('.tx-line-autogen-wrap').forEach(el => {
+        el.classList.toggle('hidden', t !== 'IN');
+      });
+
+      const normWh = (v) => String(v || '').replace(/\s+/g, '').toUpperCase();
       const hub = getActiveHub();
       const mainHubWh = getMainHubWarehouse(hub);
       const whId = t === 'SALES' ? 'modalSalesSourceWh' : t === 'ISRIF' ? 'modalIsrifSourceWh' : t === 'IWTF' ? 'modalIwtfSourceWh' : '';
@@ -6303,13 +6338,19 @@
         const ta = row.querySelector('.tx-line-serials');
         if (!chipsBox || !ta) return;
         if (t === 'IN') {
-          chipsBox.innerHTML = `<span class="text-[10px] text-emerald-700 font-semibold">Scan or type incoming supplier serials above.</span>`;
+          chipsBox.innerHTML = `<span class="text-[10px] text-emerald-700 font-semibold">Scan, type, or click ⚡ Auto-Gen for non-serialized incoming items.</span>`;
           return;
         }
-        const avail = (hub.serials || []).filter(s => (s.status === 'IN_STOCK' || s.status === 'RECONDITIONED') && s.warehouse === activeWh && s.sku === sku);
-        chipsBox.innerHTML = avail.map(s =>
-          `<button type="button" onclick="appendSerialToTextarea('${ta.id}', '${escapeHtml(s.serial)}')" class="px-1.5 py-0.5 rounded ${s.status === 'RECONDITIONED' ? 'bg-teal-50 border-teal-300 text-teal-900' : 'bg-white border-gray-300'} hover:bg-[#F58220] hover:text-white border font-mono text-[10px] font-bold">+ ${escapeHtml(s.serial)}</button>`
-        ).join('');
+        const avail = (hub.serials || []).filter(s =>
+          (s.status === 'IN_STOCK' || s.status === 'RECONDITIONED') &&
+          normWh(s.warehouse) === normWh(activeWh) &&
+          s.sku === sku
+        );
+        chipsBox.innerHTML = avail.length === 0
+          ? `<span class="text-[10px] text-rose-600 font-semibold">Walang available in-stock serial para sa ${escapeHtml(sku)} sa ${escapeHtml(activeWh)}.</span>`
+          : avail.map(s =>
+            `<button type="button" onclick="appendSerialToTextarea('${ta.id}', '${escapeHtml(s.serial)}')" class="px-1.5 py-0.5 rounded ${s.status === 'RECONDITIONED' ? 'bg-teal-50 border-teal-300 text-teal-900' : 'bg-white border-gray-300'} hover:bg-[#F58220] hover:text-white border font-mono text-[10px] font-bold">+ ${escapeHtml(s.serial)}</button>`
+          ).join('');
       });
       updateTotalSerialCounter();
     }
