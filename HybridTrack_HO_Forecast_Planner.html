@@ -119,8 +119,8 @@
   <!-- TOP NAVIGATION & EXPORT TOOLBAR                                       -->
   <!-- ===================================================================== -->
   <header class="sticky top-0 z-40 bg-[#18222F] text-white border-b-4 border-[#F58220] shadow-lg no-print">
-    <div class="max-w-[1440px] mx-auto px-3 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5 sm:gap-3">
-      <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-6 py-3 flex flex-col gap-2.5">
+      <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3 w-full min-w-0">
         <div class="flex items-center justify-between sm:justify-start gap-2 flex-shrink-0">
           <button type="button" onclick="returnToHybridTrackApp()" class="px-3 py-1.5 rounded-lg bg-[#F58220] hover:bg-[#D96B0E] text-white text-xs font-extrabold flex items-center gap-1 shadow-xs transition flex-shrink-0 whitespace-nowrap">
             <span>← Back to HybridTrack</span>
@@ -139,7 +139,7 @@
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2 flex-shrink-0">
+      <div class="flex flex-wrap items-center gap-2 w-full pt-2 border-t border-slate-700/70">
         <div id="liveErpSyncBadge" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#243040] border border-emerald-500/40 text-emerald-300 text-[11px] font-bold">
           <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
           <span>Live ERP Sync: ON</span>
