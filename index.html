@@ -7765,8 +7765,18 @@
         const cloudHubs = await res.json();
         if (!cloudHubs || typeof cloudHubs !== 'object') return;
         let updated = 0;
-        Object.entries(cloudHubs).forEach(([hId, hObj]) => {
+      Object.entries(cloudHubs).forEach(([hId, hObj]) => {
           if (hObj && typeof hObj === 'object' && hObj.id) {
+            if (!Array.isArray(hObj.serials)) hObj.serials = [];
+            if (!Array.isArray(hObj.logs)) hObj.logs = [];
+            if (!Array.isArray(hObj.salesOrders)) hObj.salesOrders = [];
+            if (!Array.isArray(hObj.warrantyTickets)) hObj.warrantyTickets = [];
+            if (!Array.isArray(hObj.incomingIwtfQueue)) hObj.incomingIwtfQueue = [];
+            if (!Array.isArray(hObj.incomingIsrifQueue)) hObj.incomingIsrifQueue = [];
+            if (!Array.isArray(hObj.transferReceiptsAndAlerts)) hObj.transferReceiptsAndAlerts = [];
+            if (!Array.isArray(hObj.documentArchive)) hObj.documentArchive = [];
+            if (!Array.isArray(hObj.solaristas)) hObj.solaristas = [];
+            if (!Array.isArray(hObj.warehouses)) hObj.warehouses = ['WAREHOUSE1 (HUB)'];
             appState.hubs[hId] = hObj;
             updated++;
           }
