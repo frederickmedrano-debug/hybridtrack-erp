@@ -7737,6 +7737,83 @@
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       }
     });
+     // =====================================================================
+    // LIVE FIREBASE PER-HUB AUTO-SYNC (SAFE ADD-ON — 0% LAYOUT CHANGE)
+    // =====================================================================
+    function htPushHubToCloud(hubId) {
+      try {
+        const fbBase = (typeof getFirebaseRtdbBaseUrl === 'function')
+          ? getFirebaseRtdbBaseUrl()
+          : 'https://hybridtrack-chat-default-rtdb.asia-southeast1.firebasedatabase.app';
+        const targetId = hubId || (appState && appState.activeHubId);
+        if (!fbBase || !targetId || !appState || !appState.hubs || !appState.hubs[targetId]) return;
+        fetch(`${fbBase}/hubs/${encodeURIComponent(targetId)}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(appState.hubs[targetId])
+        }).catch(() => {});
+      } catch (e) {}
+    }
+
+    async function htPullAllHubsFromCloud(notifyUser = false) {
+      try {
+        const fbBase = (typeof getFirebaseRtdbBaseUrl === 'function')
+          ? getFirebaseRtdbBaseUrl()
+          : 'https://hybridtrack-chat-default-rtdb.asia-southeast1.firebasedatabase.app';
+        const res = await fetch(`${fbBase}/hubs.json?t=${Date.now()}`, { method: 'GET', cache: 'no-store' });
+        if (!res.ok) return;
+        const cloudHubs = await res.json();
+        if (!cloudHubs || typeof cloudHubs !== 'object') return;
+        let updated = 0;
+        Object.entries(cloudHubs).forEach(([hId, hObj]) => {
+          if (hObj && typeof hObj === 'object' && hObj.id) {
+            appState.hubs[hId] = hObj;
+            updated++;
+          }
+        });
+        if (updated > 0) {
+          if (typeof STORAGE_KEY !== 'undefined') {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+          }
+          if (typeof renderAllViews === 'function') renderAllViews();
+          if (notifyUser && typeof showToast === 'function') {
+            showToast(`☁️ Synced ${updated} Hub(s) live from Firebase!`);
+          }
+        }
+      } catch (e) {}
+    }
+
+    // Wrap saveState so every local save also pushes the active hub to Firebase
+    (function () {
+      if (typeof window.saveState === 'function' && !window.__htSyncWrapped) {
+        const _origSaveState = window.saveState;
+        window.saveState = function () {
+          const res = _origSaveState.apply(this, arguments);
+          htPushHubToCloud(appState && appState.activeHubId);
+          return res;
+        };
+        window.__htSyncWrapped = true;
+      }
+
+      // Wrap syncNow so manual Sync button also pulls all hubs
+      if (typeof window.syncNow === 'function' && !window.__htSyncNowWrapped) {
+        const _origSyncNow = window.syncNow;
+        window.syncNow = function () {
+          _origSyncNow.apply(this, arguments);
+          htPullAllHubsFromCloud(true);
+        };
+        window.__htSyncNowWrapped = true;
+      }
+
+      // Pull latest hubs on open + every 30 seconds automatically
+      window.addEventListener('load', () => {
+        setTimeout(() => htPullAllHubsFromCloud(false), 1500);
+        setInterval(() => {
+          if (navigator.onLine) htPullAllHubsFromCloud(false);
+        }, 30000);
+      });
+    })();
+
   </script>
 </body>
 </html>
